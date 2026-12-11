@@ -9,8 +9,8 @@
   "7": "compilerOptions",
   "8": "sfx.ts",
   "9": "EphirumTestToken",
-  "10": "Seat",
   "11": "Arena",
   "12": "vercel.json",
+  "13": "@fhevm/hardhat-plugin",
   "14": "main.ts"
 }

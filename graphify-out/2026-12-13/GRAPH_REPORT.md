@@ -1,17 +1,17 @@
 # Graph Report - Ephirum  (2026-12-13)
 
 ## Corpus Check
-- 20 files · ~21,164 words
+- 24 files · ~23,317 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 5)
 
 ## Summary
-- 257 nodes · 362 edges · 15 communities (13 shown, 2 thin omitted)
+- 266 nodes · 374 edges · 15 communities (13 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `de4ec18d`
+- Built from commit: `f2300995`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,7 +26,7 @@
 - compilerOptions
 - sfx.ts
 - EphirumTestToken
-- Seat
+- abi-export.test.ts
 - Arena
 - vercel.json
 - @fhevm/hardhat-plugin
@@ -39,10 +39,10 @@
 4. `px()` - 8 edges
 5. `_arena()` - 8 edges
 6. `@fhevm/hardhat-plugin` - 8 edges
-7. `hardhat` - 8 edges
-8. `compilerOptions` - 8 edges
-9. `themeTextures()` - 7 edges
-10. `Seat` - 7 edges
+7. `chai` - 8 edges
+8. `hardhat` - 8 edges
+9. `compilerOptions` - 8 edges
+10. `themeTextures()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `paintFace()` --calls--> `px()`  [EXTRACTED]
@@ -74,8 +74,8 @@ Cohesion: 0.15
 Nodes (12): compilerOptions, esModuleInterop, lib, module, moduleResolution, noEmit, resolveJsonModule, skipLibCheck (+4 more)
 
 ### Community 5 - "EphirumArena"
-Cohesion: 0.11
-Nodes (32): EphirumArena, constructor(), Phase, Cancelled, Lobby, AlreadyConfirmed, AlreadyJoined, Deadline (+24 more)
+Cohesion: 0.08
+Nodes (39): EphirumArena, constructor(), Phase, Cancelled, Lobby, AlreadyConfirmed, AlreadyJoined, Deadline (+31 more)
 
 ### Community 6 - "zama/package.json"
 Cohesion: 0.06
@@ -93,9 +93,9 @@ Nodes (7): ac(), noise(), noiseBuffer(), out(), sfx, startAmbience(), tone()
 Cohesion: 0.14
 Nodes (4): EphirumTestToken, FAUCET_AMOUNT, FHESmoke, results
 
-### Community 10 - "Seat"
-Cohesion: 0.29
-Nodes (7): Seat, confirmed, funded, fundingSuccess, player, receipt, refunded
+### Community 10 - "abi-export.test.ts"
+Cohesion: 0.36
+Nodes (3): contracts, exportAbis(), names
 
 ### Community 11 - "Arena"
 Cohesion: 0.40
@@ -106,28 +106,28 @@ Cohesion: 0.40
 Nodes (4): buildCommand, framework, outputDirectory, rewrites
 
 ### Community 13 - "@fhevm/hardhat-plugin"
-Cohesion: 0.12
-Nodes (8): chai, @fhevm/hardhat-plugin, hardhat, chai@4.5.0, @fhevm/hardhat-plugin@0.4.2, fixture(), fixture(), fixture()
+Cohesion: 0.11
+Nodes (9): chai, @fhevm/hardhat-plugin, hardhat, chai@4.5.0, @fhevm/hardhat-plugin@0.4.2, hardhat@2.30.0, fixture(), fixture() (+1 more)
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `Lobby`, `Cancelled`
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 121 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 125 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `EphirumArena` connect `EphirumArena` to `EphirumTestToken`, `Seat`, `Arena`?**
-  _High betweenness centrality (0.050) - this node is a cross-community bridge._
+- **Why does `EphirumArena` connect `EphirumArena` to `EphirumTestToken`, `Arena`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **What connects `Lobby`, `Cancelled` to the rest of the system?**
   _2 weakly-connected nodes found - possible missing edges._
 - **Should `character.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.11396011396011396 - nodes in this community are weakly interconnected._
 - **Why does `three` connect `app/package.json` to `character.ts`, `textures.ts`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Should `app/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.11255411255411256 - nodes in this community are weakly interconnected._
 - **Why does `Character` connect `Character` to `character.ts`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Should `Character` be split into smaller, more focused modules?**
   _Cohesion score 0.1323529411764706 - nodes in this community are weakly interconnected._
