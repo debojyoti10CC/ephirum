@@ -1,6 +1,6 @@
 # Ephirum
 
-A four-player, simultaneous-turn fog-of-war arena using Zama FHE and an ERC-7984 test-token pool. **In development — not deployed or playable on Sepolia yet.**
+A six-player, simultaneous-turn fog-of-war arena using Zama FHE and an ERC-7984 test-token pool. **In development — not deployed or playable on Sepolia yet.**
 
 ## Why encryption?
 
@@ -11,7 +11,7 @@ Public coordinates defeat fog of war. Ephirum is designed to execute movement, a
 - Solidity/FHE toolchain and encrypted-input/decryption smoke test.
 - Six-decimal ERC-7984 test token with a bounded, repeatable self-service faucet.
 - Local tests for confidential transfers, insufficient balance and operator authorization.
-- Four-seat lobby escrow with proof/replay/refund tests; not deployment-ready.
+- Six-seat lobby escrow with proof/replay/refund tests; not deployment-ready.
 - Minimal development landing page and retained voxel art modules. Wallet/game integration is not implemented.
 
 No deployment addresses, verified source links, hosted game, completed match, video or published introduction are available yet. Local mocks are not Sepolia evidence or a security audit.
@@ -37,7 +37,7 @@ Compiler: Solidity 0.8.28, Cancun target, optimizer 200 runs. Dependencies and l
 
 ## Planned game
 
-Four distinct wallets, 8×8 open grid, 3 HP, encrypted wait/move/melee actions, simultaneous movement then damage. Manhattan visibility radius 2; melee radius 1. Missing actions become wait at the 90-second deadline. Sudden death starts at round 8. Entry is 10 test tokens per player; no fee. Tokens have **no monetary value**.
+Six distinct wallets, 8×8 open grid, 3 HP, encrypted wait/move/melee actions, simultaneous movement then damage. Manhattan visibility radius 2; melee radius 1. Missing actions become wait at the 90-second deadline. Sudden death starts at round 8. Entry is 10 test tokens per player; no fee. Tokens have **no monetary value**.
 
 A verified winner receives deposited tokens; draws and cancellations refund actual receipts. Lobbies expire after 15 minutes. A planned 24-hour inactivity escape hatch cancels the entire unfinished match; this can refund an unresolved losing position during an outage and is not production economic security. These game/recovery paths are not implemented yet.
 

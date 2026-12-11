@@ -9,7 +9,7 @@ root.innerHTML = `
     <p>Under development. Local confidential-token tests pass; wallet integration,
       encrypted gameplay and Sepolia deployment are not available yet.</p>
     <h2>Planned rules</h2>
-    <p>Four players. An 8×8 arena. Three health points. Choose a hidden move,
+    <p>Six players. An 8×8 arena. Three health points. Choose a hidden move,
       wait or melee attack each round. Only your authorized view is decrypted.</p>
     <p>Test tokens have no monetary value. No live deposits are accepted by this page.</p>
   </main>`;

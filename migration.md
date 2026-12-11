@@ -2,13 +2,13 @@
 
 > Implementation plan and acceptance checklist. This document is not a claim that the migration or deployment is complete.
 >
-> Target: a four-player, simultaneous-turn fog-of-war arena on Ethereum Sepolia, using Zama FHE for hidden gameplay and ERC-7984 tokens for the prize pool. Preserve Ephirum’s voxel identity, characters, atmospheric fog, and approachable onboarding.
+> Target: a six-player, simultaneous-turn fog-of-war arena on Ethereum Sepolia, using Zama FHE for hidden gameplay and ERC-7984 tokens for the prize pool. Preserve Ephirum’s voxel identity, characters, atmospheric fog, and approachable onboarding.
 
-## Four-player scope change — authoritative update
+## Six-player scope change — authoritative update
 
-The owner now requires **four distinct players**, not a head-to-head match. `EphirumArena.PLAYER_COUNT` is 4; seat capacity, metadata arrays and lobby/refund tests use four players. Entry remains 10 test tokens per seat (nominal full pool: 40). Every funded seat must be verified before a future start operation.
+The owner now requires **six distinct players**, not a head-to-head match. `EphirumArena.PLAYER_COUNT` is 6; seat capacity, metadata arrays and lobby/refund tests use six players. Entry remains 10 test tokens per seat (nominal full pool: 60). Every funded seat must be verified before a future start operation.
 
-The engine is not implemented. The remaining pairwise spawn, view, action-resolution and outcome examples below are **superseded design material, not an implementation contract**. Before Phase 2, replace them with a complete four-player design: four disjoint spawn regions, fixed-shape three-opponent views, eliminated-player policy, last-survivor/draw proof codes, and multi-target attack semantics. Attack target policy is awaiting owner confirmation. Do not implement pairwise rules or claim four-player gameplay from lobby tests.
+The engine is not implemented. The remaining pairwise spawn, view, action-resolution and outcome examples below are **superseded design material, not an implementation contract**. Before Phase 2, replace them with a complete six-player design: six disjoint spawn regions, fixed-shape five-opponent views, eliminated-player policy, last-survivor/draw proof codes, and multi-target attack semantics. Attack target policy is awaiting owner confirmation. Do not implement pairwise rules or claim six-player gameplay from lobby tests.
 
 ## 1. Current status
 
@@ -27,7 +27,7 @@ Current implementation:
 
 The migration is complete when all of these are demonstrated:
 
-- [ ] Two independent wallets can complete a round and then a full match on Sepolia.
+- [ ] Six independent wallets can complete a round and then a full match on Sepolia.
 - [ ] Moves are encrypted before submission; positions and health remain encrypted during play.
 - [ ] Rules execute on encrypted values through Zama FHE—not a trusted plaintext server or browser.
 - [ ] Players can decrypt their own authorized view, but cannot decrypt the world or an opponent’s hidden state.
@@ -48,7 +48,7 @@ Local FHEVM mocks are necessary development evidence, **not** evidence that Sepo
 
 | Setting | Specification |
 |---|---|
-| Players | Exactly 4, distinct Ethereum addresses |
+| Players | Exactly 6, distinct Ethereum addresses |
 | Arena | Public 8×8 open grid; coordinates 0–7 |
 | Starting health | 3 HP each |
 | Entry | 10 test tokens each; 6 decimals; 10,000,000 base units |
@@ -57,12 +57,12 @@ Local FHEVM mocks are necessary development evidence, **not** evidence that Sepo
 | Action encoding | 0 wait, 1 north, 2 east, 3 south, 4 west, 5 attack |
 | Movement | One orthogonal tile; out-of-bounds moves stay in place |
 | Invalid encrypted action | Treated as wait; no plaintext action-validity disclosure |
-| Attack | Hits an opponent at Manhattan distance ≤1 after both moves resolve |
+| Attack | Hits an opponent at Manhattan distance ≤1 after all living players’ moves resolve |
 | Damage | 1 HP, saturating at zero |
 | Visibility | Manhattan distance ≤2; no walls in the initial mode |
-| Shared tile | Allowed; both can attack next turn |
+| Shared tile | Allowed; living occupants can attack next turn |
 | Resolution | Simultaneous movement, then simultaneous damage |
-| Sudden death | Starting with resolved round 8, both take an additional 1 HP per round |
+| Sudden death | Starting with resolved round 8, all living players take an additional 1 HP per round |
 | Finish | One survivor wins; simultaneous death is a draw |
 | Draw | Each player recovers their actual entry deposit |
 | Round numbering | First planning round is 1; outcome checked after every resolution |
@@ -79,7 +79,7 @@ The values above are explicit initial defaults, not claimed performance measurem
 - Use supported bounded FHE randomness or power-of-two bit masking as documented by the pinned SDK.
 - Coordinates are guaranteed distinct by disjoint x ranges.
 - Some spawns may be immediately visible under the radius rule; this is permitted and must be explained, not hidden by client tricks.
-- Spawns must be generated once, after both deposits are confirmed. No reroll or admin override.
+- Spawns must be generated once, after all six deposits are confirmed. No reroll or admin override.
 
 ### Deferred until the core loop passes
 
@@ -154,8 +154,8 @@ View {
 - Do not assume encrypted arithmetic saturates. Prevent underflow explicitly for HP, subtraction and coordinate bounds.
 - Compute absolute coordinate differences safely, then widen before summing if necessary.
 - Normalize invalid encrypted actions to wait without returning an action-validity oracle.
-- Run both players’ movement from the same pre-round state, then evaluate attacks on the resulting positions.
-- Calculate both damage values before updating either HP.
+- Run all living players’ movement from the same pre-round state, then evaluate attacks on the resulting positions.
+- Calculate all damage values before updating any HP.
 - Never replace FHE with plaintext maps, server-side simulation or client assertions in the release path.
 
 ## 6. Contracts and interfaces
@@ -203,9 +203,9 @@ Deploy with one immutable trusted ERC-7984 token address. Do not accept arbitrar
 | `createArena` | Allocate lobby and immutable deadlines/rules; creator is not an admin referee |
 | `requestJoin` | Reserve a unique seat, transfer exact entry request, retain actual encrypted receipt |
 | `confirmJoin` | Verify public decryption proof of transfer-success predicate for that seat |
-| `startArena` | Permissionless start after four confirmed deposits, before lobby expiry; randomize once |
+| `startArena` | Permissionless start after six confirmed deposits, before lobby expiry; randomize once |
 | `submitAction` | Accept one proof-bound encrypted action for this wallet and current round |
-| `resolveRound` | Permissionless resolution when both submitted or planning deadline passed |
+| `resolveRound` | Permissionless resolution when all required players submitted or planning deadline passed |
 | `finalizeRound` | Verify outcome decryption proof; open next round or finalize terminal result |
 | `getArena` | Return public metadata only |
 | `getView` | Return fixed-shape encrypted view handles and round version |
@@ -221,11 +221,11 @@ Prefer pull-based payout/refunds. Keep state changes before token external calls
 
 ```text
 Lobby
-  ├─ four verified deposits + start ──> Planning(round 1)
+  ├─ six verified deposits + start ──> Planning(round 1)
   └─ lobby expires ──────────────────> Cancelled
 
 Planning(round N)
-  └─ both actions OR deadline ───────> AwaitingOutcome(round N)
+  └─ all required actions OR deadline ───────> AwaitingOutcome(round N)
 
 AwaitingOutcome(round N)
   ├─ verified ongoing ───────────────> Planning(round N+1)
@@ -266,7 +266,7 @@ A public relayer response alone is **not** enough to authorize a payout. A calle
 4. Record the **actual encrypted amount returned by the token**, not the requested amount.
 5. Compute an encrypted predicate `actualReceived == entryAmount` and make only that boolean publicly decryptable.
 6. Anyone can submit its valid decryption proof to `confirmJoin`.
-7. A seat becomes funded only after verified success. Start requires four funded seats.
+7. A seat becomes funded only after verified success. Start requires six funded seats.
 
 ERC-7984 transfers can report zero or otherwise less than the requested amount without the ERC-20-style behavior a developer might expect. Verify the selected token’s actual semantics; the pool must remain safe even if an insufficient transfer does not revert.
 
@@ -291,14 +291,14 @@ The frontend should offer operator revocation after the match and explain that o
 
 - Open the deadline only when the preceding outcome has been verified, so decryption latency does not consume the next planning window.
 - Player selects a local draft; submission locks it for that round.
-- Both wallets use the same submission function and ciphertext type for every action.
+- All six wallets use the same submission function and ciphertext type for every action.
 - Include arena ID and expected round in submission checks.
 - Reject a second submission for the same wallet/round.
 - The second submitter can observe that the first submitted, but cannot decrypt that action.
 
 ### Resolution
 
-- Before the deadline: require both submissions.
+- Before the deadline: require all required submissions.
 - At or after the deadline: resolve with encrypted wait for any missing action.
 - Do not let a participant submit after the deadline just because no resolver transaction has run yet.
 - Any address can resolve; no host or keeper is privileged.
@@ -481,10 +481,10 @@ Work top-to-bottom. Do not begin visual polish while encryption or escrow remain
 
 - [x] Implement test token. Local transfer prerequisite evidence: `docs/zama-phase0.md`; pool gate remains open.
 - [x] Implement create/requestJoin/confirmJoin with actual receipt accounting. Local evidence: `docs/escrow-evidence.md`.
-- [x] Implement lobby timeout and per-seat refunds. Four-wallet expiry/refund and adversarial local tests pass; no Sepolia claim.
+- [x] Implement lobby timeout and per-seat refunds. Six-wallet expiry/refund and adversarial local tests pass; no Sepolia claim.
 - [ ] Test operator expiry/revocation, insufficient balances and transfer ACLs.
 
-**Gate:** four wallets deposit; only verified full receipts count; cancellation refunds the right actual amounts exactly once.
+**Gate:** six wallets deposit; only verified full receipts count; cancellation refunds the right actual amounts exactly once.
 
 ### Phase 2 — Encrypted game engine
 
@@ -515,7 +515,7 @@ Work top-to-bottom. Do not begin visual polish while encryption or escrow remain
 - [ ] Complete winner claim and draw refund from browser.
 - [ ] Handle refresh, account/chain changes and rejected transactions.
 
-**Gate:** two browser wallet contexts finish a match against the new contracts; no obsolete chain dependency in the Zama runtime path.
+**Gate:** six browser wallet contexts finish a match against the new contracts; no obsolete chain dependency in the Zama runtime path.
 
 ### Phase 5 — Voxel gameplay and onboarding
 
@@ -545,7 +545,7 @@ After source changes run `graphify update .`. Use `graphify def`, `outline`, `ca
 ### Rule tests
 
 - [ ] Every action code, invalid code and all four map boundaries.
-- [ ] Both moves evaluated simultaneously, including swapping and sharing tiles.
+- [ ] All six moves evaluated simultaneously, including swapping and sharing tiles.
 - [ ] Attack distances 0, 1 and 2; hits use post-movement positions.
 - [ ] Simultaneous lethal attacks produce draw.
 - [ ] Saturating health; no wraparound or HP resurrection.
@@ -572,7 +572,7 @@ After source changes run `graphify update .`. Use `graphify def`, `outline`, `ca
 - [ ] Duplicate seat, duplicate deposit and same-address two-seat attempt.
 - [ ] Failed/unconfirmed join receipt recoverable on cancellation.
 - [ ] Exact winner payout; loser cannot claim it.
-- [ ] Draw returns both entries independently.
+- [ ] Draw returns all six entries independently.
 - [ ] Claim/refund cannot repeat or cross arena boundaries.
 - [ ] Two concurrent arenas do not subsidize one another.
 - [ ] Reentrant token/call attempts cannot double-spend; trusted token restriction is enforced.
@@ -603,7 +603,7 @@ After source changes run `graphify update .`. Use `graphify def`, `outline`, `ca
 Record in `docs/sepolia-e2e.md`:
 
 - Tool versions, UTC date, chain ID and deployment addresses.
-- Two test player addresses and complete transaction hashes.
+- Six test player addresses and complete transaction hashes.
 - Token mint/operator setup, deposits and verified funding proofs.
 - Randomized start, encrypted submissions, resolution and verification.
 - Authorized decrypt success plus unauthorized decrypt rejection.
@@ -617,7 +617,7 @@ Never store reusable signatures, private keys or live-game secret views in publi
 
 Before committing to the final UI or six-player extensions:
 
-1. Count encrypted operations and ACL grants for one four-player resolution.
+1. Count encrypted operations and ACL grants for one six-player resolution.
 2. Measure transaction gas and any protocol-specific FHE resource limits.
 3. Measure input encryption, inclusion, public outcome verification and user decryption separately.
 4. Confirm the complete resolution fits current Sepolia transaction/protocol limits.
@@ -636,7 +636,7 @@ Ethereum Sepolia is not a 125 ms game server. Explain tactical pacing honestly. 
 - [ ] Deployment manifest includes chain ID, addresses, deploy tx hashes, block numbers and compiler/source identity.
 - [ ] Source verification succeeds for both contracts.
 - [ ] ABI export matches deployed contracts; frontend built against that manifest.
-- [ ] Two-wallet Sepolia lifecycle and privacy tests pass.
+- [ ] Six-wallet Sepolia lifecycle and privacy tests pass.
 - [ ] Frontend deployed over HTTPS; no production secrets bundled.
 - [ ] Funding/relayer/provider rate limits tested and documented.
 - [ ] Public demo links and invite flow checked from a fresh browser.
@@ -665,7 +665,7 @@ The new README must contain:
 |---|---|
 | 0:00–0:20 | Hook: public coordinates destroy fog of war; introduce encrypted hunt |
 | 0:20–0:45 | Connect on Sepolia, mint test tokens, enter confidential pool |
-| 0:45–1:35 | Two wallets choose hidden actions; show simultaneous resolution and voxel fog |
+| 0:45–1:35 | Six wallets choose hidden actions; show simultaneous resolution and voxel fog |
 | 1:35–2:05 | Privacy inspector: own view works, opponent hidden-state decrypt fails |
 | 2:05–2:40 | Verified finish, ERC-7984 payout, postgame replay proof |
 | 2:40–3:00 | Architecture, live URL, source, replayability and honest limitations |
