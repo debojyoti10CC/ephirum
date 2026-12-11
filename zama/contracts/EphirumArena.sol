@@ -8,6 +8,7 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 
 /// @notice Phase 1 lobby escrow. Gameplay/start/payout are intentionally not implemented yet.
 contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
+    uint8 public constant PLAYER_COUNT = 4;
     uint64 public constant ENTRY_AMOUNT = 10_000_000;
     uint256 public constant LOBBY_WINDOW = 15 minutes;
     IERC7984 public immutable token;
@@ -25,7 +26,7 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         uint256 deadline;
         Phase phase;
         uint8 seats;
-        Seat[2] players;
+        Seat[4] players;
     }
     mapping(uint256 => Arena) private arenas;
 
@@ -61,7 +62,7 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         for (uint8 i; i < arena.seats; ++i) {
             if (arena.players[i].player == msg.sender) revert AlreadyJoined();
         }
-        if (arena.seats == 2) revert InvalidSeat();
+        if (arena.seats == PLAYER_COUNT) revert InvalidSeat();
         uint8 index = arena.seats++;
         Seat storage seat = arena.players[index];
         seat.player = msg.sender;
@@ -116,11 +117,11 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
     }
 
     function getArena(uint256 id) external view returns (
-        Phase phase, uint256 deadline, uint8 seats, address[2] memory players,
-        bool[2] memory funded, bool[2] memory refunded
+        Phase phase, uint256 deadline, uint8 seats, address[4] memory players,
+        bool[4] memory funded, bool[4] memory refunded
     ) {
         Arena storage arena = _arena(id);
-        for (uint8 i; i < 2; ++i) {
+        for (uint8 i; i < PLAYER_COUNT; ++i) {
             players[i] = arena.players[i].player;
             funded[i] = arena.players[i].funded;
             refunded[i] = arena.players[i].refunded;
