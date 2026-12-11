@@ -1,0 +1,12 @@
+# Migration decisions (declared before implementation)
+
+| ID | Decision | Source | Consequence |
+|---|---|---|---|
+| A1 | Separate `zama/` Solidity workspace; retain prior source privately outside this repository. | implementation default | Owner-directed cleanup removes the prior runtime from published source. |
+| A2 | First confidential mode is a four-player 8×8 open arena, 3 HP, simultaneous wait/move/attack. | implementation default | Original real-time weapons, walls, bots and spectator feed deferred. |
+| A3 | Manhattan visibility radius 2, melee radius 1; hidden enemy output is 255. | implementation default | Fixed-shape views expose only authorized snapshots. |
+| A4 | Random encrypted spawns in opposite arena halves; round deadlines default missing actions to wait. After round 8 everyone loses 1 HP per round. | implementation default | Bounded game; draws refund both stakes. No client randomness affects outcomes. |
+| A5 | Deploy a freely mintable test ERC-7984 token; entry 10 tokens at 6 decimals, no fee. | implementation default | Test-only economy. Join verifies actual encrypted transfer success with a public boolean proof before play. |
+| A6 | Public lobby, participants, submission timing, funding success and round outcome; encrypted actions, positions, health, balances. | implementation default | Fixed stakes imply publicly inferable pot size. Winner revelation is intentional. |
+| A7 | No automatic real deployment or social publishing without funded signer / account access. | environment boundary | Mock tests are not Sepolia evidence. |
+| A8 | Zama frontend becomes default; minimal landing replaces the removed runtime, new tactical renderer reuses voxel Character and textures. | implementation default | Simplified onboarding replaces incompatible real-time warmup; no fabricated connection fallback. |
