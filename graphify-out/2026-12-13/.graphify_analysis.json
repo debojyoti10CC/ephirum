@@ -112,37 +112,56 @@
       "app_tsconfig_include"
     ],
     "5": [
+      "solidity_type_reentrancyguard",
+      "zama_contracts_ephirumarena_contract_ephirumarena",
+      "zama_contracts_ephirumarena_contract_ephirumarena_constructor_constructor_1_address",
+      "zama_contracts_ephirumarena_contract_ephirumarena_enum_phase_phase",
+      "zama_contracts_ephirumarena_contract_ephirumarena_enum_phase_phase_cancelled",
+      "zama_contracts_ephirumarena_contract_ephirumarena_enum_phase_phase_lobby",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadyconfirmed_alreadyconfirmed",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadyjoined_alreadyjoined",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_deadline_deadline",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidarena_invalidarena",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidphase_invalidphase",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidseat_invalidseat",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidtoken_invalidtoken",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_notentitled_notentitled",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_arenacancelled_arenacancelled",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_arenacreated_arenacreated",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_joinconfirmed_joinconfirmed",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_joinrequested_joinrequested",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_refundclaimed_refundclaimed",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_arena_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_cancelexpiredlobby_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_claimrefund_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_confirmjoin_4_uint256_uint8_bool_bytes",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_createarena_0",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getarena_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getfundinghandle_2_uint256_uint8",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_requestjoin_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_state_variable_arenacount_arenacount",
+      "zama_contracts_ephirumarena_contract_ephirumarena_state_variable_arenas_arenas",
+      "zama_contracts_ephirumarena_contract_ephirumarena_state_variable_entry_amount_entry_amount",
+      "zama_contracts_ephirumarena_contract_ephirumarena_state_variable_lobby_window_lobby_window",
+      "zama_contracts_ephirumarena_contract_ephirumarena_state_variable_player_count_player_count",
+      "zama_contracts_ephirumarena_contract_ephirumarena_state_variable_token_token"
+    ],
+    "6": [
       "ref_chai",
+      "ref_ethers",
       "ref_fhevm_hardhat_plugin",
+      "ref_fhevm_solidity",
       "ref_hardhat",
       "ref_nomicfoundation_hardhat_chai_matchers",
       "ref_nomicfoundation_hardhat_ethers",
-      "ref_solc",
-      "ref_ts_node",
-      "zama_hardhat_config",
-      "zama_hardhat_config_config",
-      "zama_package_devdependencies",
-      "zama_package_devdependencies_chai",
-      "zama_package_devdependencies_fhevm_hardhat_plugin",
-      "zama_package_devdependencies_hardhat",
-      "zama_package_devdependencies_nomicfoundation_hardhat_chai_matchers",
-      "zama_package_devdependencies_nomicfoundation_hardhat_ethers",
-      "zama_package_devdependencies_solc",
-      "zama_package_devdependencies_ts_node",
-      "zama_test_escrow_test",
-      "zama_test_smoke_test",
-      "zama_test_token_test",
-      "zama_test_token_test_fixture",
-      "zama_test_token_test_fixture_balance_f3d532480a01",
-      "zama_test_token_test_fixture_send_e3e4d4743d58"
-    ],
-    "6": [
-      "ref_ethers",
-      "ref_fhevm_solidity",
       "ref_openzeppelin_confidential_contracts",
       "ref_openzeppelin_contracts",
+      "ref_solc",
+      "ref_ts_node",
       "ref_types_chai",
       "ref_types_mocha",
+      "zama_hardhat_config",
+      "zama_hardhat_config_config",
       "zama_package",
       "zama_package_author",
       "zama_package_dependencies",
@@ -151,6 +170,14 @@
       "zama_package_dependencies_openzeppelin_confidential_contracts",
       "zama_package_dependencies_openzeppelin_contracts",
       "zama_package_description",
+      "zama_package_devdependencies",
+      "zama_package_devdependencies_chai",
+      "zama_package_devdependencies_fhevm_hardhat_plugin",
+      "zama_package_devdependencies_hardhat",
+      "zama_package_devdependencies_nomicfoundation_hardhat_chai_matchers",
+      "zama_package_devdependencies_nomicfoundation_hardhat_ethers",
+      "zama_package_devdependencies_solc",
+      "zama_package_devdependencies_ts_node",
       "zama_package_devdependencies_types_chai",
       "zama_package_devdependencies_types_mocha",
       "zama_package_devdependencies_typescript",
@@ -165,7 +192,18 @@
       "zama_package_scripts_compile",
       "zama_package_scripts_test",
       "zama_package_scripts_typecheck",
-      "zama_package_version"
+      "zama_package_version",
+      "zama_test_escrow_security_test",
+      "zama_test_escrow_security_test_fixture",
+      "zama_test_escrow_security_test_fixture_approve_9f8958247994",
+      "zama_test_escrow_security_test_fixture_balance_f3d532480a01",
+      "zama_test_escrow_security_test_fixture_expire_2a8f3b691ab1",
+      "zama_test_escrow_test",
+      "zama_test_smoke_test",
+      "zama_test_token_test",
+      "zama_test_token_test_fixture",
+      "zama_test_token_test_fixture_balance_f3d532480a01",
+      "zama_test_token_test_fixture_send_e3e4d4743d58"
     ],
     "7": [
       "zama_tsconfig",
@@ -190,6 +228,41 @@
       "app_src_game_sfx_startambience_stop_7f7792b0c4b7",
       "app_src_game_sfx_tone"
     ],
+    "9": [
+      "home_ahir_projects_nightfall_zama_contracts_fhevm_solidity_config_zamaconfig_sol",
+      "home_ahir_projects_nightfall_zama_contracts_fhevm_solidity_lib_fhe_sol",
+      "home_ahir_projects_nightfall_zama_contracts_openzeppelin_confidential_contracts_interfaces_ierc7984_sol",
+      "home_ahir_projects_nightfall_zama_contracts_openzeppelin_confidential_contracts_token_erc7984_erc7984_sol",
+      "home_ahir_projects_nightfall_zama_contracts_openzeppelin_contracts_utils_reentrancyguard_sol",
+      "solidity_type_erc7984",
+      "solidity_type_zamaethereumconfig",
+      "zama_contracts_ephirumarena",
+      "zama_contracts_ephirumtesttoken",
+      "zama_contracts_ephirumtesttoken_contract_ephirumtesttoken",
+      "zama_contracts_ephirumtesttoken_contract_ephirumtesttoken_constructor_constructor_0",
+      "zama_contracts_ephirumtesttoken_contract_ephirumtesttoken_function_faucet_0",
+      "zama_contracts_ephirumtesttoken_contract_ephirumtesttoken_state_variable_faucet_amount_faucet_amount",
+      "zama_contracts_fhesmoke",
+      "zama_contracts_fhesmoke_contract_fhesmoke",
+      "zama_contracts_fhesmoke_contract_fhesmoke_function_addone_2_externaleuint8_bytes",
+      "zama_contracts_fhesmoke_contract_fhesmoke_state_variable_results_results"
+    ],
+    "10": [
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_seat_seat",
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_seat_seat_field_confirmed",
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_seat_seat_field_funded",
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_seat_seat_field_fundingsuccess",
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_seat_seat_field_player",
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_seat_seat_field_receipt",
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_seat_seat_field_refunded"
+    ],
+    "11": [
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena",
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_deadline",
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_phase",
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_players",
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_seats"
+    ],
     "12": [
       "app_vercel",
       "app_vercel_buildcommand",
@@ -209,14 +282,22 @@
     "2": 0.15584415584415584,
     "3": 0.1323529411764706,
     "4": 0.15384615384615385,
-    "5": 0.12648221343873517,
-    "6": 0.07881773399014778,
+    "5": 0.10984848484848485,
+    "6": 0.05137844611528822,
     "7": 0.2,
     "8": 0.5277777777777778,
+    "9": 0.13970588235294118,
+    "10": 0.2857142857142857,
+    "11": 0.4,
     "12": 0.4,
     "14": 0.6666666666666666
   },
   "gods": [
+    {
+      "id": "zama_contracts_ephirumarena_contract_ephirumarena",
+      "label": "EphirumArena",
+      "degree": 34
+    },
     {
       "id": "app_src_game_character_character",
       "label": "Character",
@@ -233,6 +314,11 @@
       "degree": 8
     },
     {
+      "id": "zama_contracts_ephirumarena_contract_ephirumarena_function_arena_1_uint256",
+      "label": "_arena()",
+      "degree": 8
+    },
+    {
       "id": "zama_tsconfig_compileroptions",
       "label": "compilerOptions",
       "degree": 8
@@ -243,29 +329,19 @@
       "degree": 7
     },
     {
-      "id": "app_src_game_character_voxelitem",
-      "label": "voxelItem()",
-      "degree": 6
+      "id": "zama_contracts_ephirumarena_contract_ephirumarena_function_confirmjoin_4_uint256_uint8_bool_bytes",
+      "label": "confirmJoin()",
+      "degree": 7
     },
     {
-      "id": "app_src_game_character_paintface",
-      "label": "paintFace()",
-      "degree": 6
+      "id": "zama_contracts_ephirumarena_contract_ephirumarena_function_requestjoin_1_uint256",
+      "label": "requestJoin()",
+      "degree": 7
     },
     {
-      "id": "app_src_game_sfx_ac",
-      "label": "ac()",
-      "degree": 6
-    },
-    {
-      "id": "app_src_game_sfx_startambience",
-      "label": "startAmbience()",
-      "degree": 6
-    },
-    {
-      "id": "ref_fhevm_hardhat_plugin",
-      "label": "@fhevm/hardhat-plugin",
-      "degree": 6
+      "id": "zama_contracts_ephirumarena_contract_ephirumarena_struct_seat_seat",
+      "label": "Seat",
+      "degree": 7
     }
   ],
   "surprises": [
@@ -306,8 +382,13 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `three` connect `app/package.json` to `character.ts`, `textures.ts`?",
-      "why": "High betweenness centrality (0.088) - this node is a cross-community bridge."
+      "question": "Why does `EphirumArena` connect `EphirumArena` to `EphirumTestToken`, `Seat`, `Arena`?",
+      "why": "High betweenness centrality (0.054) - this node is a cross-community bridge."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `Cancelled`, `Lobby` to the rest of the system?",
+      "why": "2 weakly-connected nodes found - possible missing edges."
     },
     {
       "type": "low_cohesion",
@@ -316,8 +397,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `Character` connect `Character` to `character.ts`?",
-      "why": "High betweenness centrality (0.078) - this node is a cross-community bridge."
+      "question": "Why does `three` connect `app/package.json` to `character.ts`, `textures.ts`?",
+      "why": "High betweenness centrality (0.046) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -325,19 +406,14 @@
       "why": "Cohesion score 0.11255411255411256 - nodes in this community are weakly interconnected."
     },
     {
+      "type": "bridge_node",
+      "question": "Why does `Character` connect `Character` to `character.ts`?",
+      "why": "High betweenness centrality (0.041) - this node is a cross-community bridge."
+    },
+    {
       "type": "low_cohesion",
       "question": "Should `Character` be split into smaller, more focused modules?",
       "why": "Cohesion score 0.1323529411764706 - nodes in this community are weakly interconnected."
-    },
-    {
-      "type": "low_cohesion",
-      "question": "Should `devDependencies` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.12648221343873517 - nodes in this community are weakly interconnected."
-    },
-    {
-      "type": "low_cohesion",
-      "question": "Should `zama/package.json` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.07881773399014778 - nodes in this community are weakly interconnected."
     }
   ]
 }

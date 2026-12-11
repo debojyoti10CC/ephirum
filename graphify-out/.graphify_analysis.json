@@ -147,11 +147,8 @@
       "zama_contracts_ephirumarena_contract_ephirumarena_state_variable_token_token"
     ],
     "6": [
-      "ref_chai",
       "ref_ethers",
-      "ref_fhevm_hardhat_plugin",
       "ref_fhevm_solidity",
-      "ref_hardhat",
       "ref_nomicfoundation_hardhat_chai_matchers",
       "ref_nomicfoundation_hardhat_ethers",
       "ref_openzeppelin_confidential_contracts",
@@ -171,8 +168,6 @@
       "zama_package_dependencies_openzeppelin_contracts",
       "zama_package_description",
       "zama_package_devdependencies",
-      "zama_package_devdependencies_chai",
-      "zama_package_devdependencies_fhevm_hardhat_plugin",
       "zama_package_devdependencies_hardhat",
       "zama_package_devdependencies_nomicfoundation_hardhat_chai_matchers",
       "zama_package_devdependencies_nomicfoundation_hardhat_ethers",
@@ -183,27 +178,19 @@
       "zama_package_devdependencies_typescript",
       "zama_package_directories",
       "zama_package_directories_test",
+      "zama_package_ethers_ws",
       "zama_package_json_ref_typescript",
       "zama_package_keywords",
       "zama_package_license",
       "zama_package_main",
       "zama_package_name",
+      "zama_package_overrides",
+      "zama_package_overrides_ethers",
       "zama_package_scripts",
       "zama_package_scripts_compile",
       "zama_package_scripts_test",
       "zama_package_scripts_typecheck",
-      "zama_package_version",
-      "zama_test_escrow_security_test",
-      "zama_test_escrow_security_test_fixture",
-      "zama_test_escrow_security_test_fixture_approve_9f8958247994",
-      "zama_test_escrow_security_test_fixture_balance_f3d532480a01",
-      "zama_test_escrow_security_test_fixture_expire_2a8f3b691ab1",
-      "zama_test_escrow_test",
-      "zama_test_smoke_test",
-      "zama_test_token_test",
-      "zama_test_token_test_fixture",
-      "zama_test_token_test_fixture_balance_f3d532480a01",
-      "zama_test_token_test_fixture_send_e3e4d4743d58"
+      "zama_package_version"
     ],
     "7": [
       "zama_tsconfig",
@@ -270,6 +257,31 @@
       "app_vercel_outputdirectory",
       "app_vercel_rewrites"
     ],
+    "13": [
+      "ref_chai",
+      "ref_fhevm_hardhat_plugin",
+      "ref_hardhat",
+      "zama_package_devdependencies_chai",
+      "zama_package_devdependencies_fhevm_hardhat_plugin",
+      "zama_test_escrow_operators_test",
+      "zama_test_escrow_operators_test_corrupthexbyte",
+      "zama_test_escrow_operators_test_fixture",
+      "zama_test_escrow_operators_test_fixture_approve_9f8958247994",
+      "zama_test_escrow_operators_test_fixture_balance_f3d532480a01",
+      "zama_test_escrow_operators_test_fixture_expire_2a8f3b691ab1",
+      "zama_test_escrow_operators_test_fixture_revoke_acbc5e03cc47",
+      "zama_test_escrow_security_test",
+      "zama_test_escrow_security_test_fixture",
+      "zama_test_escrow_security_test_fixture_approve_9f8958247994",
+      "zama_test_escrow_security_test_fixture_balance_f3d532480a01",
+      "zama_test_escrow_security_test_fixture_expire_2a8f3b691ab1",
+      "zama_test_escrow_test",
+      "zama_test_smoke_test",
+      "zama_test_token_test",
+      "zama_test_token_test_fixture",
+      "zama_test_token_test_fixture_balance_f3d532480a01",
+      "zama_test_token_test_fixture_send_e3e4d4743d58"
+    ],
     "14": [
       "app_src_main",
       "app_src_main_root",
@@ -283,13 +295,14 @@
     "3": 0.1323529411764706,
     "4": 0.15384615384615385,
     "5": 0.10984848484848485,
-    "6": 0.05137844611528822,
+    "6": 0.05919661733615222,
     "7": 0.2,
     "8": 0.5277777777777778,
     "9": 0.13970588235294118,
     "10": 0.2857142857142857,
     "11": 0.4,
     "12": 0.4,
+    "13": 0.11857707509881422,
     "14": 0.6666666666666666
   },
   "gods": [
@@ -319,6 +332,16 @@
       "degree": 8
     },
     {
+      "id": "ref_fhevm_hardhat_plugin",
+      "label": "@fhevm/hardhat-plugin",
+      "degree": 8
+    },
+    {
+      "id": "ref_hardhat",
+      "label": "hardhat",
+      "degree": 8
+    },
+    {
       "id": "zama_tsconfig_compileroptions",
       "label": "compilerOptions",
       "degree": 8
@@ -331,16 +354,6 @@
     {
       "id": "zama_contracts_ephirumarena_contract_ephirumarena_function_confirmjoin_4_uint256_uint8_bool_bytes",
       "label": "confirmJoin()",
-      "degree": 7
-    },
-    {
-      "id": "zama_contracts_ephirumarena_contract_ephirumarena_function_requestjoin_1_uint256",
-      "label": "requestJoin()",
-      "degree": 7
-    },
-    {
-      "id": "zama_contracts_ephirumarena_contract_ephirumarena_struct_seat_seat",
-      "label": "Seat",
       "degree": 7
     }
   ],
@@ -383,7 +396,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `EphirumArena` connect `EphirumArena` to `EphirumTestToken`, `Seat`, `Arena`?",
-      "why": "High betweenness centrality (0.054) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.050) - this node is a cross-community bridge."
     },
     {
       "type": "isolated_nodes",
@@ -398,7 +411,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `three` connect `app/package.json` to `character.ts`, `textures.ts`?",
-      "why": "High betweenness centrality (0.046) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.043) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -408,7 +421,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `Character` connect `Character` to `character.ts`?",
-      "why": "High betweenness centrality (0.041) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.038) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",

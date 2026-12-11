@@ -1,6 +1,3 @@
 {
-  "5": "EphirumArena",
-  "9": "EphirumTestToken",
-  "10": "Seat",
-  "11": "Arena"
+  "13": "@fhevm/hardhat-plugin"
 }
