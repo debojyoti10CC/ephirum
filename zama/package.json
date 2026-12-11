@@ -11,6 +11,11 @@
     "test": "hardhat test",
     "typecheck": "tsc --noEmit"
   },
+  "overrides": {
+    "ethers": {
+      "ws": "8.23.0"
+    }
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
