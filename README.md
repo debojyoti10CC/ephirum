@@ -43,4 +43,4 @@ A verified winner receives deposited tokens; draws and cancellations refund actu
 
 ## Status and limitations
 
-See [migration plan](migration.md), [toolchain evidence](docs/zama-phase0.md), [escrow evidence](docs/escrow-evidence.md) and [decisions](implement-stage/ASSUMPTIONS.md). Dependency security findings remain unresolved. Funded test signers, live network validation, frontend hosting and publication approval are needed for launch. Do not send production assets.
+See [migration plan](migration.md), [toolchain evidence](docs/zama-phase0.md), [escrow evidence](docs/escrow-evidence.md) and [decisions](implement-stage/ASSUMPTIONS.md). Runtime dependency audit is clean after a targeted patch; 20 development-tool findings remain open. See [dependency security](docs/dependency-security.md). Funded test signers, live network validation, frontend hosting and publication approval are needed for launch. Do not send production assets.

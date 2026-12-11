@@ -8,7 +8,7 @@ Funding confirmations are single-use even when a valid proof reports failure. Pr
 
 ## Verification
 
-`cd zama && npm run compile && npm test && npm run typecheck`: all pass, **9 local mock tests**.
+`cd zama && npm run compile && npm test && npm run typecheck`: all pass, **14 local mock tests** after merging and independently rerunning the Antigravity implementation work.
 
 `test/escrow.test.ts` checks:
 - Four distinct wallets reserve and fully fund seats.
@@ -28,11 +28,13 @@ Funding confirmations are single-use even when a valid proof reports failure. Pr
 - Cancellation is terminal for lobby operations.
 - Invalid arena/seat identifiers and zero/EOA token constructor addresses fail.
 
+Antigravity implemented `test/escrow-operators.test.ts` in an isolated worktree while the primary agent handled dependency triage and review dispositions. Its five tests cover expired/revoked arena approvals with atomic rollback, refunds after revocation, protection against stranger debits/refund diversion, cancelled-lobby joins, and invalid/corrupted/cross-seat/multi-handle funding proofs. Only the new test file was merged; its generated graph was not substituted for the main source graph. The primary agent reviewed the file and reran all 14 tests plus typechecking after a clean install.
+
 The token and FHE tests additionally cover operator expiry/revocation, encrypted balance access and signer-bound encrypted inputs. Production Zama services, four-player gameplay, malicious token callbacks, nonzero partial-receipt behavior and real Sepolia execution are **not** established by this evidence. The selected token transfers zero rather than a partial amount when insufficient; refund accounting still uses the actual returned receipt, not the fixed request.
 
 ## Review and remaining decisions
 
-A new read-only Gemini escrow review was invoked using `agy --dangerously-skip-permissions --model gemini-4-neon-high --print-timeout 180s -p ...`. Review results are pending, not an approval. An earlier invocation failed because its timeout lacked the required `s` unit; it did not perform a review.
+A new read-only Gemini escrow review was invoked using `agy --dangerously-skip-permissions --model gemini-4-neon-high --print-timeout 180s -p ...`. That tool-enabled review timed out without substantive output. A separate focused Gemini review completed; findings and dispositions are in `docs/escrow-review.md`. An earlier invocation failed because its timeout lacked the required `s` unit; it did not perform a review.
 
 Owner confirmation is still needed on whether four-player melee hits all adjacent opponents or one target. Complete the four-player spawn/view/elimination/outcome specification before engine implementation. No plaintext gameplay shortcut is allowed.
 
