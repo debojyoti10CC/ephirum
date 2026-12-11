@@ -8,7 +8,7 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 
 /// @notice Phase 1 lobby escrow. Gameplay/start/payout are intentionally not implemented yet.
 contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
-    uint8 public constant PLAYER_COUNT = 4;
+    uint8 public constant PLAYER_COUNT = 6;
     uint64 public constant ENTRY_AMOUNT = 10_000_000;
     uint256 public constant LOBBY_WINDOW = 15 minutes;
     IERC7984 public immutable token;
@@ -27,7 +27,7 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         uint256 deadline;
         Phase phase;
         uint8 seats;
-        Seat[4] players;
+        Seat[6] players;
     }
     mapping(uint256 => Arena) private arenas;
 
@@ -119,8 +119,8 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
     }
 
     function getArena(uint256 id) external view returns (
-        Phase phase, uint256 deadline, uint8 seats, address[4] memory players,
-        bool[4] memory funded, bool[4] memory confirmed, bool[4] memory refunded
+        Phase phase, uint256 deadline, uint8 seats, address[6] memory players,
+        bool[6] memory funded, bool[6] memory confirmed, bool[6] memory refunded
     ) {
         Arena storage arena = _arena(id);
         for (uint8 i; i < PLAYER_COUNT; ++i) {

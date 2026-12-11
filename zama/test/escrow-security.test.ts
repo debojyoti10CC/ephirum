@@ -51,8 +51,8 @@ describe("Lobby escrow adversarial cases (local mocks)", function () {
     await expect(arena.confirmJoin(1, 1, true, failed.decryptionProof)).to.be.reverted;
     await (await arena.confirmJoin(1, 1, false, failed.decryptionProof)).wait();
     await expect(arena.confirmJoin(1, 1, false, failed.decryptionProof)).to.be.revertedWithCustomError(arena, "AlreadyConfirmed");
-    expect((await arena.getArena(1)).funded).to.deep.equal([false, false, false, false]);
-    expect((await arena.getArena(1)).confirmed).to.deep.equal([false, true, false, false]);
+    expect((await arena.getArena(1)).funded).to.deep.equal([false, false, false, false, false, false]);
+    expect((await arena.getArena(1)).confirmed).to.deep.equal([false, true, false, false, false, false]);
     await (await arena.createArena()).wait();
     await (await arena.requestJoin(2)).wait();
     // Alice's unconfirmed but full receipt is still refundable. Bob's receipt is zero.

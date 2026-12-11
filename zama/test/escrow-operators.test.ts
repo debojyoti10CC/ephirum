@@ -69,9 +69,11 @@ describe("Lobby escrow operator & authorization cases (local mocks)", function (
       ethers.ZeroAddress,
       ethers.ZeroAddress,
       ethers.ZeroAddress,
+      ethers.ZeroAddress,
+      ethers.ZeroAddress,
     ]);
-    expect(state.funded).to.deep.equal([false, false, false, false]);
-    expect(state.refunded).to.deep.equal([false, false, false, false]);
+    expect(state.funded).to.deep.equal([false, false, false, false, false, false]);
+    expect(state.refunded).to.deep.equal([false, false, false, false, false, false]);
     await expect(arena.getFundingHandle(1, 0)).to.be.revertedWithCustomError(arena, "InvalidSeat");
     expect(await balance(alice)).to.equal(100_000_000n);
 
@@ -143,7 +145,7 @@ describe("Lobby escrow operator & authorization cases (local mocks)", function (
 
     expect(await balance(alice)).to.equal(100_000_000n);
     expect(await balance(bob)).to.equal(100_000_000n);
-    expect((await arena.getArena(1)).refunded).to.deep.equal([true, true, false, false]);
+    expect((await arena.getArena(1)).refunded).to.deep.equal([true, true, false, false, false, false]);
     await expect(arena.connect(alice).getFunction("claimRefund")(1)).to.be.revertedWithCustomError(arena, "NotEntitled");
     await expect(arena.connect(bob).getFunction("claimRefund")(1)).to.be.revertedWithCustomError(arena, "NotEntitled");
   });
@@ -256,7 +258,7 @@ describe("Lobby escrow operator & authorization cases (local mocks)", function (
       arena,
       "InvalidSeat",
     );
-    await expect(arena.confirmJoin(1, 4, true, aliceProof.decryptionProof)).to.be.revertedWithCustomError(
+    await expect(arena.confirmJoin(1, 6, true, aliceProof.decryptionProof)).to.be.revertedWithCustomError(
       arena,
       "InvalidSeat",
     );
@@ -284,10 +286,10 @@ describe("Lobby escrow operator & authorization cases (local mocks)", function (
     await expect(arena.confirmJoin(1, 0, true, multiHandleProof.decryptionProof)).to.be.reverted;
 
     // Seat 0 remained unconfirmed after all rejected attempts and still accepts its genuine proof
-    expect((await arena.getArena(1)).funded).to.deep.equal([false, false, false, false]);
+    expect((await arena.getArena(1)).funded).to.deep.equal([false, false, false, false, false, false]);
     await expect(arena.confirmJoin(1, 0, true, aliceProof.decryptionProof))
       .to.emit(arena, "JoinConfirmed")
       .withArgs(1n, 0n, true);
-    expect((await arena.getArena(1)).funded).to.deep.equal([true, false, false, false]);
+    expect((await arena.getArena(1)).funded).to.deep.equal([true, false, false, false, false, false]);
   });
 });
