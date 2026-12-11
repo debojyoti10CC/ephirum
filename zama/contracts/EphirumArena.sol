@@ -20,6 +20,7 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         euint64 receipt;
         ebool fundingSuccess;
         bool funded;
+        bool confirmed;
         bool refunded;
     }
     struct Arena {
@@ -83,11 +84,12 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         if (block.timestamp >= arena.deadline) revert Deadline();
         if (index >= arena.seats) revert InvalidSeat();
         Seat storage seat = arena.players[index];
-        if (seat.funded) revert AlreadyConfirmed();
+        if (seat.confirmed) revert AlreadyConfirmed();
         bytes32[] memory handles = new bytes32[](1);
         handles[0] = ebool.unwrap(seat.fundingSuccess);
         FHE.checkSignatures(handles, abi.encode(success), proof);
         // A failed receipt remains reserved and refundable, but never funded.
+        seat.confirmed = true;
         seat.funded = success;
         emit JoinConfirmed(id, index, success);
     }
