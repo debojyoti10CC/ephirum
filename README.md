@@ -11,7 +11,7 @@ Public coordinates defeat fog of war. Ephirum is designed to execute movement, a
 - Solidity/FHE toolchain and encrypted-input/decryption smoke test.
 - Six-decimal ERC-7984 test token with a bounded, repeatable self-service faucet.
 - Local tests for confidential transfers, insufficient balance and operator authorization.
-- Lobby escrow implementation **under test**; not deployment-ready.
+- Four-seat lobby escrow with proof/replay/refund tests; not deployment-ready.
 - Minimal development landing page and retained voxel art modules. Wallet/game integration is not implemented.
 
 No deployment addresses, verified source links, hosted game, completed match, video or published introduction are available yet. Local mocks are not Sepolia evidence or a security audit.
@@ -43,4 +43,4 @@ A verified winner receives deposited tokens; draws and cancellations refund actu
 
 ## Status and limitations
 
-See [migration plan](migration.md), [toolchain evidence](docs/zama-phase0.md) and [decisions](implement-stage/ASSUMPTIONS.md). Dependency security findings remain unresolved. Funded test signers, live network validation, frontend hosting and publication approval are needed for launch. Do not send production assets.
+See [migration plan](migration.md), [toolchain evidence](docs/zama-phase0.md), [escrow evidence](docs/escrow-evidence.md) and [decisions](implement-stage/ASSUMPTIONS.md). Dependency security findings remain unresolved. Funded test signers, live network validation, frontend hosting and publication approval are needed for launch. Do not send production assets.

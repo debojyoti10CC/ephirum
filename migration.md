@@ -480,8 +480,8 @@ Work top-to-bottom. Do not begin visual polish while encryption or escrow remain
 ### Phase 1 — Confidential token and pool spine
 
 - [x] Implement test token. Local transfer prerequisite evidence: `docs/zama-phase0.md`; pool gate remains open.
-- [ ] Implement create/requestJoin/confirmJoin with actual receipt accounting.
-- [ ] Implement lobby timeout and per-seat refunds.
+- [x] Implement create/requestJoin/confirmJoin with actual receipt accounting. Local evidence: `docs/escrow-evidence.md`.
+- [x] Implement lobby timeout and per-seat refunds. Four-wallet expiry/refund and adversarial local tests pass; no Sepolia claim.
 - [ ] Test operator expiry/revocation, insufficient balances and transfer ACLs.
 
 **Gate:** four wallets deposit; only verified full receipts count; cancellation refunds the right actual amounts exactly once.
