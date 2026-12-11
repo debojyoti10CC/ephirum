@@ -1,0 +1,23 @@
+# Dependencies and build products
+**/node_modules/
+**/target/
+**/dist/
+**/artifacts/
+**/cache/
+**/coverage/
+.anchor/
+graphify-out/
+
+# Generated interfaces and lockfiles
+app/src/idl/
+**/package-lock.json
+Cargo.lock
+
+# Media and local secrets
+docs/media/
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
