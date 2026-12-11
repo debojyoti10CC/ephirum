@@ -1,0 +1,135 @@
+{
+  "app/package.json": {
+    "mtime": 1797105825.529717,
+    "seen": 1797105941.9396405,
+    "ast_hash": "0e5cb289d75dee38e5aa0ed33b0f79d5",
+    "semantic_hash": "0e5cb289d75dee38e5aa0ed33b0f79d5"
+  },
+  "app/src/game/character.ts": {
+    "mtime": 1797104138.649647,
+    "seen": 1797105941.93972,
+    "ast_hash": "549251e79667247bb6ab4a137cd86b84",
+    "semantic_hash": "549251e79667247bb6ab4a137cd86b84"
+  },
+  "app/src/game/sfx.ts": {
+    "mtime": 1797104138.6506472,
+    "seen": 1797105941.9397826,
+    "ast_hash": "bc3b985a8d5742aa0b969470786e4055",
+    "semantic_hash": "bc3b985a8d5742aa0b969470786e4055"
+  },
+  "app/src/game/textures.ts": {
+    "mtime": 1797104138.6506472,
+    "seen": 1797105941.9398415,
+    "ast_hash": "a8e7947bec1f3438bc59618d188a1f48",
+    "semantic_hash": "a8e7947bec1f3438bc59618d188a1f48"
+  },
+  "app/src/main.ts": {
+    "mtime": 1797106065.341284,
+    "seen": 1797106066.728373,
+    "ast_hash": "6d3262f360ecd3f404654702f3bfc65f",
+    "semantic_hash": ""
+  },
+  "app/src/ui/style.css": {
+    "mtime": 1797104138.6526473,
+    "seen": 1797105941.9399507,
+    "ast_hash": "b015e405196c6215e649a8ae97330920",
+    "semantic_hash": "b015e405196c6215e649a8ae97330920",
+    "ast_empty": true
+  },
+  "app/tsconfig.json": {
+    "mtime": 1797104138.6526473,
+    "seen": 1797105941.9399533,
+    "ast_hash": "8bda7416a1bd12f113c9dd03c3f44faa",
+    "semantic_hash": "8bda7416a1bd12f113c9dd03c3f44faa"
+  },
+  "app/vercel.json": {
+    "mtime": 1797104138.6526473,
+    "seen": 1797105941.9400077,
+    "ast_hash": "12a72c87b5fa25444ef7895bb0f08ccd",
+    "semantic_hash": "12a72c87b5fa25444ef7895bb0f08ccd"
+  },
+  "app/vite.config.ts": {
+    "mtime": 1797105825.4117212,
+    "seen": 1797105941.9400554,
+    "ast_hash": "496f42032eb7627fc304c3ae59659e0d",
+    "semantic_hash": "496f42032eb7627fc304c3ae59659e0d"
+  },
+  "zama/hardhat.config.ts": {
+    "mtime": 1797105516.4755163,
+    "seen": 1797105941.9401028,
+    "ast_hash": "6dad71916de781c2111582cb7e9e1b37",
+    "semantic_hash": "6dad71916de781c2111582cb7e9e1b37"
+  },
+  "zama/package.json": {
+    "mtime": 1797105509.2278113,
+    "seen": 1797105941.9401495,
+    "ast_hash": "2786d29cfa39a4a71c5d6a725ac7052b",
+    "semantic_hash": "2786d29cfa39a4a71c5d6a725ac7052b"
+  },
+  "zama/test/smoke.test.ts": {
+    "mtime": 1797105532.388873,
+    "seen": 1797105941.9401953,
+    "ast_hash": "35c8ffd8a350808f80563a3b7cbc117f",
+    "semantic_hash": "35c8ffd8a350808f80563a3b7cbc117f"
+  },
+  "zama/test/token.test.ts": {
+    "mtime": 1797105825.4127212,
+    "seen": 1797105941.940245,
+    "ast_hash": "2291369708d56d958a430b2998604712",
+    "semantic_hash": "2291369708d56d958a430b2998604712"
+  },
+  "zama/tsconfig.json": {
+    "mtime": 1797105471.3373733,
+    "seen": 1797105941.9402936,
+    "ast_hash": "faf327c9868628b53a5c74a444663607",
+    "semantic_hash": "faf327c9868628b53a5c74a444663607"
+  },
+  "zama/test/escrow.test.ts": {
+    "mtime": 1797106025.376317,
+    "seen": 1797106066.7285693,
+    "ast_hash": "57df5aca7797bb2ca40a26149dd3c2e0",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1797105825.4107213,
+    "seen": 1797106066.7286696,
+    "ast_hash": "cb3deda4eedea3e37f1485cce6fe1817",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1797106065.341284,
+    "seen": 1797106066.7286713,
+    "ast_hash": "eb519588d9247b5fbce657b3da646530",
+    "semantic_hash": ""
+  },
+  "app/index.html": {
+    "mtime": 1797105847.595912,
+    "seen": 1797106066.7286727,
+    "ast_hash": "9a57e95357357f33d9d26237109333d4",
+    "semantic_hash": ""
+  },
+  "docs/graphify.md": {
+    "mtime": 1797105941.5397642,
+    "seen": 1797106066.728674,
+    "ast_hash": "35d50b2b2de02247ae0066ed3de03852",
+    "semantic_hash": ""
+  },
+  "docs/zama-phase0.md": {
+    "mtime": 1797106065.343284,
+    "seen": 1797106066.7286756,
+    "ast_hash": "23b832549a0d1af8b835e45025905b1e",
+    "semantic_hash": ""
+  },
+  "implement-stage/ASSUMPTIONS.md": {
+    "mtime": 1797106065.341284,
+    "seen": 1797106066.7286768,
+    "ast_hash": "7cda016cd9736bc541ba66685a27a51e",
+    "semantic_hash": ""
+  },
+  "migration.md": {
+    "mtime": 1797106065.343284,
+    "seen": 1797106066.7286785,
+    "ast_hash": "3f8415e75a429d5da5775cee725c92ee",
+    "semantic_hash": ""
+  }
+}

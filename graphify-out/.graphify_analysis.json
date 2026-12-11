@@ -1,0 +1,343 @@
+{
+  "communities": {
+    "0": [
+      "app_src_game_character",
+      "app_src_game_character_axe_rows",
+      "app_src_game_character_capes",
+      "app_src_game_character_character_constructor",
+      "app_src_game_character_character_constructor_box_dd7daf4a836f",
+      "app_src_game_character_character_constructor_limb_796737e11eec",
+      "app_src_game_character_face",
+      "app_src_game_character_faces",
+      "app_src_game_character_facesize",
+      "app_src_game_character_hammer_rows",
+      "app_src_game_character_hats",
+      "app_src_game_character_makeaxe",
+      "app_src_game_character_makebow",
+      "app_src_game_character_makehammer",
+      "app_src_game_character_makespear",
+      "app_src_game_character_makesword",
+      "app_src_game_character_materialsfor",
+      "app_src_game_character_nametag",
+      "app_src_game_character_packlook",
+      "app_src_game_character_part",
+      "app_src_game_character_skin",
+      "app_src_game_character_skinmaterials",
+      "app_src_game_character_skins",
+      "app_src_game_character_spear_rows",
+      "app_src_game_character_sword_rows",
+      "app_src_game_character_unpacklook",
+      "app_src_game_character_voxelitem"
+    ],
+    "1": [
+      "app_package",
+      "app_package_dependencies",
+      "app_package_dependencies_three",
+      "app_package_devdependencies",
+      "app_package_devdependencies_types_node",
+      "app_package_devdependencies_types_three",
+      "app_package_devdependencies_typescript",
+      "app_package_devdependencies_vite",
+      "app_package_json_ref_typescript",
+      "app_package_name",
+      "app_package_private",
+      "app_package_scripts",
+      "app_package_scripts_build",
+      "app_package_scripts_dev",
+      "app_package_scripts_preview",
+      "app_package_type",
+      "app_package_version",
+      "app_vite_config",
+      "ref_three",
+      "ref_types_node",
+      "ref_types_three",
+      "ref_vite"
+    ],
+    "2": [
+      "app_src_game_character_paintface",
+      "app_src_game_character_paintface_fill_571d8f62408d",
+      "app_src_game_character_vary",
+      "app_src_game_textures",
+      "app_src_game_textures_bricks",
+      "app_src_game_textures_cache",
+      "app_src_game_textures_icon",
+      "app_src_game_textures_iconcache",
+      "app_src_game_textures_icons",
+      "app_src_game_textures_loot_icons",
+      "app_src_game_textures_maketexture",
+      "app_src_game_textures_noise",
+      "app_src_game_textures_paint",
+      "app_src_game_textures_px",
+      "app_src_game_textures_rng",
+      "app_src_game_textures_shade",
+      "app_src_game_textures_sword",
+      "app_src_game_textures_tex",
+      "app_src_game_textures_theme",
+      "app_src_game_textures_themes",
+      "app_src_game_textures_themetextures",
+      "app_src_game_textures_themetextures_k_a3838e46e333"
+    ],
+    "3": [
+      "app_src_game_character_character",
+      "app_src_game_character_character_addcosmetics",
+      "app_src_game_character_character_addcosmetics_box_dd7daf4a836f",
+      "app_src_game_character_character_dead",
+      "app_src_game_character_character_die",
+      "app_src_game_character_character_dispose",
+      "app_src_game_character_character_hurt",
+      "app_src_game_character_character_place",
+      "app_src_game_character_character_setghost",
+      "app_src_game_character_character_setring",
+      "app_src_game_character_character_settagscale",
+      "app_src_game_character_character_setweapon",
+      "app_src_game_character_character_shoot",
+      "app_src_game_character_character_swing",
+      "app_src_game_character_character_sync",
+      "app_src_game_character_character_update",
+      "app_src_game_character_character_yawfor"
+    ],
+    "4": [
+      "app_tsconfig",
+      "app_tsconfig_compileroptions",
+      "app_tsconfig_compileroptions_esmoduleinterop",
+      "app_tsconfig_compileroptions_lib",
+      "app_tsconfig_compileroptions_module",
+      "app_tsconfig_compileroptions_moduleresolution",
+      "app_tsconfig_compileroptions_noemit",
+      "app_tsconfig_compileroptions_resolvejsonmodule",
+      "app_tsconfig_compileroptions_skiplibcheck",
+      "app_tsconfig_compileroptions_strict",
+      "app_tsconfig_compileroptions_target",
+      "app_tsconfig_compileroptions_types",
+      "app_tsconfig_include"
+    ],
+    "5": [
+      "ref_chai",
+      "ref_fhevm_hardhat_plugin",
+      "ref_hardhat",
+      "ref_nomicfoundation_hardhat_chai_matchers",
+      "ref_nomicfoundation_hardhat_ethers",
+      "ref_solc",
+      "ref_ts_node",
+      "zama_hardhat_config",
+      "zama_hardhat_config_config",
+      "zama_package_devdependencies",
+      "zama_package_devdependencies_chai",
+      "zama_package_devdependencies_fhevm_hardhat_plugin",
+      "zama_package_devdependencies_hardhat",
+      "zama_package_devdependencies_nomicfoundation_hardhat_chai_matchers",
+      "zama_package_devdependencies_nomicfoundation_hardhat_ethers",
+      "zama_package_devdependencies_solc",
+      "zama_package_devdependencies_ts_node",
+      "zama_test_escrow_test",
+      "zama_test_smoke_test",
+      "zama_test_token_test",
+      "zama_test_token_test_fixture",
+      "zama_test_token_test_fixture_balance_f3d532480a01",
+      "zama_test_token_test_fixture_send_e3e4d4743d58"
+    ],
+    "6": [
+      "ref_ethers",
+      "ref_fhevm_solidity",
+      "ref_openzeppelin_confidential_contracts",
+      "ref_openzeppelin_contracts",
+      "ref_types_chai",
+      "ref_types_mocha",
+      "zama_package",
+      "zama_package_author",
+      "zama_package_dependencies",
+      "zama_package_dependencies_ethers",
+      "zama_package_dependencies_fhevm_solidity",
+      "zama_package_dependencies_openzeppelin_confidential_contracts",
+      "zama_package_dependencies_openzeppelin_contracts",
+      "zama_package_description",
+      "zama_package_devdependencies_types_chai",
+      "zama_package_devdependencies_types_mocha",
+      "zama_package_devdependencies_typescript",
+      "zama_package_directories",
+      "zama_package_directories_test",
+      "zama_package_json_ref_typescript",
+      "zama_package_keywords",
+      "zama_package_license",
+      "zama_package_main",
+      "zama_package_name",
+      "zama_package_scripts",
+      "zama_package_scripts_compile",
+      "zama_package_scripts_test",
+      "zama_package_scripts_typecheck",
+      "zama_package_version"
+    ],
+    "7": [
+      "zama_tsconfig",
+      "zama_tsconfig_compileroptions",
+      "zama_tsconfig_compileroptions_esmoduleinterop",
+      "zama_tsconfig_compileroptions_module",
+      "zama_tsconfig_compileroptions_outdir",
+      "zama_tsconfig_compileroptions_resolvejsonmodule",
+      "zama_tsconfig_compileroptions_strict",
+      "zama_tsconfig_compileroptions_target",
+      "zama_tsconfig_compileroptions_types",
+      "zama_tsconfig_include"
+    ],
+    "8": [
+      "app_src_game_sfx",
+      "app_src_game_sfx_ac",
+      "app_src_game_sfx_noise",
+      "app_src_game_sfx_noisebuffer",
+      "app_src_game_sfx_out",
+      "app_src_game_sfx_sfx",
+      "app_src_game_sfx_startambience",
+      "app_src_game_sfx_startambience_stop_7f7792b0c4b7",
+      "app_src_game_sfx_tone"
+    ],
+    "12": [
+      "app_vercel",
+      "app_vercel_buildcommand",
+      "app_vercel_framework",
+      "app_vercel_outputdirectory",
+      "app_vercel_rewrites"
+    ],
+    "14": [
+      "app_src_main",
+      "app_src_main_root",
+      "ref:stylesheet:app/src/ui/style.css"
+    ]
+  },
+  "cohesion": {
+    "0": 0.11396011396011396,
+    "1": 0.11255411255411256,
+    "2": 0.15584415584415584,
+    "3": 0.1323529411764706,
+    "4": 0.15384615384615385,
+    "5": 0.12648221343873517,
+    "6": 0.07881773399014778,
+    "7": 0.2,
+    "8": 0.5277777777777778,
+    "12": 0.4,
+    "14": 0.6666666666666666
+  },
+  "gods": [
+    {
+      "id": "app_src_game_character_character",
+      "label": "Character",
+      "degree": 17
+    },
+    {
+      "id": "app_tsconfig_compileroptions",
+      "label": "compilerOptions",
+      "degree": 11
+    },
+    {
+      "id": "app_src_game_textures_px",
+      "label": "px()",
+      "degree": 8
+    },
+    {
+      "id": "zama_tsconfig_compileroptions",
+      "label": "compilerOptions",
+      "degree": 8
+    },
+    {
+      "id": "app_src_game_textures_themetextures",
+      "label": "themeTextures()",
+      "degree": 7
+    },
+    {
+      "id": "app_src_game_character_voxelitem",
+      "label": "voxelItem()",
+      "degree": 6
+    },
+    {
+      "id": "app_src_game_character_paintface",
+      "label": "paintFace()",
+      "degree": 6
+    },
+    {
+      "id": "app_src_game_sfx_ac",
+      "label": "ac()",
+      "degree": 6
+    },
+    {
+      "id": "app_src_game_sfx_startambience",
+      "label": "startAmbience()",
+      "degree": 6
+    },
+    {
+      "id": "ref_fhevm_hardhat_plugin",
+      "label": "@fhevm/hardhat-plugin",
+      "degree": 6
+    }
+  ],
+  "surprises": [
+    {
+      "source": "paintFace()",
+      "target": "px()",
+      "source_files": [
+        "app/src/game/character.ts",
+        "app/src/game/textures.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "paintFace()",
+      "target": "rng()",
+      "source_files": [
+        "app/src/game/character.ts",
+        "app/src/game/textures.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "fill()",
+      "target": "px()",
+      "source_files": [
+        "app/src/game/character.ts",
+        "app/src/game/textures.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `three` connect `app/package.json` to `character.ts`, `textures.ts`?",
+      "why": "High betweenness centrality (0.088) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `character.ts` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.11396011396011396 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `Character` connect `Character` to `character.ts`?",
+      "why": "High betweenness centrality (0.078) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `app/package.json` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.11255411255411256 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Character` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.1323529411764706 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `devDependencies` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.12648221343873517 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `zama/package.json` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.07881773399014778 - nodes in this community are weakly interconnected."
+    }
+  ]
+}
