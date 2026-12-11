@@ -120,15 +120,16 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
 
     function getArena(uint256 id) external view returns (
         Phase phase, uint256 deadline, uint8 seats, address[4] memory players,
-        bool[4] memory funded, bool[4] memory refunded
+        bool[4] memory funded, bool[4] memory confirmed, bool[4] memory refunded
     ) {
         Arena storage arena = _arena(id);
         for (uint8 i; i < PLAYER_COUNT; ++i) {
             players[i] = arena.players[i].player;
             funded[i] = arena.players[i].funded;
+            confirmed[i] = arena.players[i].confirmed;
             refunded[i] = arena.players[i].refunded;
         }
-        return (arena.phase, arena.deadline, arena.seats, players, funded, refunded);
+        return (arena.phase, arena.deadline, arena.seats, players, funded, confirmed, refunded);
     }
 
     function getFundingHandle(uint256 id, uint8 index) external view returns (ebool) {
