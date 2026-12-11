@@ -1,15 +1,17 @@
 # Graph Report - Ephirum  (2026-12-13)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 19 files · ~18,829 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 5 file(s) not represented in the graph (top: (none) 5)
 
 ## Summary
-- 180 nodes · 252 edges · 11 communities (9 shown, 2 thin omitted)
+- 247 nodes · 350 edges · 14 communities (12 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dc3e05f8`
+- Built from commit: `c5248fba`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,24 +21,27 @@
 - textures.ts
 - Character
 - compilerOptions
-- devDependencies
+- EphirumArena
 - zama/package.json
 - compilerOptions
 - sfx.ts
+- EphirumTestToken
+- Seat
+- Arena
 - vercel.json
 - main.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `Character` - 17 edges
-2. `compilerOptions` - 11 edges
-3. `px()` - 8 edges
-4. `compilerOptions` - 8 edges
-5. `themeTextures()` - 7 edges
-6. `voxelItem()` - 6 edges
-7. `paintFace()` - 6 edges
-8. `ac()` - 6 edges
-9. `startAmbience()` - 6 edges
-10. `@fhevm/hardhat-plugin` - 6 edges
+1. `EphirumArena` - 34 edges
+2. `Character` - 17 edges
+3. `compilerOptions` - 11 edges
+4. `_arena()` - 8 edges
+5. `px()` - 8 edges
+6. `compilerOptions` - 8 edges
+7. `Seat` - 7 edges
+8. `requestJoin()` - 7 edges
+9. `confirmJoin()` - 7 edges
+10. `themeTextures()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `paintFace()` --calls--> `px()`  [EXTRACTED]
@@ -49,7 +54,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (11 total, 2 thin omitted)
+## Communities (14 total, 2 thin omitted)
 
 ### Community 0 - "character.ts"
 Cohesion: 0.11
@@ -67,13 +72,13 @@ Nodes (19): paintFace(), fill(), vary(), bricks(), cache, iconCache, ICONS, LOOT
 Cohesion: 0.15
 Nodes (12): compilerOptions, esModuleInterop, lib, module, moduleResolution, noEmit, resolveJsonModule, skipLibCheck (+4 more)
 
-### Community 5 - "devDependencies"
-Cohesion: 0.13
-Nodes (17): chai, @fhevm/hardhat-plugin, hardhat, @nomicfoundation/hardhat-chai-matchers, @nomicfoundation/hardhat-ethers, solc, ts-node, config (+9 more)
+### Community 5 - "EphirumArena"
+Cohesion: 0.11
+Nodes (32): EphirumArena, constructor(), Phase, Cancelled, Lobby, AlreadyConfirmed, AlreadyJoined, Deadline (+24 more)
 
 ### Community 6 - "zama/package.json"
-Cohesion: 0.08
-Nodes (28): ethers, @fhevm/solidity, @openzeppelin/confidential-contracts, @openzeppelin/contracts, @types/chai, @types/mocha, author, dependencies (+20 more)
+Cohesion: 0.05
+Nodes (46): chai, ethers, @fhevm/hardhat-plugin, @fhevm/solidity, hardhat, @nomicfoundation/hardhat-chai-matchers, @nomicfoundation/hardhat-ethers, @openzeppelin/confidential-contracts (+38 more)
 
 ### Community 7 - "compilerOptions"
 Cohesion: 0.20
@@ -83,27 +88,41 @@ Nodes (9): compilerOptions, esModuleInterop, module, outDir, resolveJsonModule, 
 Cohesion: 0.53
 Nodes (7): ac(), noise(), noiseBuffer(), out(), sfx, startAmbience(), tone()
 
+### Community 9 - "EphirumTestToken"
+Cohesion: 0.14
+Nodes (4): EphirumTestToken, FAUCET_AMOUNT, FHESmoke, results
+
+### Community 10 - "Seat"
+Cohesion: 0.29
+Nodes (7): Seat, confirmed, funded, fundingSuccess, player, receipt, refunded
+
+### Community 11 - "Arena"
+Cohesion: 0.40
+Nodes (5): Arena, deadline, phase, players, seats
+
 ### Community 12 - "vercel.json"
 Cohesion: 0.40
 Nodes (4): buildCommand, framework, outputDirectory, rewrites
 
 ## Knowledge Gaps
+- **2 isolated node(s):** `Lobby`, `Cancelled`
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 115 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `three` connect `app/package.json` to `character.ts`, `textures.ts`?**
-  _High betweenness centrality (0.088) - this node is a cross-community bridge._
+- **Why does `EphirumArena` connect `EphirumArena` to `EphirumTestToken`, `Seat`, `Arena`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+- **What connects `Lobby`, `Cancelled` to the rest of the system?**
+  _2 weakly-connected nodes found - possible missing edges._
 - **Should `character.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.11396011396011396 - nodes in this community are weakly interconnected._
-- **Why does `Character` connect `Character` to `character.ts`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Why does `three` connect `app/package.json` to `character.ts`, `textures.ts`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Should `app/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.11255411255411256 - nodes in this community are weakly interconnected._
+- **Why does `Character` connect `Character` to `character.ts`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Should `Character` be split into smaller, more focused modules?**
   _Cohesion score 0.1323529411764706 - nodes in this community are weakly interconnected._
-- **Should `devDependencies` be split into smaller, more focused modules?**
-  _Cohesion score 0.12648221343873517 - nodes in this community are weakly interconnected._
-- **Should `zama/package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.07881773399014778 - nodes in this community are weakly interconnected._

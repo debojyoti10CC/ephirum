@@ -1,1 +1,12 @@
-{"0": "character.ts", "1": "app/package.json", "2": "textures.ts", "3": "Character", "4": "compilerOptions", "5": "devDependencies", "6": "zama/package.json", "7": "compilerOptions", "8": "sfx.ts", "12": "vercel.json", "14": "main.ts"}
+{
+  "0": "character.ts",
+  "1": "app/package.json",
+  "2": "textures.ts",
+  "3": "Character",
+  "4": "compilerOptions",
+  "6": "zama/package.json",
+  "7": "compilerOptions",
+  "8": "sfx.ts",
+  "12": "vercel.json",
+  "14": "main.ts"
+}
