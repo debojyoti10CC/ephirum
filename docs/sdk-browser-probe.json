@@ -1,0 +1,20 @@
+{
+  "recordedAt": "2026-12-12T22:55:39Z",
+  "scope": "Headless Chromium, Vite library bundle of experimental browser adapter, public Sepolia SDK configuration, dummy input only",
+  "sdk": "@zama-fhe/sdk@3.9.2",
+  "playwright": "1.65.2",
+  "action": 0,
+  "userAddress": "0x1111111111111111111111111111111111111111",
+  "contractAddress": "0x2222222222222222222222222222222222222222",
+  "result": "encrypted",
+  "encryptedHandleCount": 1,
+  "inputProofBytes": 230,
+  "transactionsSubmitted": 0,
+  "limitations": [
+    "Dummy contract address is not an Ephirum deployment",
+    "No contract-side input proof acceptance was tested",
+    "No wallet signing, user decryption or public KMS proof was tested",
+    "Worker offload versus main-thread fallback was not measured",
+    "This does not establish compatibility with the pinned Solidity toolchain"
+  ]
+}

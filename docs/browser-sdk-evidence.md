@@ -21,6 +21,12 @@ A focused Gemini/Antigravity terminal review read the published package declarat
 - A separate temporary Vite library build with `fhe-client.ts` as entry succeeds, bundling SDK/WASM modules into `/tmp/ephirum-fhe-browser-build`. This verifies bundling only, not worker/WASM execution. Do not commit these generated outputs.
 - `npm --prefix app audit --omit=dev`: **0 vulnerabilities** at this check. Initial installation reported a high `ws` advisory transitively through ethers; the app override pins patched `ws` **8.23.0**. Contract-workspace audit limitations remain separately documented.
 
+## Actual browser encryption probe
+
+A headless Chromium run using Playwright 1.65.2 loaded the separate Vite library bundle from a temporary localhost HTTP server. `createFheClient` successfully encrypted the fixed dummy wait action (`0`) for dummy user `0x1111111111111111111111111111111111111111` and dummy contract `0x2222222222222222222222222222222222222222`, using the SDK's Sepolia configuration. It returned **one encrypted handle and 230 input-proof bytes**. No transaction, faucet, deposit or funded wallet was used. No proof bytes or handles are published; the bounded result is recorded in `sdk-browser-probe.json`.
+
+The probe's session was a trivial fixed-identity callback, not a real wallet: no signing/user-decrypt claim follows. Worker use versus fallback was not measured. This advances evidence from bundling to actual browser encryption/key/WASM execution, **not contract acceptance**. Initial Vite development imports triggered dependency-optimization reloads and destroyed the test context; testing the static library bundle avoided that harness failure.
+
 ## Unverified / remaining
 
-SDK 3.9.2 depends on `@fhevm/sdk` 0.13.9. No real Sepolia input proof, user-decrypt authorization, KMS proof, worker execution, CSP/cross-origin isolation requirements, latency, or compatibility with the deployed protocol and pinned Solidity 0.11.1 has been demonstrated. Do not enable financial/game actions on this evidence. Complete live compatibility checks and deploy/source/token binding before browser integration gates can pass.
+SDK 3.9.2 depends on `@fhevm/sdk` 0.13.9. No real contract-side Sepolia input-proof acceptance, user-decrypt authorization, public KMS proof, explicit worker execution, production CSP/cross-origin isolation requirements, latency, or compatibility with the deployed protocol and pinned Solidity 0.11.1 has been demonstrated. Do not enable financial/game actions on this evidence. Complete live compatibility checks and deploy/source/token binding before browser integration gates can pass.
