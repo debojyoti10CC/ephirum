@@ -57,6 +57,11 @@
   },
   {
     "inputs": [],
+    "name": "NotFunded",
+    "type": "error"
+  },
+  {
+    "inputs": [],
     "name": "ReentrancyGuardReentrantCall",
     "type": "error"
   },
@@ -95,6 +100,25 @@
       }
     ],
     "name": "ArenaCreated",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "arenaId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "planningDeadline",
+        "type": "uint256"
+      }
+    ],
+    "name": "ArenaStarted",
     "type": "event"
   },
   {
@@ -200,7 +224,33 @@
   },
   {
     "inputs": [],
+    "name": "INACTIVITY_WINDOW",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
     "name": "LOBBY_WINDOW",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "PLANNING_WINDOW",
     "outputs": [
       {
         "internalType": "uint256",
@@ -398,7 +448,86 @@
         "type": "uint256"
       }
     ],
+    "name": "getMatchTiming",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "planningDeadline",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "recoveryDeadline",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "getSpawnView",
+    "outputs": [
+      {
+        "internalType": "euint8",
+        "name": "x",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "euint8",
+        "name": "y",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "euint8",
+        "name": "hp",
+        "type": "bytes32"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "recoverInactiveArena",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
     "name": "requestJoin",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "startArena",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
