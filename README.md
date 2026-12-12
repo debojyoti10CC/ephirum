@@ -15,9 +15,10 @@ Public coordinates defeat fog of war. Ephirum is designed to execute movement, a
 - Verified six-seat start, protocol-encrypted spawns, masked initial views and whole-arena inactivity recovery (local mocks only).
 - Proof-bound encrypted actions, staged simultaneous movement/combat, verified outcome proofs and winner/draw token settlement (local mocks).
 - Terminal-only bounded replay reveal, contract-checked decryption proofs and deterministic replay verification.
-- Minimal development landing page and voxel art modules. Wallet/game integration is not implemented.
+- Experimental wallet connect/switch, read-only authorized voxel viewer, guarded transaction controllers and local browser checks. No financial/game-write UI is enabled.
+- Explicitly gated deployment tooling with a partial-failure journal; no Sepolia deployment has been performed.
 
-No deployment addresses, verified source links, hosted game, completed match, video or published introduction are available yet. Local mocks are not Sepolia evidence or a security audit.
+No Sepolia deployment addresses, verified source links, hosted game, live completed match, video or published introduction are available yet. Local mocks are not Sepolia evidence or a security audit.
 
 ## Development
 
@@ -32,11 +33,14 @@ npm run typecheck
 
 cd ../app
 npm ci
+npm test
 npm run build
+npx playwright install chromium
+npm run test:browser
 npm run dev
 ```
 
-Compiler: Solidity 0.8.28, Cancun target, optimizer 200 runs. Dependencies and local compiler are lockfile-pinned. Review `zama/.env.example`; never commit keys or populated environment files. Deployment commands are not implemented yet.
+Compiler: Solidity 0.8.28, Cancun target, optimizer 200 runs. Dependencies and local compiler are lockfile-pinned. Review `zama/.env.example`; never commit keys or populated environment files. Deployment tooling is documented in [deployment-tooling.md](docs/deployment-tooling.md); do not execute it without owner-approved spending and a dedicated funded test signer. Exported environment variables are required; scripts do not load `.env` automatically.
 
 ## Planned game
 
@@ -46,4 +50,4 @@ A verified winner receives deposited tokens; draws and cancellations refund actu
 
 ## Status and limitations
 
-See [implementation plan](implementation-plan.md), [toolchain evidence](docs/zama-phase0.md), [escrow evidence](docs/escrow-evidence.md), [visibility evidence](docs/visibility-evidence.md), [action evidence](docs/action-evidence.md), [engine evidence](docs/engine-evidence.md), [replay evidence](docs/replay-evidence.md) and [decisions](implement-stage/ASSUMPTIONS.md). Runtime dependency audit is clean after a targeted patch; 11 low-severity development-tool findings remain open. See [dependency security](docs/dependency-security.md). Funded test signers, live network validation, frontend hosting and publication approval are needed for launch. Do not send production assets.
+See the [interim acceptance map](docs/acceptance-status.md), [frontend evidence](docs/frontend-evidence.md), [renderer evidence](docs/renderer-evidence.md), [browser SDK limits](docs/browser-sdk-evidence.md), [implementation plan](implementation-plan.md), [toolchain evidence](docs/zama-phase0.md), [escrow evidence](docs/escrow-evidence.md), [visibility evidence](docs/visibility-evidence.md), [action evidence](docs/action-evidence.md), [engine evidence](docs/engine-evidence.md), [replay evidence](docs/replay-evidence.md) and [decisions](implement-stage/ASSUMPTIONS.md). Runtime dependency audit is clean after a targeted patch; 11 low-severity development-tool findings remain open. See [dependency security](docs/dependency-security.md). Funded test signers, live network validation, frontend hosting and publication approval are needed for launch. Do not send production assets.

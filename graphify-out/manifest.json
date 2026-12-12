@@ -97,9 +97,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797112346.4252748,
-    "seen": 1797112569.0664353,
-    "ast_hash": "576e786ca95fa101e05bee8d1cf4bb08",
+    "mtime": 1797117611.6118925,
+    "seen": 1797117668.5927196,
+    "ast_hash": "b3ca04ccdaa0299bb15ec872000a1667",
     "semantic_hash": ""
   },
   "app/index.html": {
@@ -242,9 +242,9 @@
     "semantic_hash": ""
   },
   "implementation-plan.md": {
-    "mtime": 1797116499.9212682,
-    "seen": 1797116598.2599115,
-    "ast_hash": "cb91fc3eaf8b6a6b243abb2fb96f7bea",
+    "mtime": 1797117621.3694313,
+    "seen": 1797117668.5927403,
+    "ast_hash": "c4e39e8fac0f6f8a439f3c99bfaa9401",
     "semantic_hash": ""
   },
   "zama/test/submission.test.ts": {
@@ -528,6 +528,12 @@
     "mtime": 1797117485.3500302,
     "seen": 1797117545.6272466,
     "ast_hash": "3c79592750365e4135e9e8e99bb42dc8",
+    "semantic_hash": ""
+  },
+  "docs/acceptance-status.md": {
+    "mtime": 1797117656.9877615,
+    "seen": 1797117668.5927236,
+    "ast_hash": "ee386856653f68f8a384feb781ca16a3",
     "semantic_hash": ""
   }
 }

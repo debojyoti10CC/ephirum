@@ -14,9 +14,10 @@ The six-player rules below use one encrypted action per seat. Melee damages **ev
 
 Current implementation:
 
-- Ephirum has a minimal development landing page and retained voxel character, texture and sound modules.
+- Ephirum has experimental wallet connect/switch and a read-only authorized voxel viewer. Financial/game-write UI, complete onboarding and live deployment remain unavailable. Retained character/texture/sound modules are not evidence that all controls are integrated.
 - The Zama workspace has pinned dependencies, a passing FHE smoke test, an ERC-7984 test token and transfer tests.
 - `EphirumArena` implements six-seat escrow, encrypted spawns/views/actions, staged movement/damage, proof-finalized outcomes, winner claims, draw refunds and whole-arena inactivity recovery. Local complete-match and proof-bound replay tests pass; browser integration and deployment remain incomplete.
+- Deployment tooling is implemented but has not deployed Ephirum on Sepolia; see `docs/deployment-tooling.md`. Current acceptance gaps and bounded local evidence are mapped in `docs/acceptance-status.md`.
 - Graphify is configured; see `docs/graphify.md`.
 - Decisions and evidence are in `implement-stage/ASSUMPTIONS.md` and `docs/zama-phase0.md`.
 
