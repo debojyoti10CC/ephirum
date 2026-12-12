@@ -25,6 +25,8 @@ root.innerHTML = `
       <label>Arena ID <input id="arena-id" inputmode="numeric" pattern="[0-9]+" value="1" maxlength="78"></label>
       <button id="load-view" type="button" disabled>View my planning snapshot</button>
       <button id="clear-view" type="button">Clear private view</button>
+      <button id="refresh-public" type="button" disabled>Refresh public arena</button>
+      <pre id="public-arena" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite">No public arena loaded.</pre>
       <p id="view-status" role="status" aria-live="polite">No deployment configured.</p>
       <div id="arena-view" style="width:100%;height:24rem;max-height:60vh"></div>
     </section>
@@ -46,6 +48,24 @@ const arenaContainer = root.querySelector<HTMLDivElement>("#arena-view")!;
 let config: Readonly<PublicConfig> | undefined;
 try { config = readPublicConfig(import.meta.env); viewStatus.textContent = "Configuration present, not source-verified. Connect on Sepolia to request your view."; }
 catch { /* Missing configuration must keep the viewer disabled, never fabricate a match. */ }
+const refreshPublic = root.querySelector<HTMLButtonElement>("#refresh-public")!;
+const publicState = root.querySelector<HTMLPreElement>("#public-arena")!;
+refreshPublic.disabled = !config;
+refreshPublic.addEventListener("click", async () => {
+  if (!config || refreshPublic.disabled) return;
+  refreshPublic.disabled = true;
+  try {
+    if (!/^[1-9][0-9]{0,77}$/.test(arenaId.value) || BigInt(arenaId.value) >= (1n << 256n)) throw new Error("Invalid arena ID");
+    const id = BigInt(arenaId.value);
+    const {loadPublicArena,PHASE_NAMES} = await import("./lib/zama/public-arena");
+    const state = await loadPublicArena(config,id);
+    publicState.textContent = [`Arena ${id} — ${PHASE_NAMES[state.phase]} — round ${state.round} — block ${state.block}`,
+      `Seats ${state.players.length}/6; lobby expiry ${state.lobbyDeadline}; planning deadline ${state.planningDeadline} (Unix seconds)`,
+      `Public outcome ${state.result}; prize claimed: ${state.prizeClaimed}`,
+      ...state.players.map(player => `Seat ${player.seat}: ${player.address} | funded ${player.funded} | confirmed ${player.confirmed} | submitted ${player.submitted} | refunded ${player.refunded}`)].join("\n");
+  } catch { publicState.textContent = "Public arena unavailable. Check configuration, arena ID and RPC; no private fallback is shown."; }
+  finally {refreshPublic.disabled = !config;}
+});
 const injected = (window as Window & { ethereum?: WalletProvider }).ethereum;
 if (!injected || typeof injected.request !== "function" || typeof injected.on !== "function" || typeof injected.removeListener !== "function") {
   connect.disabled = true;

@@ -24,9 +24,9 @@
     "semantic_hash": "a8e7947bec1f3438bc59618d188a1f48"
   },
   "app/src/main.ts": {
-    "mtime": 1797118025.0875177,
-    "seen": 1797118159.7154849,
-    "ast_hash": "c327764982f4a0a232e1cf6af77834b5",
+    "mtime": 1797118285.6587214,
+    "seen": 1797118336.6681767,
+    "ast_hash": "5493b8011cc3590da70c095b713d5864",
     "semantic_hash": ""
   },
   "app/src/ui/style.css": {
@@ -387,9 +387,9 @@
     "semantic_hash": ""
   },
   "docs/frontend-evidence.md": {
-    "mtime": 1797118143.357579,
-    "seen": 1797118159.7155387,
-    "ast_hash": "83f684435c49b705e74e29337ba0e579",
+    "mtime": 1797118326.8998365,
+    "seen": 1797118336.6682339,
+    "ast_hash": "2381559cd0e0b5a429e4c94a9238975e",
     "semantic_hash": ""
   },
   "app/src/lib/zama/config.ts": {
@@ -558,6 +558,18 @@
     "mtime": 1797118129.2351635,
     "seen": 1797118159.715486,
     "ast_hash": "37e84fe3709344a21dc856f72b1b6ffd",
+    "semantic_hash": ""
+  },
+  "app/src/lib/zama/public-arena.ts": {
+    "mtime": 1797118244.8501012,
+    "seen": 1797118336.6681705,
+    "ast_hash": "dd7e863c135bcb3dbb36f4d8ff327d54",
+    "semantic_hash": ""
+  },
+  "app/test/public-arena.test.ts": {
+    "mtime": 1797118316.3977134,
+    "seen": 1797118336.668184,
+    "ast_hash": "3b676daf1ca2a3970fcb1ed51a5b5986",
     "semantic_hash": ""
   }
 }
