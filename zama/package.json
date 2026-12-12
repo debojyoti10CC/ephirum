@@ -10,7 +10,8 @@
     "compile": "hardhat compile",
     "test": "hardhat test",
     "typecheck": "tsc --noEmit",
-    "export-abi": "hardhat compile && ts-node scripts/export-abi.ts"
+    "export-abi": "hardhat compile && ts-node scripts/export-abi.ts",
+    "benchmark:mock": "hardhat test scripts/benchmark.ts"
   },
   "overrides": {
     "ethers": {

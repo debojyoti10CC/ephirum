@@ -1,0 +1,127 @@
+{
+  "evidence": "local FHEVM mocks only; no Sepolia resource or latency claim",
+  "scenario": "six players, eight all-wait rounds, deadline-default actions; includes round-8 sudden death",
+  "chainId": 31337,
+  "recordedAt": "2026-12-12T21:06:08.601Z",
+  "toolchain": {
+    "node": "v22.22.3",
+    "hardhat": "2.30.0",
+    "fhevmPlugin": "0.4.2",
+    "fhevmSolidity": "0.11.1",
+    "solidity": "0.8.28",
+    "evm": "cancun",
+    "optimizerRuns": 200
+  },
+  "deployedBytecodeBytes": 16982,
+  "note": "Receipt event counts, including trivial encryption, cast and verify operations. ACL Allowed events count persistent grants; transient grant calls are not represented by this event count. No views, signatures or secret state are recorded.",
+  "metrics": {
+    "spawn": {
+      "transactions": 1,
+      "totalGas": "1706492",
+      "maxGas": "1706492",
+      "fheEvents": {
+        "FheRandBounded": 12,
+        "FheAdd": 18,
+        "FheSub": 6
+      },
+      "aclEvents": {
+        "Allowed": 18
+      }
+    },
+    "prepareView": {
+      "transactions": 48,
+      "totalGas": "115689564",
+      "maxGas": "2722113",
+      "fheEvents": {
+        "FheAdd": 384,
+        "FheGe": 480,
+        "FheIfThenElse": 1920,
+        "FheSub": 480,
+        "FheLe": 240,
+        "TrivialEncrypt": 720,
+        "FheGt": 480,
+        "FheBitAnd": 480
+      },
+      "aclEvents": {
+        "Allowed": 1728
+      }
+    },
+    "lockDeadlineWaits": {
+      "transactions": 8,
+      "totalGas": "6234540",
+      "maxGas": "994480",
+      "fheEvents": {
+        "TrivialEncrypt": 48
+      },
+      "aclEvents": {
+        "Allowed": 48
+      }
+    },
+    "resolveMove": {
+      "transactions": 48,
+      "totalGas": "21677976",
+      "maxGas": "479866",
+      "fheEvents": {
+        "FheLe": 48,
+        "TrivialEncrypt": 240,
+        "FheIfThenElse": 336,
+        "FheEq": 192,
+        "FheLt": 96,
+        "FheBitAnd": 192,
+        "FheGt": 144,
+        "FheAdd": 96,
+        "FheSub": 96
+      },
+      "aclEvents": {
+        "Allowed": 96
+      }
+    },
+    "resolveDamageBeforeSuddenDeath": {
+      "transactions": 42,
+      "totalGas": "72476396",
+      "maxGas": "2496135",
+      "fheEvents": {
+        "TrivialEncrypt": 574,
+        "FheGe": 462,
+        "FheIfThenElse": 1232,
+        "FheSub": 462,
+        "FheLe": 672,
+        "FheBitAnd": 1050,
+        "FheAdd": 462,
+        "FheGt": 462,
+        "FheEq": 224
+      },
+      "aclEvents": {
+        "Allowed": 49,
+        "AllowedForDecryption": 7
+      }
+    },
+    "finalizeOngoing": {
+      "transactions": 8,
+      "totalGas": "890300",
+      "maxGas": "111292",
+      "fheEvents": {},
+      "aclEvents": {}
+    },
+    "resolveDamageSuddenDeath": {
+      "transactions": 6,
+      "totalGas": "10606503",
+      "maxGas": "2521565",
+      "fheEvents": {
+        "TrivialEncrypt": 88,
+        "FheGe": 72,
+        "FheIfThenElse": 182,
+        "FheSub": 72,
+        "FheLe": 96,
+        "FheBitAnd": 150,
+        "FheAdd": 66,
+        "FheGt": 66,
+        "FheEq": 32
+      },
+      "aclEvents": {
+        "Allowed": 7,
+        "AllowedForDecryption": 1
+      }
+    }
+  }
+}
