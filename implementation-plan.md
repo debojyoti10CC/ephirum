@@ -16,7 +16,7 @@ Current implementation:
 
 - Ephirum has a minimal development landing page and retained voxel character, texture and sound modules.
 - The Zama workspace has pinned dependencies, a passing FHE smoke test, an ERC-7984 test token and transfer tests.
-- `EphirumArena` implements six-seat escrow, encrypted spawns/views/actions, staged movement/damage, proof-finalized outcomes, winner claims, draw refunds and whole-arena inactivity recovery. Local complete-match tests pass; replay reveal, browser integration and deployment remain incomplete.
+- `EphirumArena` implements six-seat escrow, encrypted spawns/views/actions, staged movement/damage, proof-finalized outcomes, winner claims, draw refunds and whole-arena inactivity recovery. Local complete-match and proof-bound replay tests pass; browser integration and deployment remain incomplete.
 - Graphify is configured; see `docs/graphify.md`.
 - Decisions and evidence are in `implement-stage/ASSUMPTIONS.md` and `docs/zama-phase0.md`.
 
@@ -504,8 +504,8 @@ Work top-to-bottom. Do not begin visual polish while encryption or escrow remain
 - [x] Bind claims to terminal verified outcomes. Local evidence: `docs/engine-evidence.md`; not a Sepolia or security-audit claim.
 - [x] Implement draw/cancellation refunds and inactivity recovery. Local evidence: `docs/engine-evidence.md`; not a Sepolia or security-audit claim.
 - [x] Add reentrancy/double-claim/stale-proof protections. Local evidence: `docs/engine-evidence.md`; not a Sepolia or security-audit claim.
-- [ ] Retain transcript handles and terminal-only batched reveal.
-- [ ] Add plaintext replay checker against verified transcript.
+- [x] Retain transcript handles and terminal-only batched reveal. Complete and cancellation-prefix local evidence: `docs/replay-evidence.md`.
+- [x] Add plaintext replay checker against verified transcript. Actual local contract proofs and full winner/draw replays verified; not a Sepolia claim.
 
 **Gate:** escrow invariants hold across multiple concurrent arenas and all terminal paths.
 

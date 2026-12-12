@@ -97,9 +97,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797109715.204651,
-    "seen": 1797109797.139096,
-    "ast_hash": "ce075e14ec7097fd36873c9d0bb7c7e4",
+    "mtime": 1797112346.4252748,
+    "seen": 1797112569.0664353,
+    "ast_hash": "576e786ca95fa101e05bee8d1cf4bb08",
     "semantic_hash": ""
   },
   "app/index.html": {
@@ -121,16 +121,16 @@
     "semantic_hash": ""
   },
   "implement-stage/ASSUMPTIONS.md": {
-    "mtime": 1797109341.1595678,
-    "seen": 1797109472.5926175,
-    "ast_hash": "366e5f0d0b98d026f9b7c0395ca89169",
+    "mtime": 1797111746.1960433,
+    "seen": 1797112569.0664482,
+    "ast_hash": "b01e92b3e1f3e4cab21d426c86839662",
     "semantic_hash": ""
   },
   "zama/contracts/EphirumArena.sol": {
-    "mtime": 1797109341.1605675,
-    "seen": 1797109471.5301006,
-    "ast_hash": "eefa6b6168cf20dc8660ecea01bfa99b",
-    "semantic_hash": "eefa6b6168cf20dc8660ecea01bfa99b"
+    "mtime": 1797114986.0545313,
+    "seen": 1797115092.3684146,
+    "ast_hash": "718f9544ef13326c4b6446b8f5158d43",
+    "semantic_hash": ""
   },
   "zama/contracts/EphirumTestToken.sol": {
     "mtime": 1797105825.4127212,
@@ -175,15 +175,14 @@
     "semantic_hash": ""
   },
   "app/src/lib/zama/abi/EphirumArena.json": {
-    "mtime": 1797109384.872211,
-    "seen": 1797109471.5298657,
-    "ast_hash": "59a58ac24ceeaaf8fe1b6b8fb1107f8b",
-    "semantic_hash": "59a58ac24ceeaaf8fe1b6b8fb1107f8b",
-    "ast_empty": true
+    "mtime": 1797115014.933033,
+    "seen": 1797115092.3684013,
+    "ast_hash": "b9a1f96d9872033a613c5792df70f459",
+    "semantic_hash": ""
   },
   "app/src/lib/zama/abi/EphirumTestToken.json": {
-    "mtime": 1797109384.872211,
-    "seen": 1797109471.5298681,
+    "mtime": 1797115014.933033,
+    "seen": 1797115092.3684032,
     "ast_hash": "0015d128ea35d43526be19ca2c4ae592",
     "semantic_hash": "0015d128ea35d43526be19ca2c4ae592",
     "ast_empty": true
@@ -243,9 +242,9 @@
     "semantic_hash": ""
   },
   "implementation-plan.md": {
-    "mtime": 1797109341.1595678,
-    "seen": 1797109472.5926187,
-    "ast_hash": "321e1ad83abfc33a580acaba323fd87d",
+    "mtime": 1797112346.4252748,
+    "seen": 1797112569.0664492,
+    "ast_hash": "c39e62ea86a7da7b8f70a9a3bc5bfaa0",
     "semantic_hash": ""
   },
   "zama/test/submission.test.ts": {
@@ -316,33 +315,63 @@
     "semantic_hash": "5e10de06451f538e960b502f1f81b4ea"
   },
   "zama/test/engine.test.ts": {
-    "mtime": 1797109325.782851,
-    "seen": 1797109471.5304165,
-    "ast_hash": "9bb851d8b75474fc463e6bbaa8c76872",
-    "semantic_hash": "9bb851d8b75474fc463e6bbaa8c76872"
+    "mtime": 1797111307.3441796,
+    "seen": 1797112569.0664246,
+    "ast_hash": "50fe9f9d10aac783985bf705148a434b",
+    "semantic_hash": ""
   },
   "docs/mock-benchmark.json": {
-    "mtime": 1797109568.601595,
-    "seen": 1797109797.1390653,
-    "ast_hash": "b471aa4eac93e9a869ed6517f0dcde5a",
+    "mtime": 1797115026.8532286,
+    "seen": 1797115092.3684096,
+    "ast_hash": "42a7e0ee06d5ed00d9e42412e29f2bbe",
     "semantic_hash": ""
   },
   "zama/scripts/benchmark.ts": {
-    "mtime": 1797109422.350636,
-    "seen": 1797109471.5303125,
-    "ast_hash": "376c8cf626fcdef6929c40a1d59ae936",
-    "semantic_hash": "376c8cf626fcdef6929c40a1d59ae936"
+    "mtime": 1797111740.6961136,
+    "seen": 1797112569.0664206,
+    "ast_hash": "a8635e3b09b9499c7a6ea4ecd2544741",
+    "semantic_hash": ""
   },
   "docs/engine-evidence.md": {
-    "mtime": 1797109709.9038413,
-    "seen": 1797109797.1391003,
-    "ast_hash": "fb374808861a547b0d352b8660a759c2",
+    "mtime": 1797115114.4794781,
+    "seen": 1797115126.5690975,
+    "ast_hash": "16885e47bd1656e1e27dec105a42f180",
     "semantic_hash": ""
   },
   "docs/engine-review.md": {
     "mtime": 1797109441.9933844,
     "seen": 1797109472.592604,
     "ast_hash": "8e2ae821a266fd062470aca486268924",
+    "semantic_hash": ""
+  },
+  "zama/lib/replay-reader.ts": {
+    "mtime": 1797111148.312688,
+    "seen": 1797112569.0664175,
+    "ast_hash": "ee6725eac4a856e9793db419c4877d1e",
+    "semantic_hash": ""
+  },
+  "zama/lib/replay.ts": {
+    "mtime": 1797111143.2097318,
+    "seen": 1797112569.0664186,
+    "ast_hash": "e104f57efa955d950a34f574455a429a",
+    "semantic_hash": ""
+  },
+  "zama/test/replay-checker.test.ts": {
+    "mtime": 1797110830.8896897,
+    "seen": 1797112569.0664277,
+    "ast_hash": "1467f99d998609a06431f4ad0defcdbe",
+    "semantic_hash": ""
+  },
+  "zama/test/replay.test.ts": {
+    "mtime": 1797114995.8897066,
+    "seen": 1797115092.3684337,
+    "ast_hash": "7dc002fb3d7fc08d7658297a207d366c",
+    "semantic_hash": ""
+  },
+  "docs/replay-evidence.md": {
+    "mtime": 1797115038.3324108,
+    "seen": 1797115092.3684487,
+    "ast_hash": "bdbd4940ea4ff2d8a856605d4bfc2b14",
     "semantic_hash": ""
   }
 }

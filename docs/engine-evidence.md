@@ -17,11 +17,11 @@ Permissionless fixed-work stages:
 
 Intermediate stages accept no action changes. Repeated/stale stages fail. Individual stage work does not reset inactivity; successful phase transitions do. Recovery globally cancels any unfinished phase; finished/draw states cannot become cancellation.
 
-Winner claims transfer the encrypted sum of actual receipts once. There is no host-selected result, prize minting or fee. Draw/cancellation returns each actual receipt independently. Gameplay pre/post/action/outcome handles are retained by round, including initial spawn handles, but **terminal replay reveal and verification are not implemented yet**.
+Winner claims transfer the encrypted sum of actual receipts once. There is no host-selected result, prize minting or fee. Draw/cancellation returns each actual receipt independently. Gameplay pre/post/action/outcome handles are retained by round, including initial spawn handles, and terminal-only bounded reveal/proof-bound reconstruction are covered in [replay-evidence.md](replay-evidence.md).
 
 ## Verification surface
 
-`cd zama && npm run compile && npm test && npm run typecheck && npm run export-abi`: **48 passing local tests**, successful compile/typecheck/export. `npm run benchmark:mock` separately passes its eight-round benchmark case.
+`cd zama && npm run compile && npm test && npm run typecheck && npm run export-abi`: **86 passing local tests**, successful compile/typecheck/export. `npm run benchmark:mock` separately passes its eight-round benchmark case.
 
 - `test/engine.test.ts`: complete production-contract ten-round all-wait draw, exact six refunds, sole-winner proof/payout, post-move multi-target hits, simultaneous lethal draw, old/forged proof rejection, duplicate stages/claims, invalid seats/rounds, dead-player movement suppression and fresh masked views.
 - Winner payout leaves another arena's actual receipt intact and refundable.
@@ -36,20 +36,22 @@ The [mock benchmark](mock-benchmark.json) records actual receipt gas and FHE/ACL
 
 | Stage | Maximum observed local gas |
 |---|---:|
-| Spawn | 1,706,492 |
+| Spawn | 1,784,262 |
 | One viewer snapshot | 2,722,113 |
-| Lock deadline waits | 994,480 |
+| Lock deadline waits | 911,820 |
 | One movement stage | 479,866 |
-| One damage stage, before sudden death | 2,496,135 |
-| One damage stage, sudden death | 2,521,565 |
-| Verify ongoing outcome | 111,292 |
+| One damage stage, before sudden death | 2,501,134 |
+| One damage stage, sudden death | 2,526,564 |
+| Verify ongoing outcome | 116,589 |
+| Terminal reveal request (up to 12 slots) | 433,148 |
+| Replay batch proof verification | 162,691 |
 
-Compiled deployed arena bytecode: **16,982 bytes**, below the 24,576-byte EIP-170 limit. Each full round uses separate transactions for six views, action collection/deadline lock, six moves, six damage stages and proof finalization. This is tactical pacing, not a real-time server or a three-minute match guarantee.
+Compiled deployed arena bytecode: **20,543 bytes**, below the 24,576-byte EIP-170 limit. Each full round uses separate transactions for six views, action collection/deadline lock, six moves, six damage stages and proof finalization. This is tactical pacing, not a real-time server or a three-minute match guarantee.
 
-In the measured deadline-wait scenario, one pre-sudden-death resolution records **986 FHE events**, plus **648** for six refreshed views (1,634 combined); round-8 damage adds 24 events. Actual encrypted submissions are a separate input-verification cost, not included in this deadline-default scenario. FHE event totals include trivial encryption and verification/cast events; persistent ACL grants are counted separately. Transient grants are not inferred from those event counts. The benchmark publishes no player views, signatures or private keys. The failed initial `hardhat run` probe lacked mock coprocessor initialization; the supported `benchmark:mock` test-task command succeeds.
+In the measured deadline-wait scenario, one pre-sudden-death resolution records **980 FHE events**, plus **648** for six refreshed views (1,628 combined); round-8 damage adds 24 events. Actual encrypted submissions are a separate input-verification cost, not included in this deadline-default scenario. FHE event totals include trivial encryption and verification/cast events; persistent ACL grants are counted separately. Transient grants are not inferred from those event counts. The benchmark publishes no player views, signatures or private keys. The failed initial `hardhat run` probe lacked mock coprocessor initialization; the supported `benchmark:mock` test-task command succeeds.
 
 Local protocol HCU limits are exercised by mocks; a monolithic 30-pair combat circuit exceeded the mock transaction HCU limit during delegated development, motivating bounded per-target work. **Real Sepolia gas/FHE limits and encryption/inclusion/decryption latency remain unverified.**
 
 ## Remaining gates
 
-Replay reveal/checker, frontend wallet/relayer/game integration and voxel controls, live protocol/source verification, funded dedicated signers, deployed addresses, real six-wallet privacy/lifecycle evidence, hosting, video and publication. The full objective remains incomplete. A broad engine review timed out without substantive output. A focused read-only Gemini review completed without concrete critical/high/medium findings in its supplied scope; limitations and evidence are in [engine-review.md](engine-review.md). This is not an independent security audit or security approval.
+Frontend wallet/relayer/game integration and voxel controls, live protocol/source verification, funded dedicated signers, deployed addresses, real six-wallet privacy/lifecycle evidence, hosting, video and publication. The full objective remains incomplete. A broad engine review timed out without substantive output. A focused read-only Gemini review completed without concrete critical/high/medium findings in its supplied scope; limitations and evidence are in [engine-review.md](engine-review.md). This is not an independent security audit or security approval.

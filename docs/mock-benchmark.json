@@ -1,8 +1,8 @@
 {
   "evidence": "local FHEVM mocks only; no Sepolia resource or latency claim",
-  "scenario": "six players, eight all-wait rounds, deadline-default actions; includes round-8 sudden death",
+  "scenario": "six players, eight deadline-wait rounds including sudden death; global recovery then sampled terminal reveal of initial spawns and round 8",
   "chainId": 31337,
-  "recordedAt": "2026-12-12T21:06:08.601Z",
+  "recordedAt": "2026-12-12T22:37:06.853Z",
   "toolchain": {
     "node": "v22.22.3",
     "hardhat": "2.30.0",
@@ -12,20 +12,21 @@
     "evm": "cancun",
     "optimizerRuns": 200
   },
-  "deployedBytecodeBytes": 16982,
+  "deployedBytecodeBytes": 20543,
   "note": "Receipt event counts, including trivial encryption, cast and verify operations. ACL Allowed events count persistent grants; transient grant calls are not represented by this event count. No views, signatures or secret state are recorded.",
   "metrics": {
     "spawn": {
       "transactions": 1,
-      "totalGas": "1706492",
-      "maxGas": "1706492",
+      "totalGas": "1784262",
+      "maxGas": "1784262",
       "fheEvents": {
+        "TrivialEncrypt": 1,
         "FheRandBounded": 12,
         "FheAdd": 18,
         "FheSub": 6
       },
       "aclEvents": {
-        "Allowed": 18
+        "Allowed": 19
       }
     },
     "prepareView": {
@@ -48,18 +49,14 @@
     },
     "lockDeadlineWaits": {
       "transactions": 8,
-      "totalGas": "6234540",
-      "maxGas": "994480",
-      "fheEvents": {
-        "TrivialEncrypt": 48
-      },
-      "aclEvents": {
-        "Allowed": 48
-      }
+      "totalGas": "5712560",
+      "maxGas": "911820",
+      "fheEvents": {},
+      "aclEvents": {}
     },
     "resolveMove": {
       "transactions": 48,
-      "totalGas": "21677976",
+      "totalGas": "21677968",
       "maxGas": "479866",
       "fheEvents": {
         "FheLe": 48,
@@ -78,8 +75,8 @@
     },
     "resolveDamageBeforeSuddenDeath": {
       "transactions": 42,
-      "totalGas": "72476396",
-      "maxGas": "2496135",
+      "totalGas": "72510619",
+      "maxGas": "2501134",
       "fheEvents": {
         "TrivialEncrypt": 574,
         "FheGe": 462,
@@ -98,15 +95,15 @@
     },
     "finalizeOngoing": {
       "transactions": 8,
-      "totalGas": "890300",
-      "maxGas": "111292",
+      "totalGas": "932688",
+      "maxGas": "116589",
       "fheEvents": {},
       "aclEvents": {}
     },
     "resolveDamageSuddenDeath": {
       "transactions": 6,
-      "totalGas": "10606503",
-      "maxGas": "2521565",
+      "totalGas": "10611392",
+      "maxGas": "2526564",
       "fheEvents": {
         "TrivialEncrypt": 88,
         "FheGe": 72,
@@ -122,6 +119,29 @@
         "Allowed": 7,
         "AllowedForDecryption": 1
       }
+    },
+    "cancelUnfinished": {
+      "transactions": 1,
+      "totalGas": "33007",
+      "maxGas": "33007",
+      "fheEvents": {},
+      "aclEvents": {}
+    },
+    "requestReplayReveal": {
+      "transactions": 6,
+      "totalGas": "2093160",
+      "maxGas": "433148",
+      "fheEvents": {},
+      "aclEvents": {
+        "AllowedForDecryption": 61
+      }
+    },
+    "verifyReplayBatch": {
+      "transactions": 6,
+      "totalGas": "890889",
+      "maxGas": "162691",
+      "fheEvents": {},
+      "aclEvents": {}
     }
   }
 }

@@ -59,9 +59,24 @@ async function main() {
     const proof = await fhevm.publicDecrypt([handle]);
     record("finalizeOngoing", await (await arena.finalizeRound(1, round, 0, proof.decryptionProof)).wait());
   }
+  // Sample terminal reveal and proof checks without recording any plaintext or proof bytes.
+  const recovery = (await arena.getMatchTiming(1)).recoveryDeadline;
+  await ethers.provider.send("evm_setNextBlockTimestamp", [Number(recovery)]);
+  record("cancelUnfinished", await (await arena.recoverInactiveArena(1)).wait());
+  for (const round of [0, 8]) {
+    const total = Number((await arena.getTranscriptInfo(1, round)).handleCount);
+    for (let start = 0; start < total; start += 12) {
+      const count = Math.min(12, total - start);
+      record("requestReplayReveal", await (await arena.requestReplayReveal(1, round, start, count)).wait());
+      const handles = Array.from(await arena.getReplayHandles(1, round, start, count)) as string[];
+      const proof = await fhevm.publicDecrypt([...new Set(handles)]);
+      record("verifyReplayBatch", await (await arena.verifyReplayBatch(1, round, start, count,
+        proof.abiEncodedClearValues, proof.decryptionProof)).wait());
+    }
+  }
   const report = {
     evidence: "local FHEVM mocks only; no Sepolia resource or latency claim",
-    scenario: "six players, eight all-wait rounds, deadline-default actions; includes round-8 sudden death",
+    scenario: "six players, eight deadline-wait rounds including sudden death; global recovery then sampled terminal reveal of initial spawns and round 8",
     chainId: 31337,
     recordedAt: new Date().toISOString(),
     toolchain: {
