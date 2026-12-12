@@ -8,7 +8,7 @@
 
 The owner now requires **six distinct players**, not a head-to-head match. `EphirumArena.PLAYER_COUNT` is 6; seat capacity, metadata arrays and lobby/refund tests use six players. Entry remains 10 test tokens per seat (nominal full pool: 60). Every funded seat must be verified before a future start operation.
 
-The engine is not implemented. The remaining pairwise spawn, view, action-resolution and outcome examples below are **superseded design material, not an implementation contract**. Before Phase 2, replace them with a complete six-player design: six disjoint spawn regions, fixed-shape five-opponent views, eliminated-player policy, last-survivor/draw proof codes, and multi-target attack semantics. Attack target policy is awaiting owner confirmation. Do not implement pairwise rules or claim six-player gameplay from lobby tests.
+Only encrypted start and own initial views are implemented; combat is not. The remaining pairwise view, action-resolution and outcome examples below are **superseded design material, not an implementation contract**. Before Phase 2, replace them with a complete six-player design: fixed-shape five-opponent views, eliminated-player policy, last-survivor/draw proof codes, and multi-target attack semantics. Attack target policy is awaiting owner confirmation. Do not implement pairwise rules or claim six-player gameplay from lobby tests.
 
 ## 1. Current status
 
@@ -16,7 +16,7 @@ Current implementation:
 
 - Ephirum has a minimal development landing page and retained voxel character, texture and sound modules.
 - The Zama workspace has pinned dependencies, a passing FHE smoke test, an ERC-7984 test token and transfer tests.
-- `EphirumArena` currently implements lobby escrow only and is under test. Gameplay and deployment remain incomplete.
+- `EphirumArena` implements six-seat lobby escrow, verified start, encrypted spawns, own initial views and whole-arena inactivity recovery. Combat and deployment remain incomplete.
 - Graphify is configured; see `docs/graphify.md`.
 - Decisions and evidence are in `implement-stage/ASSUMPTIONS.md` and `docs/zama-phase0.md`.
 - Owner-directed cleanup removed the previous runtime and branding from this repository; a private local backup was retained outside the repository.
@@ -74,12 +74,11 @@ The values above are explicit initial defaults, not claimed performance measurem
 
 ### Spawn rules
 
-- Player 0: encrypted random x in 0–3; encrypted random y in 0–7.
-- Player 1: encrypted random x in 4–7; encrypted random y in 0–7.
-- Use supported bounded FHE randomness or power-of-two bit masking as documented by the pinned SDK.
-- Coordinates are guaranteed distinct by disjoint x ranges.
-- Some spawns may be immediately visible under the radius rule; this is permitted and must be explained, not hidden by client tricks.
-- Spawns must be generated once, after all six deposits are confirmed. No reroll or admin override.
+- Six disjoint regions, row-major seats: x ranges 0–1, 2–3, 4–7 in each of two y halves 0–3 and 4–7.
+- Region widths are public and intentionally unequal; no claim of uniform distribution over the whole map for each seat.
+- Generate coordinates with protocol `FHE.randEuint8(2 or 4)` plus the public region offset, once after six verified deposits.
+- No seed input, browser randomness, reroll or admin override. Distinct tiles follow from disjoint regions.
+- Nearby spawns may immediately be visible under the planned Manhattan rule; initial enemy views are not implemented yet.
 
 ### Deferred until the core loop passes
 
@@ -489,7 +488,7 @@ Work top-to-bottom. Do not begin visual polish while encryption or escrow remain
 ### Phase 2 — Encrypted game engine
 
 - [ ] Store encrypted world state and proof-bound encrypted actions.
-- [ ] Generate confidential random spawns once.
+- [x] Generate confidential random spawns once. Six-region local spawn/ACL/recovery tests pass; no Sepolia evidence.
 - [ ] Implement simultaneous rules, bounds, visibility and sudden death.
 - [ ] Generate fixed-shape authorized views.
 - [ ] Implement deadline waits and permissionless resolution.

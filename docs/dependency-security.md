@@ -34,3 +34,7 @@ Developer processes can read signing credentials and write artifacts; developmen
 | `cookie` through tooling telemetry | GHSA-pxg6-pf52-xh8x: invalid cookie attributes | Open; no app cookie service built from this dependency. |
 
 Counts include inherited advisory paths, not 20 independent exploitable bugs. The current audit/peer matrix must be rechecked before deployment, and remaining findings must not be advertised as resolved. No independent security audit has been completed.
+
+## Parallel Antigravity remediation — latest state
+
+Reviewed and merged the parent-scoped overrides documented in [dependency-agent-findings.md](dependency-agent-findings.md). Clean install, clean compile, all **19 merged tests**, typecheck and ABI export pass. Runtime audit reports 0 findings; full audit reports **11 low, 0 moderate, 0 high, 0 critical**. The first post-merge full audit request returned HTTP 400 from npm's retiring quick-audit endpoint; retry succeeded. Remaining entries propagate the unresolved `elliptic` advisory through the pinned Hardhat v2 toolchain. Earlier tables preserve baseline history, not current unresolved status.
