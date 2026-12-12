@@ -20,21 +20,24 @@ async function walletPage(chain = "0xaa36a7") {
   await page.addInitScript(({chain}) => {
     const listeners = {};
     window.mockWalletListeners = listeners;
+    window.mockWalletEmit = (event, value) => listeners[event]?.forEach(listener => listener(value));
     window.mockWalletReject = false;
+    window.mockWalletRequests = [];
     window.mockWalletChain = chain;
     window.ethereum = {
       async request({method,params}) {
+        window.mockWalletRequests.push(method);
         if (window.mockWalletReject) throw Error("sensitive provider payload");
         if (method === "eth_requestAccounts") return ["0x1111111111111111111111111111111111111111"];
         if (method === "wallet_switchEthereumChain") {
           window.mockWalletChain = params[0].chainId;
-          listeners.chainChanged?.(window.mockWalletChain);
+          window.mockWalletEmit("chainChanged", window.mockWalletChain);
           return null;
         }
         return window.mockWalletChain;
       },
-      on(event,listener) { listeners[event] = listener; },
-      removeListener(event) { delete listeners[event]; },
+      on(event,listener) { (listeners[event] ??= new Set()).add(listener); },
+      removeListener(event,listener) { listeners[event]?.delete(listener); },
     };
   }, {chain});
   await page.goto(base);
@@ -59,7 +62,7 @@ test("Sepolia connection clears on identity events and errors never render provi
     for (const event of ["accountsChanged", "chainChanged", "disconnect"]) {
       await page.locator("#connect-wallet").click();
       await page.waitForFunction(() => document.querySelector("#wallet-status").textContent.includes("Connected 0x"));
-      await page.evaluate(event => window.mockWalletListeners[event]([]), event);
+      await page.evaluate(event => window.mockWalletEmit(event, []), event);
       assert.match(await page.locator("#wallet-status").textContent(), /identity cleared/);
       assert.equal(await page.locator("#switch-chain").isHidden(), true);
     }
@@ -70,6 +73,20 @@ test("Sepolia connection clears on identity events and errors never render provi
     assert.equal(await page.locator("#connect-wallet").isEnabled(), true);
   } finally { await page.close(); }
 });
+test("escrow controls remain fail-closed without reviewed deployment even after wallet connect", async () => {
+  const page = await walletPage();
+  try {
+    await page.locator("#connect-wallet").click();
+    await page.waitForFunction(() => document.querySelector("#wallet-status").textContent.includes("Connected 0x"));
+    assert.equal(await page.locator('[data-action="join"]').isDisabled(), true);
+    assert.match(await page.locator("#escrow-status").textContent(), /no independently source-reviewed deployment/);
+    assert.match(await page.locator("#escrow-panel").textContent(), /permanent postgame gameplay reveal/);
+    const calls = await page.evaluate(() => window.mockWalletRequests.length);
+    await page.locator('[data-action="join"]').dispatchEvent("click");
+    assert.equal(await page.evaluate(() => window.mockWalletRequests.length), calls);
+  } finally { await page.close(); }
+});
+
 test("wrong network requires switch then explicit reconnect", async () => {
   const page = await walletPage("0x1");
   try {

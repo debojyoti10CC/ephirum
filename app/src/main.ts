@@ -1,4 +1,5 @@
 import "./ui/style.css";
+import { mountEscrowPanel } from "./ui/escrow-panel";
 import { WalletSession, SEPOLIA_CHAIN_ID } from "./lib/zama/wallet-session";
 import { readPublicConfig } from "./lib/zama/config";
 import type { PublicConfig } from "./lib/zama/config";
@@ -27,6 +28,7 @@ root.innerHTML = `
       <p id="view-status" role="status" aria-live="polite">No deployment configured.</p>
       <div id="arena-view" style="width:100%;height:24rem;max-height:60vh"></div>
     </section>
+    <section id="escrow-panel" aria-label="Test-token transactions"></section>
     <h2>Planned rules</h2>
     <p>Six players. An 8×8 arena. Three health points. Choose a hidden move,
       wait or melee attack each round. Only your authorized view is decrypted.</p>
@@ -51,14 +53,21 @@ if (!injected || typeof injected.request !== "function" || typeof injected.on !=
 } else {
   let viewer: { refresh(id: bigint): Promise<bigint>; dispose(): void } | undefined;
   let viewerVersion = 0;
+  let escrow: ReturnType<typeof mountEscrowPanel> | undefined;
   const session = new WalletSession(injected, () => {
     viewerVersion++;
+    escrow?.reset();
     viewer?.dispose(); viewer = undefined;
     loadView.disabled = true;
     viewStatus.textContent = config ? "Identity cleared. Reconnect before loading a view." : "No deployment configured.";
     status.textContent = "Wallet identity cleared. Reconnect to continue. No transactions are enabled.";
     switchChain.hidden = true;
   });
+  escrow = mountEscrowPanel(root.querySelector<HTMLElement>("#escrow-panel")!, config,
+    injected as Parameters<typeof mountEscrowPanel>[2], session, () => {
+      if (!/^[1-9][0-9]{0,77}$/.test(arenaId.value) || BigInt(arenaId.value) >= (1n << 256n)) throw new Error("Invalid arena ID");
+      return BigInt(arenaId.value);
+    });
   let busy = false;
   const perform = async (operation: () => Promise<void>) => {
     if (busy) return;
@@ -77,6 +86,7 @@ if (!injected || typeof injected.request !== "function" || typeof injected.on !=
     const identity = await session.connect();
     switchChain.hidden = identity.chainId === SEPOLIA_CHAIN_ID;
     loadView.disabled = !config || identity.chainId !== SEPOLIA_CHAIN_ID;
+    escrow?.refreshState();
     status.textContent = identity.chainId === SEPOLIA_CHAIN_ID
       ? `Connected ${identity.account} on Sepolia. Gameplay and transactions are not enabled.`
       : "Wrong network. Switch to Ethereum Sepolia, then reconnect. No transactions are enabled.";
@@ -109,5 +119,5 @@ if (!injected || typeof injected.request !== "function" || typeof injected.on !=
   }));
   clearView.addEventListener("click", () => { viewerVersion++; viewer?.dispose(); viewer = undefined; viewStatus.textContent = "Private view cleared."; });
   document.addEventListener("visibilitychange", () => { if (document.hidden) { viewerVersion++; viewer?.dispose(); viewer = undefined; } });
-  window.addEventListener("pagehide", (event) => { viewerVersion++; viewer?.dispose(); viewer = undefined; if (!event.persisted) session.dispose(); });
+  window.addEventListener("pagehide", (event) => { viewerVersion++; viewer?.dispose(); viewer = undefined; if (!event.persisted) { escrow?.dispose(); session.dispose(); } });
 }

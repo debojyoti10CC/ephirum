@@ -1,16 +1,11 @@
 {
-  "0": "EphirumArena",
   "3": "zama/package.json",
-  "7": "CombatHarness",
-  "14": "EncryptedCombat",
-  "29": "TransactionTracker",
-  "34": "devDependencies",
-  "37": "hardhat.config.ts",
-  "41": "arena-actions.ts",
-  "42": "hit",
-  "44": "scripts",
-  "45": "PairCombatResult",
-  "47": "PendingStorage",
-  "48": "outcome",
-  "49": "directories"
+  "21": "createReplayReader",
+  "26": "fixture",
+  "31": "deploy.ts",
+  "34": "mountEscrowPanel",
+  "37": "memoryStorage",
+  "39": "ref_node_assert",
+  "40": "wallet-session.ts",
+  "44": "submission.test.ts"
 }
