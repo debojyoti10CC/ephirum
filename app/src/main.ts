@@ -1,5 +1,7 @@
 import "./ui/style.css";
 import { WalletSession, SEPOLIA_CHAIN_ID } from "./lib/zama/wallet-session";
+import { readPublicConfig } from "./lib/zama/config";
+import type { PublicConfig } from "./lib/zama/config";
 import type { WalletProvider } from "./lib/zama/wallet-session";
 
 const root = document.querySelector<HTMLDivElement>("#app");
@@ -15,6 +17,16 @@ root.innerHTML = `
       <button id="switch-chain" type="button" hidden>Switch to Sepolia</button>
       <p id="wallet-status" role="status" aria-live="polite">Wallet disconnected. No transactions are enabled.</p>
     </section>
+    <section aria-label="Experimental authorized viewer">
+      <h2>Authorized view — experimental</h2>
+      <p>Read-only developer viewer. Only use independently trusted deployment configuration.
+        This page does not verify source. Viewing may request a decryption signature, never a deposit.</p>
+      <label>Arena ID <input id="arena-id" inputmode="numeric" pattern="[0-9]+" value="1" maxlength="78"></label>
+      <button id="load-view" type="button" disabled>View my planning snapshot</button>
+      <button id="clear-view" type="button">Clear private view</button>
+      <p id="view-status" role="status" aria-live="polite">No deployment configured.</p>
+      <div id="arena-view" style="width:100%;height:24rem;max-height:60vh"></div>
+    </section>
     <h2>Planned rules</h2>
     <p>Six players. An 8×8 arena. Three health points. Choose a hidden move,
       wait or melee attack each round. Only your authorized view is decrypted.</p>
@@ -24,12 +36,26 @@ root.innerHTML = `
 const connect = root.querySelector<HTMLButtonElement>("#connect-wallet")!;
 const switchChain = root.querySelector<HTMLButtonElement>("#switch-chain")!;
 const status = root.querySelector<HTMLParagraphElement>("#wallet-status")!;
+const loadView = root.querySelector<HTMLButtonElement>("#load-view")!;
+const clearView = root.querySelector<HTMLButtonElement>("#clear-view")!;
+const arenaId = root.querySelector<HTMLInputElement>("#arena-id")!;
+const viewStatus = root.querySelector<HTMLParagraphElement>("#view-status")!;
+const arenaContainer = root.querySelector<HTMLDivElement>("#arena-view")!;
+let config: Readonly<PublicConfig> | undefined;
+try { config = readPublicConfig(import.meta.env); viewStatus.textContent = "Configuration present, not source-verified. Connect on Sepolia to request your view."; }
+catch { /* Missing configuration must keep the viewer disabled, never fabricate a match. */ }
 const injected = (window as Window & { ethereum?: WalletProvider }).ethereum;
 if (!injected || typeof injected.request !== "function" || typeof injected.on !== "function" || typeof injected.removeListener !== "function") {
   connect.disabled = true;
   status.textContent = "No compatible wallet found. Install an Ethereum wallet to connect. No transactions are enabled.";
 } else {
+  let viewer: { refresh(id: bigint): Promise<bigint>; clear(): void; dispose(): void } | undefined;
+  let viewerVersion = 0;
   const session = new WalletSession(injected, () => {
+    viewerVersion++;
+    viewer?.dispose(); viewer = undefined;
+    loadView.disabled = true;
+    viewStatus.textContent = config ? "Identity cleared. Reconnect before loading a view." : "No deployment configured.";
     status.textContent = "Wallet identity cleared. Reconnect to continue. No transactions are enabled.";
     switchChain.hidden = true;
   });
@@ -50,6 +76,7 @@ if (!injected || typeof injected.request !== "function" || typeof injected.on !=
   connect.addEventListener("click", () => void perform(async () => {
     const identity = await session.connect();
     switchChain.hidden = identity.chainId === SEPOLIA_CHAIN_ID;
+    loadView.disabled = !config || identity.chainId !== SEPOLIA_CHAIN_ID;
     status.textContent = identity.chainId === SEPOLIA_CHAIN_ID
       ? `Connected ${identity.account} on Sepolia. Gameplay and transactions are not enabled.`
       : "Wrong network. Switch to Ethereum Sepolia, then reconnect. No transactions are enabled.";
@@ -58,5 +85,29 @@ if (!injected || typeof injected.request !== "function" || typeof injected.on !=
     await session.switchToSepolia();
     status.textContent = "Network switch requested. Reconnect to verify Sepolia. No transactions are enabled.";
   }));
-  window.addEventListener("pagehide", (event) => { if (!event.persisted) session.dispose(); });
+  loadView.addEventListener("click", () => void perform(async () => {
+    if (!config) return;
+    loadView.disabled = true;
+    const requestedVersion = ++viewerVersion;
+    try {
+      if (!/^[1-9][0-9]{0,77}$/.test(arenaId.value) || BigInt(arenaId.value) >= (1n << 256n)) throw new Error("Invalid arena ID");
+      viewStatus.textContent = "Checking deployment and requesting your authorized snapshot…";
+      if (!viewer) {
+        const { openAuthorizedViewer } = await import("./lib/zama/authorized-viewer");
+        viewer = await openAuthorizedViewer(arenaContainer, config,
+          injected as Parameters<typeof openAuthorizedViewer>[2], session);
+        if (requestedVersion !== viewerVersion) throw new Error("View cancelled");
+      }
+      const round = await viewer.refresh(BigInt(arenaId.value));
+      viewStatus.textContent = `Historical authorized snapshot: round ${round}. Refresh to check current planning state. No transactions enabled.`;
+    } catch {
+      viewer?.dispose(); viewer = undefined;
+      viewStatus.textContent = "View unavailable: check configuration, membership, planning phase and wallet authorization. No private fallback is shown.";
+    } finally {
+      loadView.disabled = !config || session.snapshot().chainId !== SEPOLIA_CHAIN_ID;
+    }
+  }));
+  clearView.addEventListener("click", () => { viewerVersion++; viewer?.clear(); viewStatus.textContent = "Private view cleared."; });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { viewerVersion++; viewer?.clear(); } });
+  window.addEventListener("pagehide", (event) => { viewerVersion++; viewer?.dispose(); viewer = undefined; if (!event.persisted) session.dispose(); });
 }

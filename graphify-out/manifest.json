@@ -24,9 +24,9 @@
     "semantic_hash": "a8e7947bec1f3438bc59618d188a1f48"
   },
   "app/src/main.ts": {
-    "mtime": 1797115370.3766084,
-    "seen": 1797115418.8541386,
-    "ast_hash": "e5e0812234b70d86d9ca960683e226ac",
+    "mtime": 1797117097.9906714,
+    "seen": 1797117161.6092112,
+    "ast_hash": "84f39a017c75be53251d40e8cfdc724c",
     "semantic_hash": ""
   },
   "app/src/ui/style.css": {
@@ -387,9 +387,9 @@
     "semantic_hash": ""
   },
   "docs/frontend-evidence.md": {
-    "mtime": 1797116977.8786812,
-    "seen": 1797116985.0866644,
-    "ast_hash": "fa4c38cfc423ee14cd56881f7453c25c",
+    "mtime": 1797117146.5366476,
+    "seen": 1797117161.6092658,
+    "ast_hash": "54dbfbd32b5acac04a2a1d3da5ce5d3d",
     "semantic_hash": ""
   },
   "app/src/lib/zama/config.ts": {
@@ -477,9 +477,9 @@
     "semantic_hash": ""
   },
   "app/test/browser/wallet.test.mjs": {
-    "mtime": 1797116682.0978017,
-    "seen": 1797116724.154906,
-    "ast_hash": "13921f3661757f8ec016cf7e877e56ea",
+    "mtime": 1797117126.9718528,
+    "seen": 1797117161.6092153,
+    "ast_hash": "59690d11cc69074f92436780e9e0c35a",
     "semantic_hash": ""
   },
   "app/src/game/arena-view.ts": {
@@ -498,6 +498,12 @@
     "mtime": 1797116861.462311,
     "seen": 1797116870.1710072,
     "ast_hash": "be14334d392de4fc67a2733bfb979ca0",
+    "semantic_hash": ""
+  },
+  "app/src/lib/zama/authorized-viewer.ts": {
+    "mtime": 1797117047.0009737,
+    "seen": 1797117161.6092029,
+    "ast_hash": "52584e999e6170538b5c55bdab391b71",
     "semantic_hash": ""
   }
 }

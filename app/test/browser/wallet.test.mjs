@@ -47,6 +47,10 @@ test("missing wallet is explained without enabling transactions", async () => {
     await page.goto(base);
     assert.equal(await page.locator("#connect-wallet").isDisabled(), true);
     assert.match(await page.locator("#wallet-status").textContent(), /No compatible wallet/);
+    assert.equal(await page.locator("#load-view").isDisabled(), true);
+    assert.match(await page.locator("#view-status").textContent(), /No deployment configured/);
+    await page.locator("#clear-view").click();
+    assert.equal(await page.locator("#arena-view canvas").count(), 0);
   } finally { await page.close(); }
 });
 test("Sepolia connection clears on identity events and errors never render provider payloads", async () => {
