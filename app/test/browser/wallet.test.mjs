@@ -87,6 +87,20 @@ test("escrow controls remain fail-closed without reviewed deployment even after 
   } finally { await page.close(); }
 });
 
+test("invite selects public arena only, strips query data and never connects wallet automatically", async () => {
+  const page = await walletPage();
+  try {
+    await page.goto(`${base}/?rpc=private#arena=42`);
+    assert.equal(await page.locator("#arena-id").inputValue(),"42");
+    assert.equal(await page.evaluate(() => window.mockWalletRequests.length),0);
+    await page.locator("#share-arena").click();
+    assert.equal(await page.locator("#arena-invite").inputValue(),`${base}/#arena=42`);
+    await page.evaluate(() => {location.hash="arena=42&contract=0x00";});
+    await page.waitForFunction(() => document.querySelector("#invite-status").textContent.includes("Invalid invite"));
+    assert.equal(await page.evaluate(() => window.mockWalletRequests.length),0);
+  } finally { await page.close(); }
+});
+
 test("wrong network requires switch then explicit reconnect", async () => {
   const page = await walletPage("0x1");
   try {

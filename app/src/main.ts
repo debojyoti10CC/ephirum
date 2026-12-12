@@ -1,4 +1,5 @@
 import "./ui/style.css";
+import { arenaIdFromInvite, createArenaInvite, parseArenaId } from "./lib/zama/invite";
 import { mountEscrowPanel } from "./ui/escrow-panel";
 import { WalletSession, SEPOLIA_CHAIN_ID } from "./lib/zama/wallet-session";
 import { readPublicConfig } from "./lib/zama/config";
@@ -26,6 +27,9 @@ root.innerHTML = `
       <button id="load-view" type="button" disabled>View my planning snapshot</button>
       <button id="clear-view" type="button">Clear private view</button>
       <button id="refresh-public" type="button" disabled>Refresh public arena</button>
+      <button id="share-arena" type="button">Create arena invite link</button>
+      <label>Public invite <input id="arena-invite" type="text" readonly aria-describedby="invite-status"></label>
+      <p id="invite-status" role="status">Development invite only. It does not include deployment configuration or enable a live game.</p>
       <pre id="public-arena" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite">No public arena loaded.</pre>
       <p id="view-status" role="status" aria-live="polite">No deployment configured.</p>
       <div id="arena-view" style="width:100%;height:24rem;max-height:60vh"></div>
@@ -48,6 +52,23 @@ const arenaContainer = root.querySelector<HTMLDivElement>("#arena-view")!;
 let config: Readonly<PublicConfig> | undefined;
 try { config = readPublicConfig(import.meta.env); viewStatus.textContent = "Configuration present, not source-verified. Connect on Sepolia to request your view."; }
 catch { /* Missing configuration must keep the viewer disabled, never fabricate a match. */ }
+const inviteInput = root.querySelector<HTMLInputElement>("#arena-invite")!;
+const inviteStatus = root.querySelector<HTMLParagraphElement>("#invite-status")!;
+root.querySelector<HTMLButtonElement>("#share-arena")!.addEventListener("click", () => {
+  try {
+    inviteInput.value = createArenaInvite(window.location.href, arenaId.value);
+    inviteInput.select();
+    inviteStatus.textContent = "Select and copy this public arena-only link. Both players need the same independently trusted deployment; no live game is promised.";
+  } catch { inviteInput.value = ""; inviteStatus.textContent = "Enter a valid arena ID before creating an invite."; }
+});
+const applyInvite = () => {
+  clearView.click();
+  try { const invited = arenaIdFromInvite(window.location.hash); if (invited !== null) arenaId.value = invited.toString(); }
+  catch { inviteStatus.textContent = "Invalid invite. Only one public arena ID is accepted; RPC, contract and credential fields are rejected."; }
+};
+window.addEventListener("hashchange", applyInvite);
+applyInvite();
+arenaId.addEventListener("change", () => { clearView.click(); inviteInput.value = ""; });
 const refreshPublic = root.querySelector<HTMLButtonElement>("#refresh-public")!;
 const publicState = root.querySelector<HTMLPreElement>("#public-arena")!;
 refreshPublic.disabled = !config;
@@ -55,8 +76,7 @@ refreshPublic.addEventListener("click", async () => {
   if (!config || refreshPublic.disabled) return;
   refreshPublic.disabled = true;
   try {
-    if (!/^[1-9][0-9]{0,77}$/.test(arenaId.value) || BigInt(arenaId.value) >= (1n << 256n)) throw new Error("Invalid arena ID");
-    const id = BigInt(arenaId.value);
+    const id = parseArenaId(arenaId.value);
     const {loadPublicArena,PHASE_NAMES} = await import("./lib/zama/public-arena");
     const state = await loadPublicArena(config,id);
     publicState.textContent = [`Arena ${id} — ${PHASE_NAMES[state.phase]} — round ${state.round} — block ${state.block}`,
@@ -85,8 +105,7 @@ if (!injected || typeof injected.request !== "function" || typeof injected.on !=
   });
   escrow = mountEscrowPanel(root.querySelector<HTMLElement>("#escrow-panel")!, config,
     injected as Parameters<typeof mountEscrowPanel>[2], session, () => {
-      if (!/^[1-9][0-9]{0,77}$/.test(arenaId.value) || BigInt(arenaId.value) >= (1n << 256n)) throw new Error("Invalid arena ID");
-      return BigInt(arenaId.value);
+      return parseArenaId(arenaId.value);
     });
   let busy = false;
   const perform = async (operation: () => Promise<void>) => {
@@ -120,7 +139,7 @@ if (!injected || typeof injected.request !== "function" || typeof injected.on !=
     loadView.disabled = true;
     const requestedVersion = ++viewerVersion;
     try {
-      if (!/^[1-9][0-9]{0,77}$/.test(arenaId.value) || BigInt(arenaId.value) >= (1n << 256n)) throw new Error("Invalid arena ID");
+      const requestedArenaId = parseArenaId(arenaId.value);
       viewStatus.textContent = "Checking deployment and requesting your authorized snapshot…";
       if (!viewer) {
         const { openAuthorizedViewer } = await import("./lib/zama/authorized-viewer");
@@ -128,7 +147,7 @@ if (!injected || typeof injected.request !== "function" || typeof injected.on !=
           injected as Parameters<typeof openAuthorizedViewer>[2], session);
         if (requestedVersion !== viewerVersion) throw new Error("View cancelled");
       }
-      const round = await viewer.refresh(BigInt(arenaId.value));
+      const round = await viewer.refresh(requestedArenaId);
       viewStatus.textContent = `Historical authorized snapshot: round ${round}. Refresh to check current planning state. No transactions enabled.`;
     } catch {
       viewer?.dispose(); viewer = undefined;
