@@ -81,7 +81,7 @@ The values above are explicit initial defaults, not claimed performance measurem
 
 ### Deferred until the core loop passes
 
-Six-player arenas, bots, walls, ray-cast line of sight, loot, bows, powers, real-time movement, live spectator broadcast, ranked seasons, squads, production-value tokens, session-key infrastructure and gas sponsorship.
+Bots, walls, ray-cast line of sight, loot, bows, powers, real-time movement, live spectator broadcast, ranked seasons, squads, production-value tokens, session-key infrastructure and gas sponsorship. Six-player arenas are required by the authoritative scope update above, not deferred.
 
 Only teach controls implemented by the Solidity rules. Unsupported mechanics must not appear as live capabilities.
 

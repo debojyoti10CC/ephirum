@@ -20,6 +20,17 @@ export function createFheClient(ethereum: NonNullable<Ethereum>, arena: Address,
     transportKeyPairTTL: 86400, permitTTL: 1,
   }));
   let disposed = false;
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    ethereum.removeListener("accountsChanged", dispose);
+    ethereum.removeListener("chainChanged", dispose);
+    ethereum.removeListener("disconnect", dispose);
+    sdk.dispose();
+  };
+  ethereum.on("accountsChanged", dispose);
+  ethereum.on("chainChanged", dispose);
+  ethereum.on("disconnect", dispose);
   const active = () => { if (disposed) throw new Error("FHE client disposed"); };
   const checkHandles = (handles: readonly string[]) => {
     if (!handles.length || handles.length > 18 || handles.some(handle => !handlePattern.test(handle))) throw new Error("Invalid gameplay handle list");
@@ -54,6 +65,6 @@ export function createFheClient(ethereum: NonNullable<Ethereum>, arena: Address,
       // Caller must verify the returned proof against the authoritative stored handles.
       return result;
     },
-    dispose() { if (!disposed) { disposed = true; sdk.dispose(); } },
+    dispose,
   };
 }
