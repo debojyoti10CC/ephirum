@@ -7,10 +7,12 @@ Callers must publish plaintext only **after** awaiting `runPrivate`; callbacks m
 Reproduce on pinned Node 22:
 
 ```sh
-node --experimental-transform-types --test app/test/wallet-session.test.ts
+node --experimental-transform-types --test app/test/*.test.ts
 npm --prefix app run build
 ```
 
 Five isolated provider-mock tests pass: disconnected/wrong-chain/rejection handling, each of the three identity events during a pending private read, and disposal. These tests do not exercise a real wallet or Zama relayer. The module is not yet wired into the landing page; no browser game functionality is claimed. SDK compatibility investigation is delegated to Gemini through the terminal; its findings are not yet accepted as evidence.
 
-Remaining: browser SDK initialization, deployed-bytecode/configuration validation, wallet UI, contract transaction lifecycle, authorized view decryption, voxel integration, six-browser end-to-end tests, and every live deployment/publication gate in `implementation-plan.md`. Phase 4 remains unchecked.
+`app/src/lib/zama/config.ts` rejects missing/zero/malformed/identical contract addresses and non-HTTPS or credential-bearing RPC URLs. The presence preflight requires Sepolia and nonempty valid bytecode at both addresses; RPC failures reject. Three additional mock tests cover these checks (eight frontend unit tests total). Presence is **not** contract identity, source verification, token-binding validation or permission to accept deposits. RPC query/path credentials are not detectable generically; use only a public browser-safe endpoint. These helpers are not yet connected to the UI.
+
+Remaining: browser SDK initialization, trusted deployment/source/token-binding validation and UI wiring, wallet UI, contract transaction lifecycle, authorized view decryption, voxel integration, six-browser end-to-end tests, and every live deployment/publication gate in `implementation-plan.md`. Phase 4 remains unchecked.

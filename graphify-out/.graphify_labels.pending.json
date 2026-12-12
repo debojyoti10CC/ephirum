@@ -1,11 +1,9 @@
 {
   "0": "EphirumArena",
-  "1": "character.ts",
-  "30": "replay.ts",
-  "33": "WalletSession",
-  "34": "textures.ts",
-  "35": "verifyReplay",
-  "37": "replay-reader.ts",
-  "38": ".constructor",
-  "40": "MockReplayReader"
+  "7": "CombatHarness",
+  "11": "_arena",
+  "21": "_replayRange",
+  "29": "_stage",
+  "31": "confirmJoin",
+  "40": "Deadline"
 }

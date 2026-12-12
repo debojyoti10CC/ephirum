@@ -387,9 +387,21 @@
     "semantic_hash": ""
   },
   "docs/frontend-evidence.md": {
-    "mtime": 1797115239.2237616,
-    "seen": 1797115245.6102736,
-    "ast_hash": "733f2989eff87ef7b9f2ea8bd550af3a",
+    "mtime": 1797115309.8522737,
+    "seen": 1797115316.8741488,
+    "ast_hash": "1a58420843f48c33430095ab7cdd116f",
+    "semantic_hash": ""
+  },
+  "app/src/lib/zama/config.ts": {
+    "mtime": 1797115281.3250837,
+    "seen": 1797115316.8741024,
+    "ast_hash": "e1c9f0b93f83c4a366be2b4b2cb5438d",
+    "semantic_hash": ""
+  },
+  "app/test/config.test.ts": {
+    "mtime": 1797115296.6471884,
+    "seen": 1797115316.8741071,
+    "ast_hash": "fe15684cf0bacb626f87f09a9cc70a65",
     "semantic_hash": ""
   }
 }
