@@ -22,6 +22,11 @@
   },
   {
     "inputs": [],
+    "name": "AlreadyPrepared",
+    "type": "error"
+  },
+  {
+    "inputs": [],
     "name": "Deadline",
     "type": "error"
   },
@@ -112,25 +117,6 @@
         "type": "uint256"
       },
       {
-        "indexed": false,
-        "internalType": "uint256",
-        "name": "planningDeadline",
-        "type": "uint256"
-      }
-    ],
-    "name": "ArenaStarted",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "arenaId",
-        "type": "uint256"
-      },
-      {
         "indexed": true,
         "internalType": "uint8",
         "name": "seat",
@@ -175,6 +161,25 @@
     "anonymous": false,
     "inputs": [
       {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "arenaId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "planningDeadline",
+        "type": "uint256"
+      }
+    ],
+    "name": "PlanningOpened",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
         "indexed": false,
         "internalType": "bytes32[]",
         "name": "handlesList",
@@ -207,6 +212,38 @@
       }
     ],
     "name": "RefundClaimed",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "arenaId",
+        "type": "uint256"
+      }
+    ],
+    "name": "SpawnsGenerated",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "arenaId",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "uint8",
+        "name": "viewer",
+        "type": "uint8"
+      }
+    ],
+    "name": "ViewPrepared",
     "type": "event"
   },
   {
@@ -491,6 +528,104 @@
       }
     ],
     "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "getView",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "euint8",
+            "name": "ownX",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "euint8",
+            "name": "ownY",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "euint8",
+            "name": "ownHP",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "ebool[5]",
+            "name": "enemyVisible",
+            "type": "bytes32[5]"
+          },
+          {
+            "internalType": "euint8[5]",
+            "name": "enemyXOr255",
+            "type": "bytes32[5]"
+          },
+          {
+            "internalType": "euint8[5]",
+            "name": "enemyYOr255",
+            "type": "bytes32[5]"
+          }
+        ],
+        "internalType": "struct EphirumArena.View",
+        "name": "snapshot",
+        "type": "tuple"
+      },
+      {
+        "internalType": "uint256",
+        "name": "round",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "getViewPreparation",
+    "outputs": [
+      {
+        "internalType": "uint8",
+        "name": "preparedCount",
+        "type": "uint8"
+      },
+      {
+        "internalType": "bool[6]",
+        "name": "prepared",
+        "type": "bool[6]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint8",
+        "name": "index",
+        "type": "uint8"
+      }
+    ],
+    "name": "prepareView",
+    "outputs": [],
+    "stateMutability": "nonpayable",
     "type": "function"
   },
   {
