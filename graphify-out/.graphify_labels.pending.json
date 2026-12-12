@@ -1,8 +1,9 @@
 {
-  "0": "EphirumArena",
+  "7": "CombatHarness",
+  "14": "trusted-deployment.test.ts",
+  "21": "fixture",
+  "26": "createReplayReader",
   "31": "deploy.ts",
-  "37": "_arena",
-  "44": "_stage",
-  "45": "confirmJoin",
-  "47": "Deadline"
+  "34": "prepareView",
+  "38": "view-reader.ts"
 }
