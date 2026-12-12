@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
-import {FHE, euint8, euint64, ebool} from "@fhevm/solidity/lib/FHE.sol";
+import {FHE, euint8, euint64, ebool, externalEuint8} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {EncryptedVisibility} from "./EncryptedVisibility.sol";
+import {EncryptedActions} from "./EncryptedActions.sol";
 
 /// @notice Development escrow and confidential spawn spine. Combat/payout are not implemented.
 contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
@@ -38,6 +39,9 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         uint256 deadline;
         uint256 lastTransition;
         uint256 planningDeadline;
+        uint256 round;
+        euint8[6] actions;
+        bool[6] submitted;
         euint8[6] x;
         euint8[6] y;
         euint8[6] hp;
@@ -50,6 +54,8 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
     }
     mapping(uint256 => Arena) private arenas;
 
+    error WrongRound();
+    error AlreadySubmitted();
     error AlreadyPrepared();
     error NotFunded();
     error InvalidToken();
@@ -60,6 +66,7 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
     error AlreadyJoined();
     error AlreadyConfirmed();
     error NotEntitled();
+    event ActionSubmitted(uint256 indexed arenaId, uint256 indexed round, uint8 indexed seat);
     event SpawnsGenerated(uint256 indexed arenaId);
     event ViewPrepared(uint256 indexed arenaId, uint8 indexed viewer);
     event PlanningOpened(uint256 indexed arenaId, uint256 planningDeadline);
@@ -177,10 +184,34 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         emit ViewPrepared(id, index);
         if (arena.preparedCount == PLAYER_COUNT) {
             arena.phase = Phase.Planning;
+            arena.round = 1;
             arena.planningDeadline = block.timestamp + PLANNING_WINDOW;
             arena.lastTransition = block.timestamp;
             emit PlanningOpened(id, arena.planningDeadline);
         }
+    }
+
+    function submitAction(uint256 id, uint256 expectedRound, externalEuint8 action, bytes calldata inputProof) external {
+        Arena storage arena = _arena(id);
+        if (arena.phase != Phase.Planning) revert InvalidPhase();
+        if (block.timestamp >= arena.planningDeadline) revert Deadline();
+        if (expectedRound != arena.round) revert WrongRound();
+        for (uint8 i; i < PLAYER_COUNT; ++i) {
+            if (arena.players[i].player != msg.sender) continue;
+            if (arena.submitted[i]) revert AlreadySubmitted();
+            euint8 raw = FHE.fromExternal(action, inputProof);
+            arena.actions[i] = EncryptedActions.normalize(raw);
+            FHE.allowThis(arena.actions[i]);
+            arena.submitted[i] = true;
+            emit ActionSubmitted(id, arena.round, i);
+            return;
+        }
+        revert NotEntitled();
+    }
+
+    function getPlanningState(uint256 id) external view returns (uint256 round, uint256 deadline, bool[6] memory submitted) {
+        Arena storage arena = _arena(id);
+        return (arena.round, arena.planningDeadline, arena.submitted);
     }
 
     function _grant(euint8 handle, address player) private {
@@ -192,7 +223,7 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         Arena storage arena = _arena(id);
         if (arena.planningDeadline == 0) revert InvalidPhase();
         for (uint8 i; i < arena.seats; ++i) {
-            if (arena.players[i].player == msg.sender) return (arena.views[i], 1);
+            if (arena.players[i].player == msg.sender) return (arena.views[i], arena.round);
         }
         revert NotEntitled();
     }
