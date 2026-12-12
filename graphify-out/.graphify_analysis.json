@@ -4,14 +4,81 @@
       "solidity_type_reentrancyguard",
       "zama_contracts_ephirumarena_contract_ephirumarena",
       "zama_contracts_ephirumarena_contract_ephirumarena_constructor_constructor_1_address",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadyconfirmed_alreadyconfirmed",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadyjoined_alreadyjoined",
       "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadyprepared_alreadyprepared",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadyresolved_alreadyresolved",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadyrevealed_alreadyrevealed",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadysubmitted_alreadysubmitted",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_deadline_deadline",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidarena_invalidarena",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidcleartext_invalidcleartext",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidoutcome_invalidoutcome",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidphase_invalidphase",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidseat_invalidseat",
       "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidtoken_invalidtoken",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_notentitled_notentitled",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_notfunded_notfunded",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_notranscript_notranscript",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_notready_notready",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_notrevealed_notrevealed",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_replaybounds_replaybounds",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_wronground_wronground",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_actionsubmitted_actionsubmitted",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_arenacancelled_arenacancelled",
       "zama_contracts_ephirumarena_contract_ephirumarena_event_arenacreated_arenacreated",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_joinconfirmed_joinconfirmed",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_joinrequested_joinrequested",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_outcomefinalized_outcomefinalized",
       "zama_contracts_ephirumarena_contract_ephirumarena_event_planningopened_planningopened",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_prizeclaimed_prizeclaimed",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_refundclaimed_refundclaimed",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_replayrequested_replayrequested",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_replayverified_replayverified",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_resolutionstage_resolutionstage",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_spawnsgenerated_spawnsgenerated",
       "zama_contracts_ephirumarena_contract_ephirumarena_event_viewprepared_viewprepared",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_arena_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_batchmask_2_uint8_uint8",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_cancelexpiredlobby_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_capturecancellation_2_uint256_arena",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_claimprize_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_claimrefund_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_confirmjoin_4_uint256_uint8_bool_bytes",
       "zama_contracts_ephirumarena_contract_ephirumarena_function_createarena_0",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_finalizeround_4_uint256_uint256_uint8_bytes",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getarena_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getfundinghandle_2_uint256_uint8",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getmatchtiming_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getoutcomehandle_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getplanningstate_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getreplayhandles_4_uint256_uint256_uint8_uint8",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getreplaystatus_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getresolutionstate_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getresult_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getspawnview_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_gettranscriptinfo_2_uint256_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getview_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getviewpreparation_1_uint256",
       "zama_contracts_ephirumarena_contract_ephirumarena_function_grant_2_euint8_address",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_handlecount_2_transcript_uint256",
       "zama_contracts_ephirumarena_contract_ephirumarena_function_prepareview_2_uint256_uint8",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_recoverinactivearena_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_replayhandle_3_transcript_uint256_uint8",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_replayrange_4_uint256_uint256_uint8_uint8",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_requestjoin_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_requestreplayreveal_4_uint256_uint256_uint8_uint8",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_resolvedamage_3_uint256_uint256_uint8",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_resolvemove_3_uint256_uint256_uint8",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_resolveround_2_uint256_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_stage_4_uint256_uint256_uint8_phase",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_startarena_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_submitaction_4_uint256_uint256_externaleuint8_bytes",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_terminalarena_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_transition_2_arena_phase",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_triple_4_euint8_6_euint8_6_euint8_6_uint8",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_uniquereplayhandles_4_uint256_uint256_uint8_uint8",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_verifyreplaybatch_6_uint256_uint256_uint8_uint8_bytes_bytes",
       "zama_contracts_ephirumarena_contract_ephirumarena_state_variable_arenacount_arenacount",
       "zama_contracts_ephirumarena_contract_ephirumarena_state_variable_arenas_arenas",
       "zama_contracts_ephirumarena_contract_ephirumarena_state_variable_entry_amount_entry_amount",
@@ -112,7 +179,6 @@
       "zama_package_description",
       "zama_package_devdependencies",
       "zama_package_devdependencies_chai",
-      "zama_package_devdependencies_fhevm_hardhat_plugin",
       "zama_package_devdependencies_hardhat",
       "zama_package_devdependencies_nomicfoundation_hardhat_chai_matchers",
       "zama_package_devdependencies_nomicfoundation_hardhat_ethers",
@@ -227,42 +293,17 @@
       "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_y"
     ],
     "7": [
-      "zama_contracts_encryptedcombat_library_encryptedcombat",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_function_absdiff_2_euint8_euint8",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_function_applydamage_3_euint8_euint8_uint256",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_function_canattack_3_euint8_euint8_euint8",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_function_capincoming_1_euint8",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_function_hit_7_euint8_euint8_euint8_euint8_euint8_euint8_euint8",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_function_inattackrange_4_euint8_euint8_euint8_euint8",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_function_outcome_1_euint8_6",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_function_saturatingsub_2_euint8_euint8",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_action_attack_action_attack",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_attack_range_attack_range",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_max_incoming_damage_max_incoming_damage",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_outcome_draw_outcome_draw",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_outcome_ongoing_outcome_ongoing",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_player_count_player_count",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_sudden_death_damage_sudden_death_damage",
-      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_sudden_death_round_sudden_death_round",
       "zama_contracts_test_combatharness_contract_combatharness",
       "zama_contracts_test_combatharness_contract_combatharness_error_alreadyresolved_alreadyresolved",
       "zama_contracts_test_combatharness_contract_combatharness_error_invalidseat_invalidseat",
       "zama_contracts_test_combatharness_contract_combatharness_error_notallresolved_notallresolved",
       "zama_contracts_test_combatharness_contract_combatharness_error_notinitialized_notinitialized",
-      "zama_contracts_test_combatharness_contract_combatharness_function_decodefour_5_externaleuint8_externaleuint8_externaleuint8_externaleuint8_bytes",
-      "zama_contracts_test_combatharness_contract_combatharness_function_decodesix_2_externaleuint8_6_bytes",
-      "zama_contracts_test_combatharness_contract_combatharness_function_evaluateapplydamage_4_externaleuint8_externaleuint8_uint256_bytes",
-      "zama_contracts_test_combatharness_contract_combatharness_function_evaluatehit_8_externaleuint8_externaleuint8_externaleuint8_externaleuint8_externaleuint8_externaleuint8_externaleuint8_bytes",
-      "zama_contracts_test_combatharness_contract_combatharness_function_evaluateoutcome_2_externaleuint8_6_bytes",
-      "zama_contracts_test_combatharness_contract_combatharness_function_evaluatepaircombat_3_externaleuint8_8_uint256_bytes",
       "zama_contracts_test_combatharness_contract_combatharness_function_finalizeround_0",
       "zama_contracts_test_combatharness_contract_combatharness_function_getdamageresult_1_address",
       "zama_contracts_test_combatharness_contract_combatharness_function_gethitresult_1_address",
       "zama_contracts_test_combatharness_contract_combatharness_function_getoutcomeresult_1_address",
       "zama_contracts_test_combatharness_contract_combatharness_function_getpaircombatresult_1_address",
       "zama_contracts_test_combatharness_contract_combatharness_function_getroundresult_1_address",
-      "zama_contracts_test_combatharness_contract_combatharness_function_grantderived_2_euint8_address",
-      "zama_contracts_test_combatharness_contract_combatharness_function_incomingfortarget_2_roundstate_uint8",
       "zama_contracts_test_combatharness_contract_combatharness_function_initround_6_externaleuint8_6_externaleuint8_6_externaleuint8_6_externaleuint8_6_uint256_bytes",
       "zama_contracts_test_combatharness_contract_combatharness_function_resolveseat_1_uint8",
       "zama_contracts_test_combatharness_contract_combatharness_function_storefrozensix_3_euint8_6_externaleuint8_6_bytes",
@@ -270,12 +311,7 @@
       "zama_contracts_test_combatharness_contract_combatharness_state_variable_hitresults_hitresults",
       "zama_contracts_test_combatharness_contract_combatharness_state_variable_outcomeresults_outcomeresults",
       "zama_contracts_test_combatharness_contract_combatharness_state_variable_pairresults_pairresults",
-      "zama_contracts_test_combatharness_contract_combatharness_state_variable_roundstates_roundstates",
-      "zama_contracts_test_combatharness_contract_combatharness_struct_paircombatresult_paircombatresult",
-      "zama_contracts_test_combatharness_contract_combatharness_struct_paircombatresult_paircombatresult_field_hitatob",
-      "zama_contracts_test_combatharness_contract_combatharness_struct_paircombatresult_paircombatresult_field_hitbtoa",
-      "zama_contracts_test_combatharness_contract_combatharness_struct_paircombatresult_paircombatresult_field_posthpa",
-      "zama_contracts_test_combatharness_contract_combatharness_struct_paircombatresult_paircombatresult_field_posthpb"
+      "zama_contracts_test_combatharness_contract_combatharness_state_variable_roundstates_roundstates"
     ],
     "8": [
       "app_src_game_character_character",
@@ -300,24 +336,21 @@
       "ref_chai",
       "ref_fhevm_hardhat_plugin",
       "ref_hardhat",
-      "zama_test_engine_test",
-      "zama_test_escrow_security_test",
-      "zama_test_escrow_security_test_fixture",
-      "zama_test_escrow_security_test_fixture_approve_9f8958247994",
-      "zama_test_escrow_security_test_fixture_balance_f3d532480a01",
-      "zama_test_escrow_security_test_fixture_expire_2a8f3b691ab1",
+      "zama_package_devdependencies_fhevm_hardhat_plugin",
       "zama_test_escrow_test",
       "zama_test_smoke_test",
       "zama_test_spawn_test",
       "zama_test_spawn_test_fixture",
       "zama_test_spawn_test_fixture_fund_7dbca9998ddf",
+      "zama_test_submission_test",
+      "zama_test_submission_test_fixture",
+      "zama_test_submission_test_fixture_encrypt_015ae313abcc",
       "zama_test_token_test",
       "zama_test_token_test_fixture",
       "zama_test_token_test_fixture_balance_f3d532480a01",
       "zama_test_token_test_fixture_send_e3e4d4743d58"
     ],
     "10": [
-      "ref_ethers",
       "ref_fhevm_host_contracts",
       "ref_node_fs",
       "ref_node_os",
@@ -346,6 +379,7 @@
     "12": [
       "app_tsconfig",
       "app_tsconfig_compileroptions",
+      "app_tsconfig_compileroptions_allowimportingtsextensions",
       "app_tsconfig_compileroptions_esmoduleinterop",
       "app_tsconfig_compileroptions_lib",
       "app_tsconfig_compileroptions_module",
@@ -374,26 +408,20 @@
       "zama_test_combat_test_sixnumbers"
     ],
     "14": [
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadysubmitted_alreadysubmitted",
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidarena_invalidarena",
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidphase_invalidphase",
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_notentitled_notentitled",
-      "zama_contracts_ephirumarena_contract_ephirumarena_event_actionsubmitted_actionsubmitted",
-      "zama_contracts_ephirumarena_contract_ephirumarena_event_prizeclaimed_prizeclaimed",
-      "zama_contracts_ephirumarena_contract_ephirumarena_event_refundclaimed_refundclaimed",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_arena_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_claimprize_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_claimrefund_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_getarena_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_getmatchtiming_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_getoutcomehandle_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_getplanningstate_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_getresolutionstate_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_getresult_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_getspawnview_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_getview_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_getviewpreparation_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_submitaction_4_uint256_uint256_externaleuint8_bytes"
+      "zama_contracts_encryptedcombat_library_encryptedcombat",
+      "zama_contracts_encryptedcombat_library_encryptedcombat_function_absdiff_2_euint8_euint8",
+      "zama_contracts_encryptedcombat_library_encryptedcombat_function_applydamage_3_euint8_euint8_uint256",
+      "zama_contracts_encryptedcombat_library_encryptedcombat_function_capincoming_1_euint8",
+      "zama_contracts_encryptedcombat_library_encryptedcombat_function_inattackrange_4_euint8_euint8_euint8_euint8",
+      "zama_contracts_encryptedcombat_library_encryptedcombat_function_saturatingsub_2_euint8_euint8",
+      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_action_attack_action_attack",
+      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_attack_range_attack_range",
+      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_max_incoming_damage_max_incoming_damage",
+      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_outcome_draw_outcome_draw",
+      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_outcome_ongoing_outcome_ongoing",
+      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_player_count_player_count",
+      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_sudden_death_damage_sudden_death_damage",
+      "zama_contracts_encryptedcombat_library_encryptedcombat_state_variable_sudden_death_round_sudden_death_round"
     ],
     "15": [
       "zama_contracts_test_combatharness_contract_combatharness_struct_roundstate_roundstate",
@@ -534,12 +562,19 @@
       "zama_test_escrow_operators_test_fixture_revoke_acbc5e03cc47"
     ],
     "26": [
+      "zama_lib_replay_reader_createreplayreader",
+      "zama_lib_replay_reader_createreplayreader_getreplayhandles_3b4ea08f05c8",
+      "zama_lib_replay_reader_createreplayreader_getreplaystatus_891df8b90ea0",
+      "zama_lib_replay_reader_createreplayreader_gettranscriptinfo_9fdb3e4aae32",
+      "zama_lib_replay_reader_createreplayreader_verifyreplaybatch_3f515a878d3e",
+      "zama_test_engine_test",
       "zama_test_engine_test_fixture",
       "zama_test_engine_test_fixture_prepare_4f357fa44f64",
       "zama_test_engine_test_fixture_revealandverify_4fad293bc2e5",
       "zama_test_engine_test_fixture_stages_a5c8cec31000",
       "zama_test_engine_test_fixture_submit_4beb4e1e013d",
-      "zama_test_engine_test_fixture_tokenbalance_30eb5212a4aa"
+      "zama_test_engine_test_fixture_tokenbalance_30eb5212a4aa",
+      "zama_test_replay_test"
     ],
     "27": [
       "zama_test_visibility_test",
@@ -557,25 +592,14 @@
       "app_vercel_rewrites"
     ],
     "29": [
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadyrevealed_alreadyrevealed",
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidcleartext_invalidcleartext",
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_notranscript_notranscript",
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_notrevealed_notrevealed",
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_replaybounds_replaybounds",
-      "zama_contracts_ephirumarena_contract_ephirumarena_event_replayrequested_replayrequested",
-      "zama_contracts_ephirumarena_contract_ephirumarena_event_replayverified_replayverified",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_batchmask_2_uint8_uint8",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_getreplayhandles_4_uint256_uint256_uint8_uint8",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_getreplaystatus_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_gettranscriptinfo_2_uint256_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_handlecount_2_transcript_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_replayhandle_3_transcript_uint256_uint8",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_replayrange_4_uint256_uint256_uint8_uint8",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_requestreplayreveal_4_uint256_uint256_uint8_uint8",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_terminalarena_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_triple_4_euint8_6_euint8_6_euint8_6_uint8",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_uniquereplayhandles_4_uint256_uint256_uint8_uint8",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_verifyreplaybatch_6_uint256_uint256_uint8_uint8_bytes_bytes"
+      "zama_contracts_encryptedcombat_library_encryptedcombat_function_canattack_3_euint8_euint8_euint8",
+      "zama_contracts_encryptedcombat_library_encryptedcombat_function_hit_7_euint8_euint8_euint8_euint8_euint8_euint8_euint8",
+      "zama_contracts_test_combatharness_contract_combatharness_function_decodefour_5_externaleuint8_externaleuint8_externaleuint8_externaleuint8_bytes",
+      "zama_contracts_test_combatharness_contract_combatharness_function_evaluateapplydamage_4_externaleuint8_externaleuint8_uint256_bytes",
+      "zama_contracts_test_combatharness_contract_combatharness_function_evaluatehit_8_externaleuint8_externaleuint8_externaleuint8_externaleuint8_externaleuint8_externaleuint8_externaleuint8_bytes",
+      "zama_contracts_test_combatharness_contract_combatharness_function_evaluatepaircombat_3_externaleuint8_8_uint256_bytes",
+      "zama_contracts_test_combatharness_contract_combatharness_function_grantderived_2_euint8_address",
+      "zama_contracts_test_combatharness_contract_combatharness_function_incomingfortarget_2_roundstate_uint8"
     ],
     "30": [
       "zama_lib_replay",
@@ -601,18 +625,11 @@
       "zama_lib_replay_worldstate"
     ],
     "31": [
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadyresolved_alreadyresolved",
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidoutcome_invalidoutcome",
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_notready_notready",
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_wronground_wronground",
-      "zama_contracts_ephirumarena_contract_ephirumarena_event_outcomefinalized_outcomefinalized",
-      "zama_contracts_ephirumarena_contract_ephirumarena_event_resolutionstage_resolutionstage",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_finalizeround_4_uint256_uint256_uint8_bytes",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_resolvedamage_3_uint256_uint256_uint8",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_resolvemove_3_uint256_uint256_uint8",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_resolveround_2_uint256_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_stage_4_uint256_uint256_uint8_phase",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_transition_2_arena_phase"
+      "zama_contracts_test_combatharness_contract_combatharness_struct_paircombatresult_paircombatresult",
+      "zama_contracts_test_combatharness_contract_combatharness_struct_paircombatresult_paircombatresult_field_hitatob",
+      "zama_contracts_test_combatharness_contract_combatharness_struct_paircombatresult_paircombatresult_field_hitbtoa",
+      "zama_contracts_test_combatharness_contract_combatharness_struct_paircombatresult_paircombatresult_field_posthpa",
+      "zama_contracts_test_combatharness_contract_combatharness_struct_paircombatresult_paircombatresult_field_posthpb"
     ],
     "32": [
       "zama_lib_replay_replay_phase",
@@ -655,6 +672,10 @@
       "app_src_lib_zama_view_authorizedview",
       "app_src_lib_zama_view_decodeauthorizedview",
       "app_src_lib_zama_view_opponentview",
+      "app_src_lib_zama_view_reader",
+      "app_src_lib_zama_view_reader_handle",
+      "app_src_lib_zama_view_reader_readauthorizedview",
+      "app_src_lib_zama_view_reader_snapshothandles",
       "app_src_lib_zama_wallet_session",
       "app_src_lib_zama_wallet_session_sepolia_chain_id",
       "app_src_lib_zama_wallet_session_walletprovider",
@@ -679,6 +700,9 @@
       "app_test_fhe_client_test",
       "app_test_fhe_client_test_on",
       "app_test_fhe_client_test_removelistener",
+      "app_test_view_reader_test",
+      "app_test_view_reader_test_fixture",
+      "app_test_view_reader_test_fixture_handle_ad26954eeb17",
       "app_test_view_test",
       "app_test_view_test_hidden",
       "app_test_wallet_session_test",
@@ -688,6 +712,7 @@
       "app_test_wallet_session_test_fixture_reject_d918d76d8ce0",
       "app_test_wallet_session_test_fixture_setchain_03e08dcf67df",
       "ref:stylesheet:app/src/ui/style.css",
+      "ref_ethers",
       "ref_node_assert",
       "ref_node_test"
     ],
@@ -724,12 +749,6 @@
       "zama_lib_replay_verifyreplay"
     ],
     "36": [
-      "zama_lib_replay_reader_createreplayreader",
-      "zama_lib_replay_reader_createreplayreader_getreplayhandles_3b4ea08f05c8",
-      "zama_lib_replay_reader_createreplayreader_getreplaystatus_891df8b90ea0",
-      "zama_lib_replay_reader_createreplayreader_gettranscriptinfo_9fdb3e4aae32",
-      "zama_lib_replay_reader_createreplayreader_verifyreplaybatch_3f515a878d3e",
-      "zama_test_replay_test",
       "zama_test_replay_test_fixture",
       "zama_test_replay_test_fixture_cancel_d242afff28ca",
       "zama_test_replay_test_fixture_lockatdeadline_68ff6cff20d0",
@@ -754,47 +773,34 @@
       "zama_lib_replay_replayverificationerror_constructor"
     ],
     "38": [
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadyconfirmed_alreadyconfirmed",
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadyjoined_alreadyjoined",
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidseat_invalidseat",
-      "zama_contracts_ephirumarena_contract_ephirumarena_event_joinconfirmed_joinconfirmed",
-      "zama_contracts_ephirumarena_contract_ephirumarena_event_joinrequested_joinrequested",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_confirmjoin_4_uint256_uint8_bool_bytes",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_getfundinghandle_2_uint256_uint8",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_requestjoin_1_uint256"
+      "zama_test_escrow_security_test",
+      "zama_test_escrow_security_test_fixture",
+      "zama_test_escrow_security_test_fixture_approve_9f8958247994",
+      "zama_test_escrow_security_test_fixture_balance_f3d532480a01",
+      "zama_test_escrow_security_test_fixture_expire_2a8f3b691ab1"
     ],
     "39": [
-      "zama_test_submission_test",
-      "zama_test_submission_test_fixture",
-      "zama_test_submission_test_fixture_encrypt_015ae313abcc"
-    ],
-    "40": [
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_deadline_deadline",
-      "zama_contracts_ephirumarena_contract_ephirumarena_error_notfunded_notfunded",
-      "zama_contracts_ephirumarena_contract_ephirumarena_event_arenacancelled_arenacancelled",
-      "zama_contracts_ephirumarena_contract_ephirumarena_event_spawnsgenerated_spawnsgenerated",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_cancelexpiredlobby_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_capturecancellation_2_uint256_arena",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_recoverinactivearena_1_uint256",
-      "zama_contracts_ephirumarena_contract_ephirumarena_function_startarena_1_uint256"
+      "zama_contracts_encryptedcombat_library_encryptedcombat_function_outcome_1_euint8_6",
+      "zama_contracts_test_combatharness_contract_combatharness_function_decodesix_2_externaleuint8_6_bytes",
+      "zama_contracts_test_combatharness_contract_combatharness_function_evaluateoutcome_2_externaleuint8_6_bytes"
     ]
   },
   "cohesion": {
-    "0": 0.12380952380952381,
+    "0": 0.052507836990595615,
     "1": 0.1286549707602339,
     "2": 0.06025369978858351,
-    "3": 0.05757575757575758,
+    "3": 0.05919661733615222,
     "4": 0.07661290322580645,
     "5": 0.08994708994708994,
     "6": 0.08695652173913043,
-    "7": 0.06377551020408163,
+    "7": 0.14035087719298245,
     "8": 0.1323529411764706,
-    "9": 0.17647058823529413,
-    "10": 0.18681318681318682,
+    "9": 0.18333333333333332,
+    "10": 0.20512820512820512,
     "11": 0.25,
-    "12": 0.15384615384615385,
+    "12": 0.14285714285714285,
     "13": 0.15384615384615385,
-    "14": 0.14736842105263157,
+    "14": 0.17582417582417584,
     "15": 0.16666666666666666,
     "16": 0.16666666666666666,
     "17": 0.2,
@@ -806,21 +812,20 @@
     "23": 0.2857142857142857,
     "24": 0.2857142857142857,
     "25": 0.2857142857142857,
-    "26": 0.3333333333333333,
+    "26": 0.16666666666666666,
     "27": 0.3333333333333333,
     "28": 0.4,
-    "29": 0.1286549707602339,
+    "29": 0.2857142857142857,
     "30": 0.09523809523809523,
-    "31": 0.24242424242424243,
+    "31": 0.4,
     "32": 0.16374269005847952,
-    "33": 0.06429070580013976,
+    "33": 0.0597567424643046,
     "34": 0.2727272727272727,
     "35": 0.2426470588235294,
-    "36": 0.16666666666666666,
+    "36": 0.3333333333333333,
     "37": 0.18681318681318682,
-    "38": 0.25,
-    "39": 0.6666666666666666,
-    "40": 0.2857142857142857
+    "38": 0.4,
+    "39": 0.6666666666666666
   },
   "gods": [
     {
@@ -849,6 +854,11 @@
       "degree": 23
     },
     {
+      "id": "app_src_lib_zama_wallet_session_walletsession",
+      "label": "WalletSession",
+      "degree": 18
+    },
+    {
       "id": "app_src_game_character_character",
       "label": "Character",
       "degree": 17
@@ -866,11 +876,6 @@
     {
       "id": "ref_chai",
       "label": "chai",
-      "degree": 16
-    },
-    {
-      "id": "ref_hardhat",
-      "label": "hardhat",
       "degree": 16
     }
   ],
@@ -909,22 +914,22 @@
       "why": "bridges separate communities"
     },
     {
-      "source": "paintFace()",
-      "target": "px()",
+      "source": "resolveDamage()",
+      "target": "applyDamage()",
       "source_files": [
-        "app/src/game/character.ts",
-        "app/src/game/textures.ts"
+        "zama/contracts/EphirumArena.sol",
+        "zama/contracts/EncryptedCombat.sol"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
       "why": "bridges separate communities"
     },
     {
-      "source": "paintFace()",
-      "target": "rng()",
+      "source": "resolveDamage()",
+      "target": "hit()",
       "source_files": [
-        "app/src/game/character.ts",
-        "app/src/game/textures.ts"
+        "zama/contracts/EphirumArena.sol",
+        "zama/contracts/EncryptedCombat.sol"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
@@ -934,8 +939,8 @@
   "questions": [
     {
       "type": "bridge_node",
-      "question": "Why does `EphirumArena` connect `EphirumArena` to `EphirumArena.sol`, `confirmJoin`, `Arena`, `Deadline`, `_arena`, `Phase`, `Transcript`, `Seat`, `View`, `_replayRange`, `_stage`?",
-      "why": "High betweenness centrality (0.129) - this node is a cross-community bridge."
+      "question": "Why does `EphirumArena` connect `EphirumArena` to `EphirumArena.sol`, `Arena`, `Phase`, `Transcript`, `Seat`, `View`?",
+      "why": "High betweenness centrality (0.126) - this node is a cross-community bridge."
     },
     {
       "type": "verify_inferred",
@@ -950,12 +955,12 @@
     {
       "type": "low_cohesion",
       "question": "Should `EphirumArena` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.12380952380952381 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.052507836990595615 - nodes in this community are weakly interconnected."
     },
     {
       "type": "bridge_node",
-      "question": "Why does `CombatHarness` connect `CombatHarness` to `EphirumArena.sol`, `RoundState`?",
-      "why": "High betweenness centrality (0.045) - this node is a cross-community bridge."
+      "question": "Why does `@zama-fhe/sdk` connect `app/package.json` to `WalletSession`?",
+      "why": "High betweenness centrality (0.108) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -964,8 +969,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `chai` connect `hardhat` to `replay-checker.test.ts`, `zama/package.json`, `createReplayReader`, `submission.test.ts`, `abi-export.test.ts`, `combat.test.ts`, `actions.test.ts`, `escrow-operators.test.ts`, `visibility.test.ts`?",
-      "why": "High betweenness centrality (0.040) - this node is a cross-community bridge."
+      "question": "Why does `three` connect `app/package.json` to `character.ts`, `textures.ts`?",
+      "why": "High betweenness centrality (0.084) - this node is a cross-community bridge."
     }
   ]
 }

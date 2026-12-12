@@ -9,8 +9,10 @@ test("experimental SDK adapter validates inputs and disposal without relayer req
     on() {}, removeListener() {},
   };
   const session = new WalletSession(provider, () => {});
-  assert.throws(() => createFheClient(provider, "0x00", session), /Invalid arena/);
-  const client = createFheClient(provider, `0x${"1".repeat(40)}`, session);
+  // This mock implements only the requests used by constructor/disposal tests.
+  const ethereum = provider as unknown as Parameters<typeof createFheClient>[0];
+  assert.throws(() => createFheClient(ethereum, "0x00", session), /Invalid arena/);
+  const client = createFheClient(ethereum, `0x${"1".repeat(40)}`, session);
   try {
     for (const action of [-1, 6, 1.5, NaN]) await assert.rejects(client.encryptAction(action), /Invalid action/);
     await assert.rejects(client.encryptAction(0), /Connect a Sepolia/);

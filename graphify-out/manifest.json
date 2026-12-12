@@ -37,10 +37,10 @@
     "ast_empty": true
   },
   "app/tsconfig.json": {
-    "mtime": 1797104138.6526473,
-    "seen": 1797105941.9399533,
-    "ast_hash": "8bda7416a1bd12f113c9dd03c3f44faa",
-    "semantic_hash": "8bda7416a1bd12f113c9dd03c3f44faa"
+    "mtime": 1797115774.6760697,
+    "seen": 1797115853.7187922,
+    "ast_hash": "cfc4e31ea61dfc7a209cec05edd6c989",
+    "semantic_hash": ""
   },
   "app/vercel.json": {
     "mtime": 1797104138.6526473,
@@ -387,9 +387,9 @@
     "semantic_hash": ""
   },
   "docs/frontend-evidence.md": {
-    "mtime": 1797115720.3111446,
-    "seen": 1797115726.7013123,
-    "ast_hash": "369129462f7478911a6ca05f164faec1",
+    "mtime": 1797115847.1589222,
+    "seen": 1797115853.7188313,
+    "ast_hash": "4d102e8ccacf993fa21bc4c044f29eee",
     "semantic_hash": ""
   },
   "app/src/lib/zama/config.ts": {
@@ -411,9 +411,9 @@
     "semantic_hash": ""
   },
   "app/test/fhe-client.test.ts": {
-    "mtime": 1797115579.9111683,
-    "seen": 1797115645.9249167,
-    "ast_hash": "dc43f70049d88b9b6da2a75ff7a16abd",
+    "mtime": 1797115833.9629529,
+    "seen": 1797115853.7187886,
+    "ast_hash": "d722c9e2e9964599a43dc43b0d843b30",
     "semantic_hash": ""
   },
   "docs/browser-sdk-evidence.md": {
@@ -432,6 +432,18 @@
     "mtime": 1797115698.8441648,
     "seen": 1797115726.7012694,
     "ast_hash": "07ce4d09386906520fee8429ef5784ef",
+    "semantic_hash": ""
+  },
+  "app/src/lib/zama/view-reader.ts": {
+    "mtime": 1797115791.57904,
+    "seen": 1797115853.7187817,
+    "ast_hash": "97e95e02e14d3972d6832aac5323258e",
+    "semantic_hash": ""
+  },
+  "app/test/view-reader.test.ts": {
+    "mtime": 1797115818.0049877,
+    "seen": 1797115853.7187896,
+    "ast_hash": "7b83b09f3a1b4f7f6a1d44318a0aa032",
     "semantic_hash": ""
   }
 }
