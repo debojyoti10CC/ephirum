@@ -8,7 +8,7 @@
 
 The owner now requires **six distinct players**, not a head-to-head match. `EphirumArena.PLAYER_COUNT` is 6; seat capacity, metadata arrays and lobby/refund tests use six players. Entry remains 10 test tokens per seat (nominal full pool: 60). Every funded seat must be verified before a future start operation.
 
-Encrypted start and six-player masked initial snapshots are implemented; combat is not. The remaining pairwise action-resolution and outcome examples below are **superseded design material, not an implementation contract**. Before Phase 2, replace them with a complete six-player design: eliminated-player policy, last-survivor/draw proof codes, and multi-target attack semantics. Attack target policy is awaiting owner confirmation. Do not implement pairwise rules or claim six-player gameplay from lobby tests.
+Encrypted start, six-player masked initial snapshots and proof-bound action submission are implemented; round resolution and combat are not. The remaining pairwise action-resolution and outcome examples below are **superseded design material, not an implementation contract**. Before Phase 2, replace them with a complete six-player design: eliminated-player policy, last-survivor/draw proof codes, and multi-target attack semantics. Attack target policy is awaiting owner confirmation. Do not implement pairwise rules or claim six-player gameplay from lobby tests.
 
 ## 1. Current status
 
@@ -487,7 +487,7 @@ Work top-to-bottom. Do not begin visual polish while encryption or escrow remain
 
 ### Phase 2 — Encrypted game engine
 
-- [ ] Store encrypted world state and proof-bound encrypted actions.
+- [x] Store encrypted world state and proof-bound encrypted actions. Submission and helper evidence: `docs/action-evidence.md`; complete rounds are not implemented.
 - [x] Generate confidential random spawns once. Six-region local spawn/ACL/recovery tests pass; no Sepolia evidence.
 - [ ] Implement simultaneous rules, bounds, visibility and sudden death.
 - [x] Generate fixed-shape authorized initial views. Five masked opponent slots; staged preparation and ACL tests pass locally. Round refresh remains to implement.

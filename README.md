@@ -13,6 +13,7 @@ Public coordinates defeat fog of war. Ephirum is designed to execute movement, a
 - Local tests for confidential transfers, insufficient balance and operator authorization.
 - Six-seat lobby escrow with proof/replay/refund tests; not deployment-ready.
 - Verified six-seat start, protocol-encrypted spawns, masked initial views and whole-arena inactivity recovery (local mocks only).
+- Proof-bound per-round encrypted action submission and independently tested bounded movement helper; round resolution is not implemented.
 - Minimal development landing page and voxel art modules. Wallet/game integration is not implemented.
 
 No deployment addresses, verified source links, hosted game, completed match, video or published introduction are available yet. Local mocks are not Sepolia evidence or a security audit.
@@ -44,4 +45,4 @@ A verified winner receives deposited tokens; draws and cancellations refund actu
 
 ## Status and limitations
 
-See [implementation plan](implementation-plan.md), [toolchain evidence](docs/zama-phase0.md), [escrow evidence](docs/escrow-evidence.md), [visibility evidence](docs/visibility-evidence.md) and [decisions](implement-stage/ASSUMPTIONS.md). Runtime dependency audit is clean after a targeted patch; 11 low-severity development-tool findings remain open. See [dependency security](docs/dependency-security.md). Funded test signers, live network validation, frontend hosting and publication approval are needed for launch. Do not send production assets.
+See [implementation plan](implementation-plan.md), [toolchain evidence](docs/zama-phase0.md), [escrow evidence](docs/escrow-evidence.md), [visibility evidence](docs/visibility-evidence.md), [action evidence](docs/action-evidence.md) and [decisions](implement-stage/ASSUMPTIONS.md). Runtime dependency audit is clean after a targeted patch; 11 low-severity development-tool findings remain open. See [dependency security](docs/dependency-security.md). Funded test signers, live network validation, frontend hosting and publication approval are needed for launch. Do not send production assets.
