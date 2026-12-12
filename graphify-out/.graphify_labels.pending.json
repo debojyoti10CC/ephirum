@@ -1,17 +1,7 @@
 {
-  "0": "EphirumArena",
   "3": "zama/package.json",
-  "11": "createArenaActions",
-  "33": "WalletSession",
-  "36": "createFheClient",
-  "38": "view-reader.ts",
-  "40": "wallet-session.ts",
-  "42": "devDependencies",
-  "43": "MockReplayReader",
-  "45": "hardhat.config.ts",
-  "46": "config.test.ts",
-  "47": "fixture",
-  "48": "scripts",
-  "49": "submission.test.ts",
-  "50": "directories"
+  "26": "replay-reader.ts",
+  "27": "fixture",
+  "30": "replay.ts",
+  "32": "escrow-security.test.ts"
 }

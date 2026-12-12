@@ -9,6 +9,7 @@ interface PublicProof { clearValues: Record<string, unknown>; decryptionProof: H
 export function createArenaActions(arena: BaseContract, token: BaseContract, session: WalletSession,
   tracker: TransactionTracker, publicDecrypt: (handles: readonly Hex[]) => Promise<PublicProof>) {
   const idCheck = (id: bigint) => { if (id < 1n || id >= (1n << 256n)) throw new Error("Invalid arena ID"); };
+  const roundCheck = (round: bigint) => { if (round < 1n || round >= (1n << 256n)) throw new Error("Invalid round"); };
   const seatCheck = (seat: number) => { if (!Number.isInteger(seat) || seat < 0 || seat > 5) throw new Error("Invalid seat"); };
   const hexCheck = (value: string) => { if (!/^0x(?:[0-9a-fA-F]{2})+$/.test(value)) throw new Error("Invalid proof bytes"); };
   const write = async (contract: BaseContract, method: string, args: readonly unknown[]) => {
@@ -36,6 +37,27 @@ export function createArenaActions(arena: BaseContract, token: BaseContract, ses
     create: () => write(arena, "createArena", []),
     join(id: bigint) { idCheck(id); return write(arena, "requestJoin", [id]); },
     start(id: bigint) { idCheck(id); return write(arena, "startArena", [id]); },
+    prepareView(id: bigint, seat: number) { idCheck(id); seatCheck(seat); return write(arena, "prepareView", [id, seat]); },
+    submitAction(id: bigint, round: bigint, handle: Hex, inputProof: Hex) {
+      idCheck(id); roundCheck(round); hexCheck(inputProof);
+      if (!/^0x[0-9a-fA-F]{64}$/.test(handle)) throw new Error("Invalid action handle");
+      return write(arena, "submitAction", [id, round, handle, inputProof]);
+    },
+    resolveRound(id: bigint, round: bigint) { idCheck(id); roundCheck(round); return write(arena, "resolveRound", [id, round]); },
+    resolveMove(id: bigint, round: bigint, seat: number) { idCheck(id); roundCheck(round); seatCheck(seat); return write(arena, "resolveMove", [id, round, seat]); },
+    resolveDamage(id: bigint, round: bigint, seat: number) { idCheck(id); roundCheck(round); seatCheck(seat); return write(arena, "resolveDamage", [id, round, seat]); },
+    async finalizeRound(id: bigint, round: bigint) {
+      idCheck(id); roundCheck(round);
+      const handle = await arena.getFunction("getOutcomeHandle").staticCall(id) as Hex;
+      if (!/^0x[0-9a-fA-F]{64}$/.test(handle)) throw new Error("Invalid outcome handle");
+      const proof = await publicDecrypt([handle]);
+      const outcome = proof.clearValues[handle];
+      if (typeof outcome !== "bigint" || outcome < 0n || outcome > 7n) throw new Error("Invalid outcome plaintext");
+      hexCheck(proof.decryptionProof);
+      await write(arena, "finalizeRound", [id, round, Number(outcome), proof.decryptionProof]);
+    },
+    cancelExpiredLobby(id: bigint) { idCheck(id); return write(arena, "cancelExpiredLobby", [id]); },
+    recoverInactive(id: bigint) { idCheck(id); return write(arena, "recoverInactiveArena", [id]); },
     claimPrize(id: bigint) { idCheck(id); return write(arena, "claimPrize", [id]); },
     claimRefund(id: bigint) { idCheck(id); return write(arena, "claimRefund", [id]); },
     async confirmFunding(id: bigint, seat: number) {

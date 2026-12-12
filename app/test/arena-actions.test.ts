@@ -43,6 +43,29 @@ test("binding, signer and chain mismatch prevent wallet submission",async()=>{
     await assert.rejects(f.actions.join(1n),/mismatch/);assert.equal(f.calls.length,0);assert.equal(f.tracker.snapshot(),null);
   }
 });
+test("round stages and encrypted actions bind exact arena, round and seat",async()=>{
+  const f=await fixture();const handle=`0x${"4".repeat(64)}` as const;
+  await f.actions.prepareView(1n,3);
+  await f.actions.submitAction(1n,2n,handle,"0x1234");
+  await f.actions.resolveRound(1n,2n);await f.actions.resolveMove(1n,2n,3);await f.actions.resolveDamage(1n,2n,3);
+  assert.deepEqual(f.calls,[{method:"prepareView",args:[1n,3]},{method:"submitAction",args:[1n,2n,handle,"0x1234"]},
+    {method:"resolveRound",args:[1n,2n]},{method:"resolveMove",args:[1n,2n,3]},{method:"resolveDamage",args:[1n,2n,3]}]);
+  assert.throws(()=>f.actions.submitAction(1n,0n,handle,"0x1234"),/round/);
+  assert.throws(()=>f.actions.submitAction(1n,1n,"0x00","0x1234"),/handle/);
+  assert.throws(()=>f.actions.submitAction(1n,1n,handle,"0x"),/proof/);
+});
+test("outcome finalization requires exact integer domain and forwards proof for on-chain checks",async()=>{
+  const f=await fixture();
+  for(const value of [0n,1n,6n,7n]) {
+    f.setSuccess(value);await f.actions.finalizeRound(1n,2n);
+    assert.deepEqual(f.calls.at(-1),{method:"finalizeRound",args:[1n,2n,Number(value),"0x1234"]});
+  }
+  for(const value of [true,1,"1",-1n,8n]) {f.setSuccess(value);await assert.rejects(f.actions.finalizeRound(1n,2n),/outcome plaintext/);}
+});
+test("lobby and global recovery require explicit transactions",async()=>{
+  const f=await fixture();await f.actions.cancelExpiredLobby(1n);await f.actions.recoverInactive(1n);
+  assert.deepEqual(f.calls,[{method:"cancelExpiredLobby",args:[1n]},{method:"recoverInactiveArena",args:[1n]}]);
+});
 test("invalid arena IDs and seats fail before submission",async()=>{
   const f=await fixture();assert.throws(()=>f.actions.join(0n),/Invalid arena/);
   assert.throws(()=>f.actions.join(1n<<256n),/Invalid arena/);
