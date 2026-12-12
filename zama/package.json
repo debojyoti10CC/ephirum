@@ -11,7 +11,8 @@
     "test": "hardhat test",
     "typecheck": "tsc --noEmit",
     "export-abi": "hardhat compile && ts-node scripts/export-abi.ts",
-    "benchmark:mock": "hardhat test scripts/benchmark.ts"
+    "benchmark:mock": "hardhat test scripts/benchmark.ts",
+    "deploy:sepolia": "hardhat run scripts/deploy.ts"
   },
   "overrides": {
     "ethers": {

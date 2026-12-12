@@ -1,13 +1,8 @@
 {
   "0": "EphirumArena",
-  "2": "EphirumArena.sol",
-  "3": "zama/package.json",
-  "4": "EncryptedActions",
-  "10": "visibility.test.ts",
-  "14": "PendingStorage",
-  "21": "submission.test.ts",
-  "34": "fixture",
-  "38": "authorized-viewer.ts",
-  "39": "ref_node_assert",
-  "40": "wallet-session.ts"
+  "31": "deploy.ts",
+  "37": "_arena",
+  "44": "_stage",
+  "45": "confirmJoin",
+  "47": "Deadline"
 }

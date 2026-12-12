@@ -61,10 +61,10 @@
     "semantic_hash": "6dad71916de781c2111582cb7e9e1b37"
   },
   "zama/package.json": {
-    "mtime": 1797109044.4315555,
-    "seen": 1797109471.5302932,
-    "ast_hash": "a789e19bee8cdf1486cf2f18265781a0",
-    "semantic_hash": "a789e19bee8cdf1486cf2f18265781a0"
+    "mtime": 1797117439.2433596,
+    "seen": 1797117545.6272233,
+    "ast_hash": "a8b2bc39987fa9cc5a8258d2ca7c7707",
+    "semantic_hash": ""
   },
   "zama/test/smoke.test.ts": {
     "mtime": 1797105532.388873,
@@ -504,6 +504,30 @@
     "mtime": 1797117223.6590588,
     "seen": 1797117283.3189042,
     "ast_hash": "55dae72907884edf76c5e5d19108aad5",
+    "semantic_hash": ""
+  },
+  "zama/lib/deployment.ts": {
+    "mtime": 1797117391.244842,
+    "seen": 1797117545.62722,
+    "ast_hash": "ac6047f535d0eed5c9473d33f903f801",
+    "semantic_hash": ""
+  },
+  "zama/scripts/deploy.ts": {
+    "mtime": 1797117452.2426975,
+    "seen": 1797117545.6272254,
+    "ast_hash": "fbc52d7312b6c477ab64eb3e95eb289e",
+    "semantic_hash": ""
+  },
+  "zama/test/deployment.test.ts": {
+    "mtime": 1797117430.4138117,
+    "seen": 1797117545.6272302,
+    "ast_hash": "45f1576990b4126997ddb71bb46bc034",
+    "semantic_hash": ""
+  },
+  "docs/deployment-tooling.md": {
+    "mtime": 1797117485.3500302,
+    "seen": 1797117545.6272466,
+    "ast_hash": "3c79592750365e4135e9e8e99bb42dc8",
     "semantic_hash": ""
   }
 }
