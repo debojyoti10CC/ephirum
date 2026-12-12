@@ -159,14 +159,8 @@
     ],
     "3": [
       "ref_fhevm_solidity",
-      "ref_nomicfoundation_hardhat_chai_matchers",
-      "ref_nomicfoundation_hardhat_ethers",
       "ref_openzeppelin_confidential_contracts",
       "ref_openzeppelin_contracts",
-      "ref_solc",
-      "ref_ts_node",
-      "ref_types_chai",
-      "ref_types_mocha",
       "zama_package",
       "zama_package_author",
       "zama_package_dependencies",
@@ -175,31 +169,11 @@
       "zama_package_dependencies_openzeppelin_confidential_contracts",
       "zama_package_dependencies_openzeppelin_contracts",
       "zama_package_description",
-      "zama_package_devdependencies",
-      "zama_package_devdependencies_chai",
-      "zama_package_devdependencies_fhevm_hardhat_plugin",
-      "zama_package_devdependencies_hardhat",
-      "zama_package_devdependencies_nomicfoundation_hardhat_chai_matchers",
-      "zama_package_devdependencies_nomicfoundation_hardhat_ethers",
-      "zama_package_devdependencies_solc",
-      "zama_package_devdependencies_ts_node",
-      "zama_package_devdependencies_types_chai",
-      "zama_package_devdependencies_types_mocha",
-      "zama_package_devdependencies_typescript",
-      "zama_package_directories",
-      "zama_package_directories_test",
       "zama_package_json_ref_ethers",
-      "zama_package_json_ref_typescript",
       "zama_package_keywords",
       "zama_package_license",
       "zama_package_main",
       "zama_package_name",
-      "zama_package_scripts",
-      "zama_package_scripts_benchmark_mock",
-      "zama_package_scripts_compile",
-      "zama_package_scripts_export_abi",
-      "zama_package_scripts_test",
-      "zama_package_scripts_typecheck",
       "zama_package_version"
     ],
     "4": [
@@ -243,6 +217,7 @@
       "app_package_dependencies_three",
       "app_package_dependencies_zama_fhe_sdk",
       "app_package_devdependencies",
+      "app_package_devdependencies_playwright",
       "app_package_devdependencies_types_node",
       "app_package_devdependencies_types_three",
       "app_package_devdependencies_typescript",
@@ -257,9 +232,12 @@
       "app_package_scripts_build",
       "app_package_scripts_dev",
       "app_package_scripts_preview",
+      "app_package_scripts_test",
+      "app_package_scripts_test_browser",
       "app_package_type",
       "app_package_version",
       "app_vite_config",
+      "ref_playwright",
       "ref_three",
       "ref_types_node",
       "ref_types_three",
@@ -335,26 +313,21 @@
       "ref_chai",
       "ref_fhevm_hardhat_plugin",
       "ref_hardhat",
-      "zama_hardhat_config",
-      "zama_hardhat_config_config",
+      "zama_test_engine_test",
+      "zama_test_escrow_security_test",
+      "zama_test_escrow_security_test_fixture",
+      "zama_test_escrow_security_test_fixture_approve_9f8958247994",
+      "zama_test_escrow_security_test_fixture_balance_f3d532480a01",
+      "zama_test_escrow_security_test_fixture_expire_2a8f3b691ab1",
       "zama_test_escrow_test",
       "zama_test_smoke_test",
       "zama_test_spawn_test",
       "zama_test_spawn_test_fixture",
       "zama_test_spawn_test_fixture_fund_7dbca9998ddf",
-      "zama_test_submission_test",
-      "zama_test_submission_test_fixture",
-      "zama_test_submission_test_fixture_encrypt_015ae313abcc",
       "zama_test_token_test",
       "zama_test_token_test_fixture",
       "zama_test_token_test_fixture_balance_f3d532480a01",
-      "zama_test_token_test_fixture_send_e3e4d4743d58",
-      "zama_test_visibility_test",
-      "zama_test_visibility_test_coords",
-      "zama_test_visibility_test_deployharness",
-      "zama_test_visibility_test_evaluateanddecrypt",
-      "zama_test_visibility_test_expectdecryptrejected",
-      "zama_test_visibility_test_visibilitycase"
+      "zama_test_token_test_fixture_send_e3e4d4743d58"
     ],
     "10": [
       "ref_fhevm_host_contracts",
@@ -581,31 +554,39 @@
       "zama_test_escrow_operators_test_fixture_revoke_acbc5e03cc47"
     ],
     "26": [
-      "zama_lib_replay_max_replay_batch_size",
-      "zama_lib_replay_max_replay_round",
-      "zama_lib_replay_reader",
       "zama_lib_replay_reader_createreplayreader",
       "zama_lib_replay_reader_createreplayreader_getreplayhandles_3b4ea08f05c8",
       "zama_lib_replay_reader_createreplayreader_getreplaystatus_891df8b90ea0",
       "zama_lib_replay_reader_createreplayreader_gettranscriptinfo_9fdb3e4aae32",
       "zama_lib_replay_reader_createreplayreader_verifyreplaybatch_3f515a878d3e",
-      "zama_lib_replay_reader_publicreplaydecryption",
-      "zama_test_engine_test",
-      "zama_test_engine_test_fixture",
-      "zama_test_engine_test_fixture_prepare_4f357fa44f64",
-      "zama_test_engine_test_fixture_revealandverify_4fad293bc2e5",
-      "zama_test_engine_test_fixture_stages_a5c8cec31000",
-      "zama_test_engine_test_fixture_submit_4beb4e1e013d",
-      "zama_test_engine_test_fixture_tokenbalance_30eb5212a4aa",
-      "zama_test_replay_test"
-    ],
-    "27": [
+      "zama_test_replay_test",
       "zama_test_replay_test_fixture",
       "zama_test_replay_test_fixture_cancel_d242afff28ca",
       "zama_test_replay_test_fixture_lockatdeadline_68ff6cff20d0",
       "zama_test_replay_test_fixture_prepare_4f357fa44f64",
       "zama_test_replay_test_fixture_reveal_dc7b9c9723d6",
       "zama_test_replay_test_fixture_submit_4beb4e1e013d"
+    ],
+    "27": [
+      "zama_lib_replay_replay_phase",
+      "zama_lib_replay_replaybatch",
+      "zama_lib_replay_replayrecord",
+      "zama_test_replay_checker_test",
+      "zama_test_replay_checker_test_abicoder",
+      "zama_test_replay_checker_test_buildcompletematchfixture",
+      "zama_test_replay_checker_test_chunkvaluesintobatches",
+      "zama_test_replay_checker_test_expectreplayreject",
+      "zama_test_replay_checker_test_flattentriples",
+      "zama_test_replay_checker_test_fullmask",
+      "zama_test_replay_checker_test_legit_winner_actions",
+      "zama_test_replay_checker_test_legit_winner_spawns",
+      "zama_test_replay_checker_test_makehandle",
+      "zama_test_replay_checker_test_makemockproof",
+      "zama_test_replay_checker_test_replaceroundvaluesinmock",
+      "zama_test_replay_checker_test_stepdamage",
+      "zama_test_replay_checker_test_stepmove",
+      "zama_test_replay_checker_test_stepoutcome",
+      "zama_test_replay_checker_test_triple"
     ],
     "28": [
       "app_vercel",
@@ -628,79 +609,24 @@
       "zama_lib_replay",
       "zama_lib_replay_abicoder",
       "zama_lib_replay_aborted_handle_count",
-      "zama_lib_replay_assert",
-      "zama_lib_replay_assertvalidreader",
-      "zama_lib_replay_assertworldstatesequal",
       "zama_lib_replay_attack_action",
       "zama_lib_replay_attack_range",
       "zama_lib_replay_complete_handle_count",
-      "zama_lib_replay_computemovedcoords",
-      "zama_lib_replay_computeoutcome",
-      "zama_lib_replay_computeposthp",
-      "zama_lib_replay_fullmask",
-      "zama_lib_replay_indexdocumentrecords",
       "zama_lib_replay_initial_handle_count",
       "zama_lib_replay_initial_hp",
-      "zama_lib_replay_isrecordobject",
-      "zama_lib_replay_issafeintinrange",
       "zama_lib_replay_max_coord",
       "zama_lib_replay_max_incoming_damage",
       "zama_lib_replay_max_resolved_mask",
       "zama_lib_replay_max_valid_action",
       "zama_lib_replay_min_coord",
-      "zama_lib_replay_normalizearenaid",
       "zama_lib_replay_outcome_draw",
       "zama_lib_replay_outcome_ongoing",
-      "zama_lib_replay_parsetriples",
       "zama_lib_replay_player_count",
-      "zama_lib_replay_reader_readverifiedreplay",
-      "zama_lib_replay_replay_phase",
-      "zama_lib_replay_replaybatch",
-      "zama_lib_replay_replaydocument",
-      "zama_lib_replay_replayreader",
-      "zama_lib_replay_replayreader_getreplayhandles",
-      "zama_lib_replay_replayreader_getreplaystatus",
-      "zama_lib_replay_replayreader_gettranscriptinfo",
-      "zama_lib_replay_replayreader_verifyreplaybatch",
-      "zama_lib_replay_replayrecord",
-      "zama_lib_replay_replaystatus",
-      "zama_lib_replay_replayverificationerror",
-      "zama_lib_replay_replayverificationerror_constructor",
       "zama_lib_replay_replayverificationreport",
       "zama_lib_replay_seatstate",
       "zama_lib_replay_sudden_death_damage",
       "zama_lib_replay_sudden_death_round",
-      "zama_lib_replay_transcriptinfo",
-      "zama_lib_replay_validateactions",
-      "zama_lib_replay_validateinitialspawns",
-      "zama_lib_replay_validatereplaystatus",
-      "zama_lib_replay_validatetranscriptinfoshape",
-      "zama_lib_replay_verifyrecordbatches",
-      "zama_lib_replay_verifyreplay",
-      "zama_lib_replay_worldstate",
-      "zama_test_replay_checker_test",
-      "zama_test_replay_checker_test_abicoder",
-      "zama_test_replay_checker_test_buildcompletematchfixture",
-      "zama_test_replay_checker_test_chunkvaluesintobatches",
-      "zama_test_replay_checker_test_expectreplayreject",
-      "zama_test_replay_checker_test_flattentriples",
-      "zama_test_replay_checker_test_fullmask",
-      "zama_test_replay_checker_test_legit_winner_actions",
-      "zama_test_replay_checker_test_legit_winner_spawns",
-      "zama_test_replay_checker_test_makehandle",
-      "zama_test_replay_checker_test_makemockproof",
-      "zama_test_replay_checker_test_mockreplayreader",
-      "zama_test_replay_checker_test_mockreplayreader_constructor",
-      "zama_test_replay_checker_test_mockreplayreader_getreplayhandles",
-      "zama_test_replay_checker_test_mockreplayreader_getreplaystatus",
-      "zama_test_replay_checker_test_mockreplayreader_gettranscriptinfo",
-      "zama_test_replay_checker_test_mockreplayreader_verifyreplaybatch",
-      "zama_test_replay_checker_test_replaceroundvaluesinmock",
-      "zama_test_replay_checker_test_stepdamage",
-      "zama_test_replay_checker_test_stepmove",
-      "zama_test_replay_checker_test_stepoutcome",
-      "zama_test_replay_checker_test_storedmockround",
-      "zama_test_replay_checker_test_triple"
+      "zama_lib_replay_worldstate"
     ],
     "31": [
       "zama_contracts_test_combatharness_contract_combatharness_struct_paircombatresult_paircombatresult",
@@ -710,29 +636,35 @@
       "zama_contracts_test_combatharness_contract_combatharness_struct_paircombatresult_paircombatresult_field_posthpb"
     ],
     "32": [
-      "zama_test_escrow_security_test",
-      "zama_test_escrow_security_test_fixture",
-      "zama_test_escrow_security_test_fixture_approve_9f8958247994",
-      "zama_test_escrow_security_test_fixture_balance_f3d532480a01",
-      "zama_test_escrow_security_test_fixture_expire_2a8f3b691ab1"
+      "zama_lib_replay_assert",
+      "zama_lib_replay_assertvalidreader",
+      "zama_lib_replay_assertworldstatesequal",
+      "zama_lib_replay_computemovedcoords",
+      "zama_lib_replay_computeoutcome",
+      "zama_lib_replay_computeposthp",
+      "zama_lib_replay_fullmask",
+      "zama_lib_replay_indexdocumentrecords",
+      "zama_lib_replay_isrecordobject",
+      "zama_lib_replay_issafeintinrange",
+      "zama_lib_replay_parsetriples",
+      "zama_lib_replay_validateactions",
+      "zama_lib_replay_validateinitialspawns",
+      "zama_lib_replay_validatereplaystatus",
+      "zama_lib_replay_validatetranscriptinfoshape",
+      "zama_lib_replay_verifyrecordbatches",
+      "zama_lib_replay_verifyreplay"
     ],
     "33": [
-      "app_src_lib_zama_wallet_session_walletprovider",
-      "app_src_lib_zama_wallet_session_walletprovider_on",
-      "app_src_lib_zama_wallet_session_walletprovider_removelistener",
       "app_src_lib_zama_wallet_session_walletprovider_request",
       "app_src_lib_zama_wallet_session_walletsession",
       "app_src_lib_zama_wallet_session_walletsession_assertactive",
       "app_src_lib_zama_wallet_session_walletsession_assertgeneration",
       "app_src_lib_zama_wallet_session_walletsession_connect",
-      "app_src_lib_zama_wallet_session_walletsession_constructor",
       "app_src_lib_zama_wallet_session_walletsession_dispose",
       "app_src_lib_zama_wallet_session_walletsession_invalidate",
       "app_src_lib_zama_wallet_session_walletsession_runprivate",
       "app_src_lib_zama_wallet_session_walletsession_snapshot",
-      "app_src_lib_zama_wallet_session_walletsession_switchtosepolia",
-      "app_test_view_reader_test_fixture",
-      "app_test_view_reader_test_fixture_handle_ad26954eeb17"
+      "app_src_lib_zama_wallet_session_walletsession_switchtosepolia"
     ],
     "34": [
       "app_src_game_character_character_constructor",
@@ -747,6 +679,22 @@
       "app_src_game_character_unpacklook",
       "app_src_game_character_voxelitem"
     ],
+    "35": [
+      "zama_lib_replay_max_replay_batch_size",
+      "zama_lib_replay_max_replay_round",
+      "zama_lib_replay_normalizearenaid",
+      "zama_lib_replay_reader",
+      "zama_lib_replay_reader_publicreplaydecryption",
+      "zama_lib_replay_reader_readverifiedreplay",
+      "zama_lib_replay_replaydocument",
+      "zama_lib_replay_replayreader",
+      "zama_lib_replay_replayreader_getreplayhandles",
+      "zama_lib_replay_replayreader_getreplaystatus",
+      "zama_lib_replay_replayreader_gettranscriptinfo",
+      "zama_lib_replay_replayreader_verifyreplaybatch",
+      "zama_lib_replay_replayverificationerror",
+      "zama_lib_replay_replayverificationerror_constructor"
+    ],
     "36": [
       "app_src_lib_zama_fhe_client",
       "app_src_lib_zama_fhe_client_address",
@@ -757,10 +705,21 @@
       "app_src_lib_zama_fhe_client_createfheclient_dispose_0d1cd2196b64",
       "app_src_lib_zama_fhe_client_createfheclient_encryptaction_5b738956eb62",
       "app_src_lib_zama_fhe_client_createfheclient_publicdecrypt_5dbc2222fdb4",
-      "app_src_lib_zama_fhe_client_ethereum",
-      "app_test_fhe_client_test",
-      "app_test_fhe_client_test_on",
-      "app_test_fhe_client_test_removelistener"
+      "app_src_lib_zama_fhe_client_ethereum"
+    ],
+    "37": [
+      "ref_ts_node",
+      "ref_types_chai",
+      "ref_types_mocha",
+      "zama_package_devdependencies",
+      "zama_package_devdependencies_chai",
+      "zama_package_devdependencies_fhevm_hardhat_plugin",
+      "zama_package_devdependencies_hardhat",
+      "zama_package_devdependencies_ts_node",
+      "zama_package_devdependencies_types_chai",
+      "zama_package_devdependencies_types_mocha",
+      "zama_package_devdependencies_typescript",
+      "zama_package_json_ref_typescript"
     ],
     "38": [
       "app_src_lib_zama_view",
@@ -772,10 +731,8 @@
       "app_src_lib_zama_view_reader_readauthorizedview",
       "app_src_lib_zama_view_reader_snapshothandles",
       "app_test_view_reader_test",
-      "app_test_view_test",
-      "app_test_view_test_hidden",
-      "ref_ethers",
-      "ref_node_assert"
+      "app_test_view_reader_test_fixture",
+      "app_test_view_reader_test_fixture_handle_ad26954eeb17"
     ],
     "39": [
       "zama_contracts_encryptedcombat_library_encryptedcombat_function_outcome_1_euint8_6",
@@ -785,15 +742,14 @@
     "40": [
       "app_src_lib_zama_wallet_session",
       "app_src_lib_zama_wallet_session_sepolia_chain_id",
+      "app_src_lib_zama_wallet_session_walletprovider",
+      "app_src_lib_zama_wallet_session_walletprovider_on",
+      "app_src_lib_zama_wallet_session_walletprovider_removelistener",
+      "app_src_lib_zama_wallet_session_walletsession_constructor",
       "app_src_lib_zama_wallet_session_walletstate",
       "app_src_main",
       "app_src_main_root",
       "app_test_wallet_session_test",
-      "app_test_wallet_session_test_fixture",
-      "app_test_wallet_session_test_fixture_clears_d25427a22b8d",
-      "app_test_wallet_session_test_fixture_emit_fea81e52903a",
-      "app_test_wallet_session_test_fixture_reject_d918d76d8ce0",
-      "app_test_wallet_session_test_fixture_setchain_03e08dcf67df",
       "ref:stylesheet:app/src/ui/style.css"
     ],
     "41": [
@@ -811,7 +767,47 @@
       "app_src_lib_zama_transactions_transactiontracker_snapshot",
       "app_test_arena_actions_test",
       "app_test_transactions_test",
+      "ref_ethers"
+    ],
+    "42": [
+      "app_test_browser_wallet_test",
+      "app_test_browser_wallet_test_walletpage",
+      "app_test_fhe_client_test",
+      "app_test_fhe_client_test_on",
+      "app_test_fhe_client_test_removelistener",
+      "app_test_view_test",
+      "app_test_view_test_hidden",
+      "ref_node_assert",
       "ref_node_test"
+    ],
+    "43": [
+      "zama_lib_replay_replaystatus",
+      "zama_lib_replay_transcriptinfo",
+      "zama_test_replay_checker_test_mockreplayreader",
+      "zama_test_replay_checker_test_mockreplayreader_constructor",
+      "zama_test_replay_checker_test_mockreplayreader_getreplayhandles",
+      "zama_test_replay_checker_test_mockreplayreader_getreplaystatus",
+      "zama_test_replay_checker_test_mockreplayreader_gettranscriptinfo",
+      "zama_test_replay_checker_test_mockreplayreader_verifyreplaybatch",
+      "zama_test_replay_checker_test_storedmockround"
+    ],
+    "44": [
+      "ref_nomicfoundation_hardhat_chai_matchers",
+      "ref_nomicfoundation_hardhat_ethers",
+      "ref_solc",
+      "zama_hardhat_config",
+      "zama_hardhat_config_config",
+      "zama_package_devdependencies_nomicfoundation_hardhat_chai_matchers",
+      "zama_package_devdependencies_nomicfoundation_hardhat_ethers",
+      "zama_package_devdependencies_solc"
+    ],
+    "45": [
+      "zama_package_scripts",
+      "zama_package_scripts_benchmark_mock",
+      "zama_package_scripts_compile",
+      "zama_package_scripts_export_abi",
+      "zama_package_scripts_test",
+      "zama_package_scripts_typecheck"
     ],
     "46": [
       "app_src_lib_zama_config",
@@ -829,19 +825,51 @@
       "app_test_arena_actions_test_fixture_setchain_03e08dcf67df",
       "app_test_arena_actions_test_fixture_setsigner_cc997cfdfa36",
       "app_test_arena_actions_test_fixture_setsuccess_6bac30c512c4"
+    ],
+    "48": [
+      "zama_test_engine_test_fixture",
+      "zama_test_engine_test_fixture_prepare_4f357fa44f64",
+      "zama_test_engine_test_fixture_revealandverify_4fad293bc2e5",
+      "zama_test_engine_test_fixture_stages_a5c8cec31000",
+      "zama_test_engine_test_fixture_submit_4beb4e1e013d",
+      "zama_test_engine_test_fixture_tokenbalance_30eb5212a4aa"
+    ],
+    "49": [
+      "zama_test_visibility_test",
+      "zama_test_visibility_test_coords",
+      "zama_test_visibility_test_deployharness",
+      "zama_test_visibility_test_evaluateanddecrypt",
+      "zama_test_visibility_test_expectdecryptrejected",
+      "zama_test_visibility_test_visibilitycase"
+    ],
+    "50": [
+      "app_test_wallet_session_test_fixture",
+      "app_test_wallet_session_test_fixture_clears_d25427a22b8d",
+      "app_test_wallet_session_test_fixture_emit_fea81e52903a",
+      "app_test_wallet_session_test_fixture_reject_d918d76d8ce0",
+      "app_test_wallet_session_test_fixture_setchain_03e08dcf67df"
+    ],
+    "51": [
+      "zama_test_submission_test",
+      "zama_test_submission_test_fixture",
+      "zama_test_submission_test_fixture_encrypt_015ae313abcc"
+    ],
+    "52": [
+      "zama_package_directories",
+      "zama_package_directories_test"
     ]
   },
   "cohesion": {
     "0": 0.052507836990595615,
     "1": 0.1286549707602339,
     "2": 0.06025369978858351,
-    "3": 0.058693244739756366,
+    "3": 0.14705882352941177,
     "4": 0.07661290322580645,
-    "5": 0.08994708994708994,
+    "5": 0.07862903225806452,
     "6": 0.08695652173913043,
     "7": 0.14035087719298245,
     "8": 0.1323529411764706,
-    "9": 0.12648221343873517,
+    "9": 0.17647058823529413,
     "10": 0.20512820512820512,
     "11": 0.2683982683982684,
     "12": 0.14285714285714285,
@@ -858,22 +886,33 @@
     "23": 0.2857142857142857,
     "24": 0.2857142857142857,
     "25": 0.2857142857142857,
-    "26": 0.13970588235294118,
-    "27": 0.3333333333333333,
+    "26": 0.16666666666666666,
+    "27": 0.16374269005847952,
     "28": 0.4,
     "29": 0.2857142857142857,
-    "30": 0.051228070175438595,
+    "30": 0.09523809523809523,
     "31": 0.4,
-    "32": 0.4,
-    "33": 0.25,
+    "32": 0.2426470588235294,
+    "33": 0.4666666666666667,
     "34": 0.2727272727272727,
-    "36": 0.23076923076923078,
-    "38": 0.23076923076923078,
+    "35": 0.18681318681318682,
+    "36": 0.3111111111111111,
+    "37": 0.16666666666666666,
+    "38": 0.23636363636363636,
     "39": 0.6666666666666666,
-    "40": 0.19696969696969696,
+    "40": 0.23636363636363636,
     "41": 0.2,
+    "42": 0.2777777777777778,
+    "43": 0.25,
+    "44": 0.25,
+    "45": 0.3333333333333333,
     "46": 0.38095238095238093,
-    "47": 0.3333333333333333
+    "47": 0.3333333333333333,
+    "48": 0.3333333333333333,
+    "49": 0.3333333333333333,
+    "50": 0.4,
+    "51": 0.6666666666666666,
+    "52": 1.0
   },
   "gods": [
     {
@@ -929,6 +968,17 @@
   ],
   "surprises": [
     {
+      "source": "MockReplayReader",
+      "target": "ReplayReader",
+      "source_files": [
+        "zama/test/replay-checker.test.ts",
+        "zama/lib/replay.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "implements",
+      "why": "bridges separate communities"
+    },
+    {
       "source": "fixture()",
       "target": "TransactionTracker",
       "source_files": [
@@ -954,7 +1004,7 @@
       "source": "fixture()",
       "target": "WalletSession",
       "source_files": [
-        "app/test/wallet-session.test.ts",
+        "app/test/view-reader.test.ts",
         "app/src/lib/zama/wallet-session.ts"
       ],
       "confidence": "EXTRACTED",
@@ -962,22 +1012,11 @@
       "why": "bridges separate communities"
     },
     {
-      "source": "ArenaEngineHarness",
-      "target": "EphirumArena",
+      "source": "fixture()",
+      "target": "WalletSession",
       "source_files": [
-        "zama/contracts/test/ArenaEngineHarness.sol",
-        "zama/contracts/EphirumArena.sol"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "inherits",
-      "why": "bridges separate communities"
-    },
-    {
-      "source": "prepareView()",
-      "target": "maskEnemy()",
-      "source_files": [
-        "zama/contracts/EphirumArena.sol",
-        "zama/contracts/EncryptedVisibility.sol"
+        "app/test/wallet-session.test.ts",
+        "app/src/lib/zama/wallet-session.ts"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
@@ -988,7 +1027,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `EphirumArena` connect `EphirumArena` to `EphirumArena.sol`, `Arena`, `Phase`, `Transcript`, `Seat`, `View`?",
-      "why": "High betweenness centrality (0.113) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.111) - this node is a cross-community bridge."
     },
     {
       "type": "verify_inferred",
@@ -1007,8 +1046,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `@zama-fhe/sdk` connect `app/package.json` to `createFheClient`?",
-      "why": "High betweenness centrality (0.110) - this node is a cross-community bridge."
+      "question": "Why does `three` connect `app/package.json` to `character.ts`, `textures.ts`?",
+      "why": "High betweenness centrality (0.085) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -1017,8 +1056,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `three` connect `app/package.json` to `character.ts`, `textures.ts`?",
-      "why": "High betweenness centrality (0.085) - this node is a cross-community bridge."
+      "question": "Why does `chai` connect `hardhat` to `zama/package.json`, `devDependencies`, `abi-export.test.ts`, `combat.test.ts`, `visibility.test.ts`, `submission.test.ts`, `actions.test.ts`, `escrow-operators.test.ts`, `createReplayReader`, `replay-checker.test.ts`?",
+      "why": "High betweenness centrality (0.067) - this node is a cross-community bridge."
     }
   ]
 }

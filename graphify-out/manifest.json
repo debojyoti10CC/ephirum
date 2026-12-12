@@ -1,8 +1,8 @@
 {
   "app/package.json": {
-    "mtime": 1797115536.6861184,
-    "seen": 1797115645.924886,
-    "ast_hash": "2efbae507eeeb9ea5fd621ab49da4912",
+    "mtime": 1797116656.0433242,
+    "seen": 1797116724.154881,
+    "ast_hash": "4e700742fc299548f396e74c916a86e9",
     "semantic_hash": ""
   },
   "app/src/game/character.ts": {
@@ -49,10 +49,10 @@
     "semantic_hash": "12a72c87b5fa25444ef7895bb0f08ccd"
   },
   "app/vite.config.ts": {
-    "mtime": 1797105825.4117212,
-    "seen": 1797105941.9400554,
-    "ast_hash": "496f42032eb7627fc304c3ae59659e0d",
-    "semantic_hash": "496f42032eb7627fc304c3ae59659e0d"
+    "mtime": 1797116645.2303941,
+    "seen": 1797116724.1549149,
+    "ast_hash": "648c6373a370a0f127b3bb0859e2b486",
+    "semantic_hash": ""
   },
   "zama/hardhat.config.ts": {
     "mtime": 1797105516.4755163,
@@ -387,9 +387,9 @@
     "semantic_hash": ""
   },
   "docs/frontend-evidence.md": {
-    "mtime": 1797116590.9319868,
-    "seen": 1797116598.2599046,
-    "ast_hash": "a435edec426c646089b6f11142d7beac",
+    "mtime": 1797116714.9137325,
+    "seen": 1797116724.1549551,
+    "ast_hash": "3cac8e8a7538ec30960102b8f1dd214e",
     "semantic_hash": ""
   },
   "app/src/lib/zama/config.ts": {
@@ -474,6 +474,12 @@
     "mtime": 1797116369.802337,
     "seen": 1797116409.038753,
     "ast_hash": "9d8507c477e7c10870ba13db991e4b21",
+    "semantic_hash": ""
+  },
+  "app/test/browser/wallet.test.mjs": {
+    "mtime": 1797116682.0978017,
+    "seen": 1797116724.154906,
+    "ast_hash": "13921f3661757f8ec016cf7e877e56ea",
     "semantic_hash": ""
   }
 }

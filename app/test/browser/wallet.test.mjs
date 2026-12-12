@@ -1,0 +1,79 @@
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { preview } from "vite";
+
+let server, browser, base;
+before(async () => {
+  server = await preview({ preview: { host: "127.0.0.1", port: 0, strictPort: true } });
+  const address = server.httpServer.address();
+  base = `http://127.0.0.1:${address.port}`;
+  browser = await chromium.launch({ headless: true });
+});
+after(async () => {
+  await browser?.close();
+  await new Promise(resolve => server ? server.httpServer.close(resolve) : resolve());
+});
+
+async function walletPage(chain = "0xaa36a7") {
+  const page = await browser.newPage();
+  await page.addInitScript(({chain}) => {
+    const listeners = {};
+    window.mockWalletListeners = listeners;
+    window.mockWalletReject = false;
+    window.mockWalletChain = chain;
+    window.ethereum = {
+      async request({method,params}) {
+        if (window.mockWalletReject) throw Error("sensitive provider payload");
+        if (method === "eth_requestAccounts") return ["0x1111111111111111111111111111111111111111"];
+        if (method === "wallet_switchEthereumChain") {
+          window.mockWalletChain = params[0].chainId;
+          listeners.chainChanged?.(window.mockWalletChain);
+          return null;
+        }
+        return window.mockWalletChain;
+      },
+      on(event,listener) { listeners[event] = listener; },
+      removeListener(event) { delete listeners[event]; },
+    };
+  }, {chain});
+  await page.goto(base);
+  return page;
+}
+
+test("missing wallet is explained without enabling transactions", async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(base);
+    assert.equal(await page.locator("#connect-wallet").isDisabled(), true);
+    assert.match(await page.locator("#wallet-status").textContent(), /No compatible wallet/);
+  } finally { await page.close(); }
+});
+test("Sepolia connection clears on identity events and errors never render provider payloads", async () => {
+  const page = await walletPage();
+  try {
+    for (const event of ["accountsChanged", "chainChanged", "disconnect"]) {
+      await page.locator("#connect-wallet").click();
+      await page.waitForFunction(() => document.querySelector("#wallet-status").textContent.includes("Connected 0x"));
+      await page.evaluate(event => window.mockWalletListeners[event]([]), event);
+      assert.match(await page.locator("#wallet-status").textContent(), /identity cleared/);
+      assert.equal(await page.locator("#switch-chain").isHidden(), true);
+    }
+    await page.evaluate(() => { window.mockWalletReject = true; });
+    await page.locator("#connect-wallet").click();
+    await page.waitForFunction(() => document.querySelector("#wallet-status").textContent.includes("failed"));
+    assert.ok(!(await page.locator("#wallet-status").textContent()).includes("sensitive provider"));
+    assert.equal(await page.locator("#connect-wallet").isEnabled(), true);
+  } finally { await page.close(); }
+});
+test("wrong network requires switch then explicit reconnect", async () => {
+  const page = await walletPage("0x1");
+  try {
+    await page.locator("#connect-wallet").click();
+    await page.waitForFunction(() => document.querySelector("#wallet-status").textContent.includes("Wrong network"));
+    await page.locator("#switch-chain").click();
+    await page.waitForFunction(() => document.querySelector("#wallet-status").textContent.includes("Reconnect to verify"));
+    await page.locator("#connect-wallet").click();
+    await page.waitForFunction(() => document.querySelector("#wallet-status").textContent.includes("Connected 0x"));
+  } finally { await page.close(); }
+});
