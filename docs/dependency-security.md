@@ -30,7 +30,7 @@ Developer processes can read signing credentials and write artifacts; developmen
 | `serialize-javascript` via Mocha | GHSA-5c6j-r48x-rmvq, GHSA-qj8w-gfj5-8c6v, GHSA-m5mm-p8h7-m29v: crafted object serialization / exhaustion / XSS | Open; local trusted tests only. No untrusted serialized report service. |
 | `glob`, `minimatch` | GHSA-3g3m-2fjr-6pw4, GHSA-c6wh-w8c3-cv3g, GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4: path matching and traversal limits | Open; avoid attacker-controlled patterns/paths. |
 | `diff` | GHSA-73rr-hh4g-fpgx: crafted patch exhaustion | Open; no untrusted patch parsing service. |
-| `elliptic` through older tooling | GHSA-848j-6mx2-7j84: risky cryptographic primitive implementation | Open; migration tooling is not approved for production keys. |
+| `elliptic` through older tooling | GHSA-848j-6mx2-7j84: risky cryptographic primitive implementation | Open; development tooling is not approved for production keys. |
 | `cookie` through tooling telemetry | GHSA-pxg6-pf52-xh8x: invalid cookie attributes | Open; no app cookie service built from this dependency. |
 
 Counts include inherited advisory paths, not 20 independent exploitable bugs. The current audit/peer matrix must be rechecked before deployment, and remaining findings must not be advertised as resolved. No independent security audit has been completed.

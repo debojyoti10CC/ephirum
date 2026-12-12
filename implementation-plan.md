@@ -1,6 +1,6 @@
-# Ephirum → Zama migration
+# Ephirum — built on Zama
 
-> Implementation plan and acceptance checklist. This document is not a claim that the migration or deployment is complete.
+> Implementation plan and acceptance checklist. This document is not a claim that the implementation or deployment is complete.
 >
 > Target: a six-player, simultaneous-turn fog-of-war arena on Ethereum Sepolia, using Zama FHE for hidden gameplay and ERC-7984 tokens for the prize pool. Preserve Ephirum’s voxel identity, characters, atmospheric fog, and approachable onboarding.
 
@@ -8,7 +8,7 @@
 
 The owner now requires **six distinct players**, not a head-to-head match. `EphirumArena.PLAYER_COUNT` is 6; seat capacity, metadata arrays and lobby/refund tests use six players. Entry remains 10 test tokens per seat (nominal full pool: 60). Every funded seat must be verified before a future start operation.
 
-Only encrypted start and own initial views are implemented; combat is not. The remaining pairwise view, action-resolution and outcome examples below are **superseded design material, not an implementation contract**. Before Phase 2, replace them with a complete six-player design: fixed-shape five-opponent views, eliminated-player policy, last-survivor/draw proof codes, and multi-target attack semantics. Attack target policy is awaiting owner confirmation. Do not implement pairwise rules or claim six-player gameplay from lobby tests.
+Encrypted start and six-player masked initial snapshots are implemented; combat is not. The remaining pairwise action-resolution and outcome examples below are **superseded design material, not an implementation contract**. Before Phase 2, replace them with a complete six-player design: eliminated-player policy, last-survivor/draw proof codes, and multi-target attack semantics. Attack target policy is awaiting owner confirmation. Do not implement pairwise rules or claim six-player gameplay from lobby tests.
 
 ## 1. Current status
 
@@ -16,16 +16,15 @@ Current implementation:
 
 - Ephirum has a minimal development landing page and retained voxel character, texture and sound modules.
 - The Zama workspace has pinned dependencies, a passing FHE smoke test, an ERC-7984 test token and transfer tests.
-- `EphirumArena` implements six-seat lobby escrow, verified start, encrypted spawns, own initial views and whole-arena inactivity recovery. Combat and deployment remain incomplete.
+- `EphirumArena` implements six-seat lobby escrow, verified start, encrypted spawns, fixed-shape masked initial views and whole-arena inactivity recovery. Combat and deployment remain incomplete.
 - Graphify is configured; see `docs/graphify.md`.
 - Decisions and evidence are in `implement-stage/ASSUMPTIONS.md` and `docs/zama-phase0.md`.
-- Owner-directed cleanup removed the previous runtime and branding from this repository; a private local backup was retained outside the repository.
 
 **Do not represent local mocks as Sepolia evidence.**
 
 ## 2. Success criteria
 
-The migration is complete when all of these are demonstrated:
+The implementation is complete when all of these are demonstrated:
 
 - [ ] Six independent wallets can complete a round and then a full match on Sepolia.
 - [ ] Moves are encrypted before submission; positions and health remain encrypted during play.
@@ -84,7 +83,7 @@ The values above are explicit initial defaults, not claimed performance measurem
 
 Six-player arenas, bots, walls, ray-cast line of sight, loot, bows, powers, real-time movement, live spectator broadcast, ranked seasons, squads, production-value tokens, session-key infrastructure and gas sponsorship.
 
-Do not silently reuse legacy mechanics whose rules are absent from the Solidity implementation. The existing real-time warm-up can inspire presentation, but must not teach unsupported controls.
+Only teach controls implemented by the Solidity rules. Unsupported mechanics must not appear as live capabilities.
 
 ## 4. Architecture
 
@@ -220,7 +219,8 @@ Prefer pull-based payout/refunds. Keep state changes before token external calls
 
 ```text
 Lobby
-  ├─ six verified deposits + start ──> Planning(round 1)
+  ├─ six verified deposits + start ──> PreparingViews
+  │    └─ six bounded permissionless view preparations ──> Planning(round 1)
   └─ lobby expires ──────────────────> Cancelled
 
 Planning(round N)
@@ -350,7 +350,7 @@ This provides protocol-generated confidential randomness; it is not a separate C
 
 A valid decryption proof binds a cleartext to a ciphertext; fairness also depends on the verified contract implementing the declared rules. Publish source and a deterministic plaintext replay checker for those rules.
 
-## 11. Frontend migration
+## 11. Zama frontend
 
 Suggested additions:
 
@@ -385,7 +385,7 @@ Keep modules small; combine files if separation adds no value. Do not keep obsol
 
 - The active game scene consumes only authorized view values.
 - Hidden opponent coordinates are absent from render state, overlays, debug tools, telemetry and local caches.
-- Radius-based visual fog must match the Manhattan visibility rule. Do not show legacy circular or wall-based vision as authoritative.
+- Radius-based visual fog must match the Manhattan visibility rule. Do not show circular or wall-based vision as authoritative.
 - V1 has no live omniscient spectator route. Observers can see public phase/progress only.
 - Replace the old X-ray panel with an honest privacy inspector: ciphertext handles, allowed own view and an unauthorized decryption test.
 - Never show a failed RPC read as cryptographic proof of privacy. Test unauthorized decryption itself.
@@ -466,9 +466,9 @@ Use a dedicated funded test signer, never a production wallet. Real secrets belo
 
 Work top-to-bottom. Do not begin visual polish while encryption or escrow remains a placeholder.
 
-### Phase 0 — Baseline and specification
+### Phase 0 — Toolchain and specification
 
-- [x] Capture baseline build result; owner later requested removal of the previous runtime. Private backup retained outside the repository. See `docs/zama-phase0.md`.
+- [x] Verify the Ephirum app production build. See `docs/zama-phase0.md`.
 - [ ] Confirm the rules and disclosure boundaries in this file.
 - [ ] Align `implement-stage/ASSUMPTIONS.md` with any later decisions.
 - [ ] Add environment examples and generated-output ignore rules.
@@ -490,7 +490,7 @@ Work top-to-bottom. Do not begin visual polish while encryption or escrow remain
 - [ ] Store encrypted world state and proof-bound encrypted actions.
 - [x] Generate confidential random spawns once. Six-region local spawn/ACL/recovery tests pass; no Sepolia evidence.
 - [ ] Implement simultaneous rules, bounds, visibility and sudden death.
-- [ ] Generate fixed-shape authorized views.
+- [x] Generate fixed-shape authorized initial views. Five masked opponent slots; staged preparation and ACL tests pass locally. Round refresh remains to implement.
 - [ ] Implement deadline waits and permissionless resolution.
 - [ ] Verify ongoing/winner/draw proofs and advance phases.
 
@@ -646,7 +646,7 @@ Do not commit real `.env` files. Do not fabricate deployment addresses if creden
 
 ### README replacement
 
-Use only Ephirum branding. Prior source is preserved privately outside this repository, as requested by the owner.
+Present Ephirum as a game built on Zama, with only verified capabilities.
 
 The new README must contain:
 
@@ -656,7 +656,7 @@ The new README must contain:
 - Zama architecture and ERC-7984 receipt/payout explanation.
 - Setup, tests, deployment, faucet, wallet and troubleshooting instructions.
 - Actual Sepolia addresses, verified explorer links and live frontend URL.
-- Real evidence and known limitations; no inherited test claims.
+- Real evidence and known limitations; no unsupported test claims.
 
 ### Three-minute video outline
 

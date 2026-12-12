@@ -2,10 +2,10 @@
 
 > Historical escrow-stage evidence. Current start, spawn and inactivity recovery coverage is in [spawn-evidence.md](spawn-evidence.md); statements below describe the earlier escrow-only stage.
 
-## Original escrow scope
+## Escrow-stage scope
 
 
-`EphirumArena` currently supports creation, six distinct reserved seats, actual encrypted receipt accounting, proof-verified funding booleans, permissionless lobby expiry cancellation and one refund per occupied seat. It has no game start, active match, winner payout, inactivity recovery or replay implementation. These tests do not clear the full migration Phase 1 gate because starting a funded game is not implemented.
+`EphirumArena` currently supports creation, six distinct reserved seats, actual encrypted receipt accounting, proof-verified funding booleans, permissionless lobby expiry cancellation and one refund per occupied seat. It has no game start, active match, winner payout, inactivity recovery or replay implementation. These tests do not clear the full implementation Phase 1 gate because starting a funded game is not implemented.
 
 Funding confirmations are single-use even when a valid proof reports failure. Previously only successful confirmations were guarded; a valid false result could be confirmed repeatedly. This did not create funds or extend deadlines, but produced repeatable state/event processing. The separate `confirmed` flag now rejects both forms of replay.
 

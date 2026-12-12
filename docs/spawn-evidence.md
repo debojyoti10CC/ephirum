@@ -1,6 +1,9 @@
 # Six-player encrypted start evidence
 
-## Scope
+> Start-stage evidence. Current staged masked snapshots and planning timing are documented in [visibility-evidence.md](visibility-evidence.md); that document supersedes the initial own-only view interface described below.
+
+## Start-stage scope
+
 
 `startArena` is permissionless, requires six proof-verified full deposits before lobby expiry, and cannot run twice. It generates each player's x/y with Zama bounded encrypted RNG in the six disjoint regions declared before implementation in assumption A9. HP begins at 3 with a distinct per-seat ciphertext to avoid shared ACL-granted constant handles.
 
@@ -37,4 +40,4 @@ The successful start opens a 90-second planning deadline and resets the 24-hour 
 | Sepolia/hosting/video/X | Not deployed/published; credentials, funding and approval required |
 | Parallel delegated work | Antigravity dependency remediation reviewed and merged; clean main-tree rerun passes |
 
-The overall migration goal is **not complete**. Next complete six-player combat/view/outcome specification, then implement masked snapshots and encrypted rounds. Attack target policy remains unresolved.
+The overall implementation goal is **not complete**. Next complete six-player combat/view/outcome specification, then implement masked snapshots and encrypted rounds. Attack target policy remains unresolved.

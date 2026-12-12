@@ -5,7 +5,7 @@ if (!root) throw new Error("Missing application root");
 root.innerHTML = `
   <main style="max-width:48rem;margin:10vh auto;padding:2rem;color:#f4f1e8;font-family:system-ui">
     <h1>Ephirum</h1>
-    <p>A simultaneous-turn fog-of-war arena powered by Zama encrypted computation.</p>
+    <p>A simultaneous-turn fog-of-war arena built on Zama encrypted computation.</p>
     <p>Under development. Local confidential-token tests pass; wallet integration,
       encrypted gameplay and Sepolia deployment are not available yet.</p>
     <h2>Planned rules</h2>

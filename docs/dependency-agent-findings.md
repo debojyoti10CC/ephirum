@@ -40,7 +40,7 @@ All 11 remaining `npm audit` entries are Low-severity dev-toolchain propagation 
 - **Why no safe remediation is available**:
   1. `elliptic@6.6.1` is the latest published version on npm; there is no patched upstream `elliptic` release to override to.
   2. `@ethersproject/abi@5.8.0` and `@ethersproject/signing-key@5.8.0` are the final ethers v5 releases; `hardhat@2.30.0` imports `@ethersproject/abi` directly (`hardhat/internal/util/abi-helpers.js`).
-  3. Eliminating this chain requires migrating to Hardhat v3 (`hardhat@3.x`) and compatible v3 plugins, which is a breaking major upgrade out of scope while the Ephirum FHEVM toolchain pins Hardhat v2 (`hardhat@2.30.0`), `@fhevm/hardhat-plugin@0.4.2`, and Chai v4 (`chai@4.5.0`).
+  3. Eliminating this chain requires upgrading to Hardhat v3 (`hardhat@3.x`) and compatible v3 plugins, which is a breaking major upgrade out of scope while the Ephirum FHEVM toolchain pins Hardhat v2 (`hardhat@2.30.0`), `@fhevm/hardhat-plugin@0.4.2`, and Chai v4 (`chai@4.5.0`).
 - **Exposure assessment**: Development-only (`npm audit --omit=dev` reports 0 vulnerabilities). Runtime contract dependencies and `ethers@6.17.0` do not depend on `elliptic`.
 - **Unblock condition**: Upgrade when `@fhevm/hardhat-plugin` and the Ephirum Hardhat stack officially support Hardhat v3 (or if upstream Hardhat v2 drops `@ethersproject/abi`).
 

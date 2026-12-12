@@ -1,6 +1,6 @@
 # Ephirum
 
-A six-player, simultaneous-turn fog-of-war arena using Zama FHE and an ERC-7984 test-token pool. **In development — not deployed or playable on Sepolia yet.**
+A six-player, simultaneous-turn fog-of-war game built on Zama FHE and an ERC-7984 test-token pool. **In development — not deployed or playable on Sepolia yet.**
 
 ## Why encryption?
 
@@ -12,8 +12,8 @@ Public coordinates defeat fog of war. Ephirum is designed to execute movement, a
 - Six-decimal ERC-7984 test token with a bounded, repeatable self-service faucet.
 - Local tests for confidential transfers, insufficient balance and operator authorization.
 - Six-seat lobby escrow with proof/replay/refund tests; not deployment-ready.
-- Verified six-seat start, protocol-encrypted spawns, own initial views and whole-arena inactivity recovery (local mocks only).
-- Minimal development landing page and retained voxel art modules. Wallet/game integration is not implemented.
+- Verified six-seat start, protocol-encrypted spawns, masked initial views and whole-arena inactivity recovery (local mocks only).
+- Minimal development landing page and voxel art modules. Wallet/game integration is not implemented.
 
 No deployment addresses, verified source links, hosted game, completed match, video or published introduction are available yet. Local mocks are not Sepolia evidence or a security audit.
 
@@ -44,4 +44,4 @@ A verified winner receives deposited tokens; draws and cancellations refund actu
 
 ## Status and limitations
 
-See [migration plan](migration.md), [toolchain evidence](docs/zama-phase0.md), [escrow evidence](docs/escrow-evidence.md) and [decisions](implement-stage/ASSUMPTIONS.md). Runtime dependency audit is clean after a targeted patch; 11 low-severity development-tool findings remain open. See [dependency security](docs/dependency-security.md). Funded test signers, live network validation, frontend hosting and publication approval are needed for launch. Do not send production assets.
+See [implementation plan](implementation-plan.md), [toolchain evidence](docs/zama-phase0.md), [escrow evidence](docs/escrow-evidence.md), [visibility evidence](docs/visibility-evidence.md) and [decisions](implement-stage/ASSUMPTIONS.md). Runtime dependency audit is clean after a targeted patch; 11 low-severity development-tool findings remain open. See [dependency security](docs/dependency-security.md). Funded test signers, live network validation, frontend hosting and publication approval are needed for launch. Do not send production assets.
