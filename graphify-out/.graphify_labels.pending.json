@@ -1,18 +1,14 @@
 {
+  "0": "EphirumArena",
+  "1": "character.ts",
   "3": "zama/package.json",
+  "8": "Character",
+  "10": "_arena",
+  "21": "_replayRange",
   "26": "createReplayReader",
-  "27": "replay-checker.test.ts",
-  "30": "replay.ts",
-  "32": "verifyReplay",
-  "35": "replay-reader.ts",
-  "37": "devDependencies",
-  "42": "fhe-client.test.ts",
-  "43": "MockReplayReader",
-  "44": "hardhat.config.ts",
-  "45": "scripts",
-  "48": "fixture",
-  "49": "visibility.test.ts",
-  "50": "fixture",
-  "51": "submission.test.ts",
-  "52": "directories"
+  "34": "_stage",
+  "37": "confirmJoin",
+  "42": "Deadline",
+  "44": "fixture",
+  "45": "escrow-security.test.ts"
 }

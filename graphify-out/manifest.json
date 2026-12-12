@@ -481,5 +481,23 @@
     "seen": 1797116724.154906,
     "ast_hash": "13921f3661757f8ec016cf7e877e56ea",
     "semantic_hash": ""
+  },
+  "app/src/game/arena-view.ts": {
+    "mtime": 1797116801.1911845,
+    "seen": 1797116870.1709268,
+    "ast_hash": "c9df27b154e0f695b0e33a3a28ccbc0b",
+    "semantic_hash": ""
+  },
+  "app/test/browser/arena-view.test.mjs": {
+    "mtime": 1797116829.8398302,
+    "seen": 1797116870.1709473,
+    "ast_hash": "bd476713872f7c81bd0c63036f40ab97",
+    "semantic_hash": ""
+  },
+  "docs/renderer-evidence.md": {
+    "mtime": 1797116861.462311,
+    "seen": 1797116870.1710072,
+    "ast_hash": "be14334d392de4fc67a2733bfb979ca0",
+    "semantic_hash": ""
   }
 }
