@@ -1,4 +1,11 @@
 {
   "0": "EphirumArena",
-  "11": "MockReplayReader"
+  "1": "character.ts",
+  "14": "_arena",
+  "21": "textures.ts",
+  "29": "_replayRange",
+  "31": "_stage",
+  "34": ".constructor",
+  "38": "confirmJoin",
+  "40": "Deadline"
 }
