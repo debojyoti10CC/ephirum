@@ -1,17 +1,17 @@
 # Graph Report - Ephirum  (2026-12-13)
 
 ## Corpus Check
-- 28 files · ~28,340 words
+- 33 files · ~33,026 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 5)
 
 ## Summary
-- 333 nodes · 474 edges · 19 communities (17 shown, 2 thin omitted)
+- 386 nodes · 551 edges · 20 communities (18 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b35d1bfc`
+- Built from commit: `4b404042`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -35,35 +35,36 @@
 - overrides
 - View
 - Phase
+- EncryptedActions
 
 ## God Nodes (most connected - your core abstractions)
-1. `EphirumArena` - 50 edges
-2. `Character` - 17 edges
-3. `_arena()` - 15 edges
-4. `Arena` - 13 edges
-5. `compilerOptions` - 11 edges
-6. `InvalidPhase` - 10 edges
-7. `chai` - 10 edges
-8. `@fhevm/hardhat-plugin` - 10 edges
-9. `hardhat` - 10 edges
-10. `prepareView()` - 9 edges
+1. `EphirumArena` - 55 edges
+2. `_arena()` - 17 edges
+3. `Character` - 17 edges
+4. `Arena` - 16 edges
+5. `EncryptedActions` - 13 edges
+6. `chai` - 12 edges
+7. `hardhat` - 12 edges
+8. `InvalidPhase` - 11 edges
+9. `ActionsHarness` - 11 edges
+10. `@fhevm/hardhat-plugin` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `submitAction()` --calls--> `normalize()`  [EXTRACTED]
+  zama/contracts/EphirumArena.sol → zama/contracts/EncryptedActions.sol
 - `prepareView()` --calls--> `maskEnemy()`  [EXTRACTED]
   zama/contracts/EphirumArena.sol → zama/contracts/EncryptedVisibility.sol
-- `evaluateSnapshot()` --calls--> `maskEnemy()`  [EXTRACTED]
-  zama/contracts/test/VisibilityHarness.sol → zama/contracts/EncryptedVisibility.sol
-- `paintFace()` --calls--> `px()`  [EXTRACTED]
-  app/src/game/character.ts → app/src/game/textures.ts
-- `paintFace()` --calls--> `rng()`  [EXTRACTED]
-  app/src/game/character.ts → app/src/game/textures.ts
-- `fill()` --calls--> `px()`  [EXTRACTED]
-  app/src/game/character.ts → app/src/game/textures.ts
+- `evaluateAction()` --calls--> `normalize()`  [EXTRACTED]
+  zama/contracts/test/ActionsHarness.sol → zama/contracts/EncryptedActions.sol
+- `evaluatePairMove()` --calls--> `normalize()`  [EXTRACTED]
+  zama/contracts/test/ActionsHarness.sol → zama/contracts/EncryptedActions.sol
+- `evaluateAction()` --calls--> `move()`  [EXTRACTED]
+  zama/contracts/test/ActionsHarness.sol → zama/contracts/EncryptedActions.sol
 
 ## Import Cycles
 - None detected.
 
-## Communities (19 total, 2 thin omitted)
+## Communities (20 total, 2 thin omitted)
 
 ### Community 0 - "character.ts"
 Cohesion: 0.11
@@ -83,11 +84,11 @@ Nodes (12): compilerOptions, esModuleInterop, lib, module, moduleResolution, noE
 
 ### Community 5 - "EphirumArena"
 Cohesion: 0.09
-Nodes (44): EphirumArena, constructor(), AlreadyConfirmed, AlreadyJoined, AlreadyPrepared, Deadline, InvalidArena, InvalidPhase (+36 more)
+Nodes (49): EphirumArena, constructor(), AlreadyConfirmed, AlreadyJoined, AlreadyPrepared, AlreadySubmitted, Deadline, InvalidArena (+41 more)
 
 ### Community 6 - "zama/package.json"
 Cohesion: 0.06
-Nodes (40): ethers, @fhevm/solidity, @nomicfoundation/hardhat-chai-matchers, @nomicfoundation/hardhat-ethers, @openzeppelin/confidential-contracts, @openzeppelin/contracts, solc, ts-node (+32 more)
+Nodes (41): ethers, @fhevm/solidity, @nomicfoundation/hardhat-chai-matchers, @nomicfoundation/hardhat-ethers, @openzeppelin/confidential-contracts, @openzeppelin/contracts, solc, ts-node (+33 more)
 
 ### Community 7 - "compilerOptions"
 Cohesion: 0.20
@@ -106,16 +107,16 @@ Cohesion: 0.36
 Nodes (3): contracts, exportAbis(), names
 
 ### Community 11 - "Arena"
-Cohesion: 0.15
-Nodes (13): Arena, deadline, hp, lastTransition, phase, planningDeadline, players, preparedCount (+5 more)
+Cohesion: 0.12
+Nodes (16): Arena, actions, deadline, hp, lastTransition, phase, planningDeadline, players (+8 more)
 
 ### Community 12 - "vercel.json"
 Cohesion: 0.40
 Nodes (4): buildCommand, framework, outputDirectory, rewrites
 
 ### Community 13 - "@fhevm/hardhat-plugin"
-Cohesion: 0.09
-Nodes (11): chai, @fhevm/hardhat-plugin, hardhat, @fhevm/hardhat-plugin@0.4.2, hardhat@2.30.0, fixture(), fixture(), fixture() (+3 more)
+Cohesion: 0.07
+Nodes (14): chai, @fhevm/hardhat-plugin, hardhat, hardhat@2.30.0, ActionCase, Coords, PairMoveCase, fixture() (+6 more)
 
 ### Community 15 - "Seat"
 Cohesion: 0.29
@@ -133,25 +134,29 @@ Nodes (7): View, enemyVisible, enemyXOr255, enemyYOr255, ownHP, ownX, ownY
 Cohesion: 0.40
 Nodes (5): Phase, Cancelled, Lobby, Planning, PreparingViews
 
+### Community 19 - "EncryptedActions"
+Cohesion: 0.08
+Nodes (30): EncryptedActions, move(), normalize(), _stepAxis(), ACTION_ATTACK, ACTION_EAST, ACTION_NORTH, ACTION_SOUTH (+22 more)
+
 ## Knowledge Gaps
 - **4 isolated node(s):** `Lobby`, `Cancelled`, `Planning`, `PreparingViews`
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 164 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 195 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `EphirumArena` connect `EphirumArena` to `EphirumArena.sol`, `Arena`, `Seat`, `View`, `Phase`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
+  _High betweenness centrality (0.117) - this node is a cross-community bridge._
 - **What connects `Lobby`, `Cancelled`, `Planning` to the rest of the system?**
   _4 weakly-connected nodes found - possible missing edges._
 - **Should `character.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.11396011396011396 - nodes in this community are weakly interconnected._
-- **Why does `three` connect `app/package.json` to `character.ts`, `textures.ts`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+- **Why does `ActionsHarness` connect `EncryptedActions` to `EphirumArena.sol`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Should `app/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.11255411255411256 - nodes in this community are weakly interconnected._
-- **Why does `chai` connect `@fhevm/hardhat-plugin` to `abi-export.test.ts`, `zama/package.json`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Why does `Arena` connect `Arena` to `EphirumArena`?**
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._
 - **Should `Character` be split into smaller, more focused modules?**
   _Cohesion score 0.1323529411764706 - nodes in this community are weakly interconnected._

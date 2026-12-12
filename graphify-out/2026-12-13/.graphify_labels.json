@@ -8,11 +8,14 @@
   "6": "zama/package.json",
   "7": "compilerOptions",
   "8": "sfx.ts",
+  "9": "EphirumArena.sol",
   "10": "abi-export.test.ts",
   "11": "Arena",
   "12": "vercel.json",
   "13": "@fhevm/hardhat-plugin",
   "14": "main.ts",
   "15": "Seat",
-  "16": "overrides"
+  "16": "overrides",
+  "17": "View",
+  "18": "Phase"
 }

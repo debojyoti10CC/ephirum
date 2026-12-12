@@ -118,6 +118,7 @@
       "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadyconfirmed_alreadyconfirmed",
       "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadyjoined_alreadyjoined",
       "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadyprepared_alreadyprepared",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_alreadysubmitted_alreadysubmitted",
       "zama_contracts_ephirumarena_contract_ephirumarena_error_deadline_deadline",
       "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidarena_invalidarena",
       "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidphase_invalidphase",
@@ -125,6 +126,8 @@
       "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidtoken_invalidtoken",
       "zama_contracts_ephirumarena_contract_ephirumarena_error_notentitled_notentitled",
       "zama_contracts_ephirumarena_contract_ephirumarena_error_notfunded_notfunded",
+      "zama_contracts_ephirumarena_contract_ephirumarena_error_wronground_wronground",
+      "zama_contracts_ephirumarena_contract_ephirumarena_event_actionsubmitted_actionsubmitted",
       "zama_contracts_ephirumarena_contract_ephirumarena_event_arenacancelled_arenacancelled",
       "zama_contracts_ephirumarena_contract_ephirumarena_event_arenacreated_arenacreated",
       "zama_contracts_ephirumarena_contract_ephirumarena_event_joinconfirmed_joinconfirmed",
@@ -141,6 +144,7 @@
       "zama_contracts_ephirumarena_contract_ephirumarena_function_getarena_1_uint256",
       "zama_contracts_ephirumarena_contract_ephirumarena_function_getfundinghandle_2_uint256_uint8",
       "zama_contracts_ephirumarena_contract_ephirumarena_function_getmatchtiming_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_getplanningstate_1_uint256",
       "zama_contracts_ephirumarena_contract_ephirumarena_function_getspawnview_1_uint256",
       "zama_contracts_ephirumarena_contract_ephirumarena_function_getview_1_uint256",
       "zama_contracts_ephirumarena_contract_ephirumarena_function_getviewpreparation_1_uint256",
@@ -149,6 +153,7 @@
       "zama_contracts_ephirumarena_contract_ephirumarena_function_recoverinactivearena_1_uint256",
       "zama_contracts_ephirumarena_contract_ephirumarena_function_requestjoin_1_uint256",
       "zama_contracts_ephirumarena_contract_ephirumarena_function_startarena_1_uint256",
+      "zama_contracts_ephirumarena_contract_ephirumarena_function_submitaction_4_uint256_uint256_externaleuint8_bytes",
       "zama_contracts_ephirumarena_contract_ephirumarena_state_variable_arenacount_arenacount",
       "zama_contracts_ephirumarena_contract_ephirumarena_state_variable_arenas_arenas",
       "zama_contracts_ephirumarena_contract_ephirumarena_state_variable_entry_amount_entry_amount",
@@ -181,6 +186,7 @@
       "zama_package_description",
       "zama_package_devdependencies",
       "zama_package_devdependencies_chai",
+      "zama_package_devdependencies_fhevm_hardhat_plugin",
       "zama_package_devdependencies_nomicfoundation_hardhat_chai_matchers",
       "zama_package_devdependencies_nomicfoundation_hardhat_ethers",
       "zama_package_devdependencies_solc",
@@ -235,6 +241,7 @@
       "home_ahir_projects_nightfall_zama_contracts_test_fhevm_solidity_lib_fhe_sol",
       "solidity_type_erc7984",
       "solidity_type_zamaethereumconfig",
+      "zama_contracts_encryptedactions",
       "zama_contracts_encryptedvisibility",
       "zama_contracts_encryptedvisibility_library_encryptedvisibility",
       "zama_contracts_encryptedvisibility_library_encryptedvisibility_function_absdiff_2_euint8_euint8",
@@ -251,6 +258,7 @@
       "zama_contracts_fhesmoke_contract_fhesmoke",
       "zama_contracts_fhesmoke_contract_fhesmoke_function_addone_2_externaleuint8_bytes",
       "zama_contracts_fhesmoke_contract_fhesmoke_state_variable_results_results",
+      "zama_contracts_test_actionsharness",
       "zama_contracts_test_visibilityharness",
       "zama_contracts_test_visibilityharness_contract_visibilityharness",
       "zama_contracts_test_visibilityharness_contract_visibilityharness_function_evaluatesnapshot_5_externaleuint8_externaleuint8_externaleuint8_externaleuint8_bytes",
@@ -273,6 +281,7 @@
     ],
     "11": [
       "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena",
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_actions",
       "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_deadline",
       "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_hp",
       "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_lasttransition",
@@ -280,7 +289,9 @@
       "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_planningdeadline",
       "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_players",
       "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_preparedcount",
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_round",
       "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_seats",
+      "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_submitted",
       "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_viewprepared",
       "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_views",
       "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena_field_x",
@@ -297,8 +308,15 @@
       "ref_chai",
       "ref_fhevm_hardhat_plugin",
       "ref_hardhat",
-      "zama_package_devdependencies_fhevm_hardhat_plugin",
       "zama_package_devdependencies_hardhat",
+      "zama_test_actions_test",
+      "zama_test_actions_test_actioncase",
+      "zama_test_actions_test_coords",
+      "zama_test_actions_test_deployharness",
+      "zama_test_actions_test_evaluateanddecrypt",
+      "zama_test_actions_test_evaluatepairanddecrypt",
+      "zama_test_actions_test_expectdecryptrejected",
+      "zama_test_actions_test_pairmovecase",
       "zama_test_escrow_operators_test",
       "zama_test_escrow_operators_test_corrupthexbyte",
       "zama_test_escrow_operators_test_fixture",
@@ -316,6 +334,9 @@
       "zama_test_spawn_test",
       "zama_test_spawn_test_fixture",
       "zama_test_spawn_test_fixture_fund_7dbca9998ddf",
+      "zama_test_submission_test",
+      "zama_test_submission_test_fixture",
+      "zama_test_submission_test_fixture_encrypt_015ae313abcc",
       "zama_test_token_test",
       "zama_test_token_test_fixture",
       "zama_test_token_test_fixture_balance_f3d532480a01",
@@ -370,6 +391,40 @@
       "zama_contracts_ephirumarena_contract_ephirumarena_enum_phase_phase_lobby",
       "zama_contracts_ephirumarena_contract_ephirumarena_enum_phase_phase_planning",
       "zama_contracts_ephirumarena_contract_ephirumarena_enum_phase_phase_preparingviews"
+    ],
+    "19": [
+      "zama_contracts_encryptedactions_library_encryptedactions",
+      "zama_contracts_encryptedactions_library_encryptedactions_function_move_3_euint8_euint8_euint8",
+      "zama_contracts_encryptedactions_library_encryptedactions_function_normalize_1_euint8",
+      "zama_contracts_encryptedactions_library_encryptedactions_function_stepaxis_4_euint8_euint8_uint8_uint8",
+      "zama_contracts_encryptedactions_library_encryptedactions_state_variable_action_attack_action_attack",
+      "zama_contracts_encryptedactions_library_encryptedactions_state_variable_action_east_action_east",
+      "zama_contracts_encryptedactions_library_encryptedactions_state_variable_action_north_action_north",
+      "zama_contracts_encryptedactions_library_encryptedactions_state_variable_action_south_action_south",
+      "zama_contracts_encryptedactions_library_encryptedactions_state_variable_action_wait_action_wait",
+      "zama_contracts_encryptedactions_library_encryptedactions_state_variable_action_west_action_west",
+      "zama_contracts_encryptedactions_library_encryptedactions_state_variable_max_coord_max_coord",
+      "zama_contracts_encryptedactions_library_encryptedactions_state_variable_max_valid_action_max_valid_action",
+      "zama_contracts_encryptedactions_library_encryptedactions_state_variable_min_coord_min_coord",
+      "zama_contracts_test_actionsharness_contract_actionsharness",
+      "zama_contracts_test_actionsharness_contract_actionsharness_function_evaluateaction_4_externaleuint8_externaleuint8_externaleuint8_bytes",
+      "zama_contracts_test_actionsharness_contract_actionsharness_function_evaluatepairmove_7_externaleuint8_externaleuint8_externaleuint8_externaleuint8_externaleuint8_externaleuint8_bytes",
+      "zama_contracts_test_actionsharness_contract_actionsharness_function_getpairresult_1_address",
+      "zama_contracts_test_actionsharness_contract_actionsharness_function_getresult_1_address",
+      "zama_contracts_test_actionsharness_contract_actionsharness_function_grantderived_2_euint8_address",
+      "zama_contracts_test_actionsharness_contract_actionsharness_state_variable_pairresults_pairresults",
+      "zama_contracts_test_actionsharness_contract_actionsharness_state_variable_results_results",
+      "zama_contracts_test_actionsharness_contract_actionsharness_struct_actionresult_actionresult",
+      "zama_contracts_test_actionsharness_contract_actionsharness_struct_actionresult_actionresult_field_normalizedaction",
+      "zama_contracts_test_actionsharness_contract_actionsharness_struct_actionresult_actionresult_field_nx",
+      "zama_contracts_test_actionsharness_contract_actionsharness_struct_actionresult_actionresult_field_ny",
+      "zama_contracts_test_actionsharness_contract_actionsharness_struct_pairmoveresult_pairmoveresult",
+      "zama_contracts_test_actionsharness_contract_actionsharness_struct_pairmoveresult_pairmoveresult_field_normalizedactiona",
+      "zama_contracts_test_actionsharness_contract_actionsharness_struct_pairmoveresult_pairmoveresult_field_normalizedactionb",
+      "zama_contracts_test_actionsharness_contract_actionsharness_struct_pairmoveresult_pairmoveresult_field_nxa",
+      "zama_contracts_test_actionsharness_contract_actionsharness_struct_pairmoveresult_pairmoveresult_field_nxb",
+      "zama_contracts_test_actionsharness_contract_actionsharness_struct_pairmoveresult_pairmoveresult_field_nya",
+      "zama_contracts_test_actionsharness_contract_actionsharness_struct_pairmoveresult_pairmoveresult_field_nyb"
     ]
   },
   "cohesion": {
@@ -378,26 +433,27 @@
     "2": 0.15584415584415584,
     "3": 0.1323529411764706,
     "4": 0.15384615384615385,
-    "5": 0.09494949494949495,
-    "6": 0.0627177700348432,
+    "5": 0.08734693877551021,
+    "6": 0.06090808416389812,
     "7": 0.2,
     "8": 0.5277777777777778,
-    "9": 0.07130124777183601,
+    "9": 0.07142857142857142,
     "10": 0.35714285714285715,
-    "11": 0.15384615384615385,
+    "11": 0.125,
     "12": 0.4,
-    "13": 0.08669354838709678,
+    "13": 0.06504065040650407,
     "14": 0.6666666666666666,
     "15": 0.2857142857142857,
     "16": 0.16666666666666666,
     "17": 0.2857142857142857,
-    "18": 0.4
+    "18": 0.4,
+    "19": 0.07661290322580645
   },
   "gods": [
     {
       "id": "zama_contracts_ephirumarena_contract_ephirumarena",
       "label": "EphirumArena",
-      "degree": 50
+      "degree": 55
     },
     {
       "id": "app_src_game_character_character",
@@ -407,45 +463,56 @@
     {
       "id": "zama_contracts_ephirumarena_contract_ephirumarena_function_arena_1_uint256",
       "label": "_arena()",
-      "degree": 15
+      "degree": 17
     },
     {
       "id": "zama_contracts_ephirumarena_contract_ephirumarena_struct_arena_arena",
       "label": "Arena",
+      "degree": 16
+    },
+    {
+      "id": "zama_contracts_encryptedactions_library_encryptedactions",
+      "label": "EncryptedActions",
       "degree": 13
+    },
+    {
+      "id": "ref_chai",
+      "label": "chai",
+      "degree": 12
+    },
+    {
+      "id": "ref_hardhat",
+      "label": "hardhat",
+      "degree": 12
+    },
+    {
+      "id": "zama_contracts_test_actionsharness_contract_actionsharness",
+      "label": "ActionsHarness",
+      "degree": 11
+    },
+    {
+      "id": "ref_fhevm_hardhat_plugin",
+      "label": "@fhevm/hardhat-plugin",
+      "degree": 11
     },
     {
       "id": "app_tsconfig_compileroptions",
       "label": "compilerOptions",
       "degree": 11
-    },
-    {
-      "id": "ref_chai",
-      "label": "chai",
-      "degree": 10
-    },
-    {
-      "id": "ref_fhevm_hardhat_plugin",
-      "label": "@fhevm/hardhat-plugin",
-      "degree": 10
-    },
-    {
-      "id": "ref_hardhat",
-      "label": "hardhat",
-      "degree": 10
-    },
-    {
-      "id": "zama_contracts_ephirumarena_contract_ephirumarena_error_invalidphase_invalidphase",
-      "label": "InvalidPhase",
-      "degree": 10
-    },
-    {
-      "id": "zama_contracts_ephirumarena_contract_ephirumarena_function_prepareview_2_uint256_uint8",
-      "label": "prepareView()",
-      "degree": 9
     }
   ],
   "surprises": [
+    {
+      "source": "submitAction()",
+      "target": "normalize()",
+      "source_files": [
+        "zama/contracts/EphirumArena.sol",
+        "zama/contracts/EncryptedActions.sol"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
     {
       "source": "prepareView()",
       "target": "maskEnemy()",
@@ -458,44 +525,33 @@
       "why": "bridges separate communities"
     },
     {
-      "source": "paintFace()",
-      "target": "px()",
+      "source": "evaluateAction()",
+      "target": "move()",
       "source_files": [
-        "app/src/game/character.ts",
-        "app/src/game/textures.ts"
+        "zama/contracts/test/ActionsHarness.sol",
+        "zama/contracts/EncryptedActions.sol"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
       "why": "cross-file semantic connection"
     },
     {
-      "source": "paintFace()",
-      "target": "rng()",
+      "source": "evaluatePairMove()",
+      "target": "move()",
       "source_files": [
-        "app/src/game/character.ts",
-        "app/src/game/textures.ts"
+        "zama/contracts/test/ActionsHarness.sol",
+        "zama/contracts/EncryptedActions.sol"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
       "why": "cross-file semantic connection"
     },
     {
-      "source": "fill()",
-      "target": "px()",
+      "source": "evaluateAction()",
+      "target": "normalize()",
       "source_files": [
-        "app/src/game/character.ts",
-        "app/src/game/textures.ts"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "calls",
-      "why": "cross-file semantic connection"
-    },
-    {
-      "source": "evaluateSnapshot()",
-      "target": "maskEnemy()",
-      "source_files": [
-        "zama/contracts/test/VisibilityHarness.sol",
-        "zama/contracts/EncryptedVisibility.sol"
+        "zama/contracts/test/ActionsHarness.sol",
+        "zama/contracts/EncryptedActions.sol"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
@@ -506,7 +562,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `EphirumArena` connect `EphirumArena` to `EphirumArena.sol`, `Arena`, `Seat`, `View`, `Phase`?",
-      "why": "High betweenness centrality (0.093) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.117) - this node is a cross-community bridge."
     },
     {
       "type": "isolated_nodes",
@@ -520,8 +576,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `three` connect `app/package.json` to `character.ts`, `textures.ts`?",
-      "why": "High betweenness centrality (0.025) - this node is a cross-community bridge."
+      "question": "Why does `ActionsHarness` connect `EncryptedActions` to `EphirumArena.sol`?",
+      "why": "High betweenness centrality (0.035) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -530,8 +586,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `chai` connect `@fhevm/hardhat-plugin` to `abi-export.test.ts`, `zama/package.json`?",
-      "why": "High betweenness centrality (0.023) - this node is a cross-community bridge."
+      "question": "Why does `Arena` connect `Arena` to `EphirumArena`?",
+      "why": "High betweenness centrality (0.029) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
