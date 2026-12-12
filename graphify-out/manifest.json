@@ -373,5 +373,23 @@
     "seen": 1797115092.3684487,
     "ast_hash": "bdbd4940ea4ff2d8a856605d4bfc2b14",
     "semantic_hash": ""
+  },
+  "app/src/lib/zama/wallet-session.ts": {
+    "mtime": 1797115227.524663,
+    "seen": 1797115245.6102002,
+    "ast_hash": "57d1c3d6e9a0fa6857c8cf6a3a3d3409",
+    "semantic_hash": ""
+  },
+  "app/test/wallet-session.test.ts": {
+    "mtime": 1797115212.7755325,
+    "seen": 1797115245.6102064,
+    "ast_hash": "8c767121480f7e26a489d37dde626312",
+    "semantic_hash": ""
+  },
+  "docs/frontend-evidence.md": {
+    "mtime": 1797115239.2237616,
+    "seen": 1797115245.6102736,
+    "ast_hash": "733f2989eff87ef7b9f2ea8bd550af3a",
+    "semantic_hash": ""
   }
 }

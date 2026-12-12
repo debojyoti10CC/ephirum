@@ -1,0 +1,11 @@
+{
+  "0": "EphirumArena",
+  "1": "character.ts",
+  "30": "replay.ts",
+  "33": "WalletSession",
+  "34": "textures.ts",
+  "35": "verifyReplay",
+  "37": "replay-reader.ts",
+  "38": ".constructor",
+  "40": "MockReplayReader"
+}
