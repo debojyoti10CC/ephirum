@@ -5,6 +5,7 @@ import { checkReviewedDeployment, reviewedDeployment } from "./trusted-deploymen
 import { createArenaActions } from "./arena-actions";
 import { createFheClient } from "./fhe-client";
 import { TransactionTracker } from "./transactions";
+import { readPublicArena } from "./public-arena";
 import type { PublicConfig } from "./config";
 import type { WalletSession } from "./wallet-session";
 
@@ -37,7 +38,26 @@ export async function openGameClient(config: Readonly<PublicConfig>, ethereum: P
       const token = new Contract(config.tokenAddress,tokenAbi,signer);
       const tracker = new TransactionTracker({storage:sessionStorage,scope:{chainId:11155111n,account:identity.account!,arena:config.arenaAddress}});
       fhe = createFheClient(ethereum,config.arenaAddress as `0x${string}`,session);
-      return {actions:createArenaActions(arena,token,session,tracker,handles=>fhe!.publicDecrypt(handles)),tracker,dispose,
+      const actions=createArenaActions(arena,token,session,tracker,handles=>fhe!.publicDecrypt(handles));
+      return {actions,tracker,dispose,
+        async submitChosenAction(id: bigint, round: bigint, action: number) {
+          if (disposed) throw new Error("Game client disposed");
+          if (!Number.isInteger(action) || action<0 || action>5 || round<1n || round>=(1n<<256n)) throw new Error("Invalid action or round");
+          const input=await session.runPrivate(async current => {
+            const checkPlanning=async()=>{
+              const state=await readPublicArena(arena,id);
+              const seat=state.players.find(player=>player.address===current.account);
+              if(state.phase!==2 || state.round!==round || state.players.length!==6 || !seat?.funded || !seat.confirmed || seat.submitted) throw new Error("Planning state unavailable or action already submitted");
+              if(disposed)throw new Error("Game client disposed");
+            };
+            await checkPlanning();
+            const encrypted=await fhe!.encryptAction(action);
+            await checkPlanning();
+            if(encrypted.encryptedValues.length!==1)throw new Error("Invalid encrypted action result");
+            return encrypted;
+          });
+          await actions.submitAction(id,round,input.encryptedValues[0],input.inputProof);
+        },
         async reconcile() {
           if (disposed) throw new Error("Game client disposed");
           await session.runPrivate(async () => tracker.reconcile(async hash => {

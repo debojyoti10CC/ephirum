@@ -1,13 +1,18 @@
 {
   "0": "EphirumArena",
   "1": "character.ts",
+  "2": "EphirumArena.sol",
   "3": "zama/package.json",
-  "5": "app/package.json",
-  "9": "hardhat",
-  "10": "textures.ts",
-  "26": "Character",
-  "31": ".constructor",
-  "32": "fixture",
-  "39": "token.test.ts",
-  "43": "submission.test.ts"
+  "4": "EncryptedActions",
+  "10": "ref_ethers",
+  "26": "_arena",
+  "31": "devDependencies",
+  "39": "_replayRange",
+  "43": "verifyReplay",
+  "44": "_stage",
+  "46": "MockReplayReader",
+  "49": "confirmJoin",
+  "50": "Deadline",
+  "52": "scripts",
+  "53": "fixture"
 }

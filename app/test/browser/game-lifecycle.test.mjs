@@ -16,10 +16,16 @@ before(async()=>{
     name:"test-only-reviewed-fixture",
     transform(code,id){
       if(id.endsWith("/trusted-deployment.ts"))return code.replace(/export const reviewedDeployment[^;]*= null;/,`export const reviewedDeployment = ${JSON.stringify(reviewed)};`);
+      if(id.endsWith("/game-client.ts"))return code.replace('from "./fhe-client"','from "virtual:test-fhe-client"').replace('from "./public-arena"','from "virtual:test-public-state"').replace('from "./arena-actions"','from "virtual:test-arena-actions"');
       if(id.endsWith("/escrow-panel.ts"))return code.replace('import("../lib/zama/game-client")','import("virtual:test-game-client")');
     },
-    resolveId(id){if(id==="virtual:test-game-client")return "\0test-game-client";},
-    load(id){if(id==="\0test-game-client")return "export async function openGameClient(){ return globalThis.mockGameClient; }";},
+    resolveId(id){if(id.startsWith("virtual:test-"))return `\0${id}`;},
+    load(id){
+      if(id==="\0virtual:test-game-client")return "export async function openGameClient(){ return globalThis.mockGameClient; }";
+      if(id==="\0virtual:test-fhe-client")return "export function createFheClient(){ return globalThis.mockFheClient ?? {dispose(){}}; }";
+      if(id==="\0virtual:test-public-state")return "export async function readPublicArena(){ return globalThis.mockReadState(); }";
+      if(id==="\0virtual:test-arena-actions")return "export function createArenaActions(){ return globalThis.mockActions ?? {}; }";
+    },
   }],build:{outDir:directory,emptyOutDir:true,lib:{entry:{"game-client":resolve("src/lib/zama/game-client.ts"),"escrow-panel":resolve("src/ui/escrow-panel.ts")},formats:["es"],fileName:(_format,name)=>`${name}.js`}}});
   server=await preview({configFile:false,build:{outDir:directory},preview:{host:"127.0.0.1",port:0,strictPort:true}});
   base=`http://127.0.0.1:${server.httpServer.address().port}`;browser=await chromium.launch({headless:true});
@@ -44,6 +50,30 @@ for(const event of ["accountsChanged","chainChanged","disconnect"]){
     }finally{await page.close();}
   });
 }
+for(const scenario of ["valid","stale","submitted"]){
+  test(`encrypted action pipeline ${scenario}: rechecks planning and never sends plaintext action calldata`,async()=>{
+    const page=await browser.newPage();try{
+      await page.goto(`${base}/game-client.js`);
+      const result=await page.evaluate(async({arena,token,scenario})=>{
+        const {openGameClient}=await import("/game-client.js");const account=`0x${"1".repeat(40)}`;let encryptions=0,reads=0;const submissions=[];
+        let currentRound=1n;
+        globalThis.mockReadState=()=>{reads++;return {phase:2,round:currentRound,players:Array.from({length:6},(_,seat)=>({address:seat===0?account:`0x${String(seat+1).repeat(40)}`,funded:true,confirmed:true,submitted:scenario==="submitted"&&seat===0}))};};
+        const handle=`0x${"4".repeat(64)}`;
+        globalThis.mockFheClient={dispose(){},encryptAction:async action=>{encryptions++;if(action!==5)throw Error("Wrong chosen action");if(scenario==="stale")currentRound=2n;return {encryptedValues:[handle],inputProof:"0x1234"};}};
+        globalThis.mockActions={submitAction:async(...args)=>submissions.push(args.map(value=>typeof value==="bigint"?value.toString():value))};
+        const ethereum={on(){},removeListener(){},request:async({method})=>method==="eth_chainId"?"0xaa36a7":method==="eth_getCode"?"0x6000":[account]};
+        const session={runPrivate:operation=>operation({account,chainId:"0xaa36a7"})};
+        const client=await openGameClient({rpcUrl:"https://unused.invalid",arenaAddress:arena,tokenAddress:token},ethereum,session);
+        let message="";try{await client.submitChosenAction(1n,1n,5);}catch(error){message=error.message;}finally{client.dispose();}
+        return {encryptions,reads,submissions,message,handle};
+      },{arena,token,scenario});
+      if(scenario==="valid"){assert.equal(result.message,"");assert.equal(result.reads,2);assert.deepEqual(result.submissions,[["1","1",result.handle,"0x1234"]]);}
+      else {assert.equal(result.submissions.length,0);assert.match(result.message,/Planning state/);}
+      assert.equal(result.encryptions,scenario==="submitted"?0:1);
+    }finally{await page.close();}
+  });
+}
+
 test("disposed client refuses reconciliation before receipt RPC",async()=>{
   const page=await browser.newPage();try{
     await page.goto(`${base}/game-client.js`);

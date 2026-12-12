@@ -9,7 +9,8 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
   container.innerHTML = `<h2>Test-token lobby and settlement</h2>
     <p>10 test tokens per entry. No monetary value. Authorizing the arena permits spending for one hour; revoke it when no longer needed.</p>
     <label><input id="entry-consent" type="checkbox"> I understand the entry and permanent postgame gameplay reveal, including cancellation.</label>
-    <label>Funding seat (0–5) <input id="funding-seat" type="number" min="0" max="5" value="0"></label>
+    <label>Seat for funding/view/resolution (0–5) <input id="funding-seat" type="number" min="0" max="5" value="0"></label>
+    <label>Expected round <input id="action-round" type="number" min="1" value="1"></label>
     <fieldset id="escrow-controls" disabled><legend>Wallet transactions</legend>
       <button type="button" data-action="mint">Mint test tokens</button>
       <button type="button" data-action="authorize">Authorize entry spending for 1 hour</button>
@@ -21,6 +22,19 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
       <button type="button" data-action="prize">Claim verified prize</button>
       <button type="button" data-action="refund">Claim entitled refund</button>
       <button type="button" data-action="reconcile">Check pending transaction</button>
+      <p>Hidden action — one choice per planning round. Bounds stay in place; melee hits all adjacent living opponents after moves.</p>
+      <button type="button" data-action="wait">Wait</button>
+      <button type="button" data-action="north">North</button>
+      <button type="button" data-action="east">East</button>
+      <button type="button" data-action="south">South</button>
+      <button type="button" data-action="west">West</button>
+      <button type="button" data-action="attack">Melee attack</button>
+      <p>Permissionless stages: prepare all six views, lock actions, resolve all six moves then all six damage stages, and verify outcome.</p>
+      <button type="button" data-action="view">Prepare selected seat view</button>
+      <button type="button" data-action="lock">Lock round actions</button>
+      <button type="button" data-action="move">Resolve selected seat move</button>
+      <button type="button" data-action="damage">Resolve selected seat damage</button>
+      <button type="button" data-action="outcome">Verify round outcome</button>
     </fieldset><p id="escrow-status" role="status" aria-live="polite"></p>`;
   const controls=container.querySelector<HTMLFieldSetElement>("#escrow-controls")!;
   const status=container.querySelector<HTMLParagraphElement>("#escrow-status")!;
@@ -31,11 +45,27 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
   };
   const invalidate=()=>{generation++;client?.dispose();client=undefined;container.querySelector<HTMLInputElement>("#entry-consent")!.checked=false;refreshState();};
   ethereum.on("accountsChanged",invalidate);ethereum.on("chainChanged",invalidate);ethereum.on("disconnect",invalidate);
+  const round=()=>{
+    const value=container.querySelector<HTMLInputElement>("#action-round")!.value;
+    if(!/^[1-9][0-9]{0,77}$/.test(value) || BigInt(value)>=(1n<<256n))throw Error("Invalid round");
+    return BigInt(value);
+  };
+  const seat=()=>{
+    const value=container.querySelector<HTMLInputElement>("#funding-seat")!.value;
+    if(!/^[0-5]$/.test(value))throw Error("Invalid seat");
+    return Number(value);
+  };
   const operations:Record<string,(client:Client,id:bigint)=>Promise<void>>={
     mint:c=>c.actions.mint(),authorize:c=>c.actions.authorizeEntry(),revoke:c=>c.actions.revokeEntryAuthorization(),
     create:c=>c.actions.create(),join:(c,id)=>c.actions.join(id),start:(c,id)=>c.actions.start(id),
     prize:(c,id)=>c.actions.claimPrize(id),refund:(c,id)=>c.actions.claimRefund(id),reconcile:c=>c.reconcile(),
-    confirm:(c,id)=>c.actions.confirmFunding(id,Number(container.querySelector<HTMLInputElement>("#funding-seat")!.value)),
+    confirm:(c,id)=>c.actions.confirmFunding(id,seat()),
+    wait:(c,id)=>c.submitChosenAction(id,round(),0),north:(c,id)=>c.submitChosenAction(id,round(),1),
+    east:(c,id)=>c.submitChosenAction(id,round(),2),south:(c,id)=>c.submitChosenAction(id,round(),3),
+    west:(c,id)=>c.submitChosenAction(id,round(),4),attack:(c,id)=>c.submitChosenAction(id,round(),5),
+    view:(c,id)=>c.actions.prepareView(id,seat()),lock:(c,id)=>c.actions.resolveRound(id,round()),
+    move:(c,id)=>c.actions.resolveMove(id,round(),seat()),damage:(c,id)=>c.actions.resolveDamage(id,round(),seat()),
+    outcome:(c,id)=>c.actions.finalizeRound(id,round()),
   };
   for(const button of container.querySelectorAll<HTMLButtonElement>("[data-action]")) {
     button.addEventListener("click",async()=>{
