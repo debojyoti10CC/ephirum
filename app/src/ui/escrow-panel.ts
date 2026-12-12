@@ -45,16 +45,18 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
         status.textContent="Read and accept the entry/reveal disclosure before authorizing or depositing.";return;
       }
       busy=true;const current=generation;refreshState();
+      let activeClient: Client | undefined;
       try {
         const id=getArenaId();
         status.textContent="Check the wallet request. Do not repeat a transaction while inclusion is uncertain.";
         if(!client){const {openGameClient}=await import("../lib/zama/game-client");client=await openGameClient(config,ethereum,session);}
         if(current!==generation){client.dispose();client=undefined;throw Error("Identity changed");}
-        await operations[action](client,id);
+        activeClient=client;
+        await operations[action](activeClient,id);
         if(current===generation)status.textContent="Request confirmed. Refresh public arena state before the next step.";
       } catch {
-        const pending=client?.tracker.snapshot();
-        status.textContent=pending ? `Inclusion unresolved (${pending.hash ?? "hash unavailable"}). Check pending state; never resubmit blindly.`
+        const pending=activeClient?.tracker.snapshot() ?? client?.tracker.snapshot();
+        if (!disposed) status.textContent=pending ? `Inclusion unresolved (${pending.hash ?? "hash unavailable"}). Check pending state; never resubmit blindly.`
           : "Request failed or was rejected. Check network, arena phase and wallet; no automatic retry was sent.";
       } finally {busy=false;refreshState();}
     });

@@ -387,9 +387,9 @@
     "semantic_hash": ""
   },
   "docs/frontend-evidence.md": {
-    "mtime": 1797118326.8998365,
-    "seen": 1797118336.6682339,
-    "ast_hash": "2381559cd0e0b5a429e4c94a9238975e",
+    "mtime": 1797118508.4458296,
+    "seen": 1797118520.0926225,
+    "ast_hash": "5dad0370e2b5380fada1452a53748e10",
     "semantic_hash": ""
   },
   "app/src/lib/zama/config.ts": {
@@ -549,15 +549,15 @@
     "semantic_hash": ""
   },
   "app/src/lib/zama/game-client.ts": {
-    "mtime": 1797118056.4391985,
-    "seen": 1797118159.7154784,
-    "ast_hash": "53ce637d1f398d1beceb3df88f1f8815",
+    "mtime": 1797118407.9670353,
+    "seen": 1797118520.092557,
+    "ast_hash": "50918aa152940d22776aab5082fca4e8",
     "semantic_hash": ""
   },
   "app/src/ui/escrow-panel.ts": {
-    "mtime": 1797118129.2351635,
-    "seen": 1797118159.715486,
-    "ast_hash": "37e84fe3709344a21dc856f72b1b6ffd",
+    "mtime": 1797118415.0280633,
+    "seen": 1797118520.0925646,
+    "ast_hash": "a6b36f443c0910a6b3227b0a878f07f7",
     "semantic_hash": ""
   },
   "app/src/lib/zama/public-arena.ts": {
@@ -570,6 +570,12 @@
     "mtime": 1797118316.3977134,
     "seen": 1797118336.668184,
     "ast_hash": "3b676daf1ca2a3970fcb1ed51a5b5986",
+    "semantic_hash": ""
+  },
+  "app/test/browser/game-lifecycle.test.mjs": {
+    "mtime": 1797118468.9100454,
+    "seen": 1797118520.092569,
+    "ast_hash": "ced91dfd52262369b599fc112db0d5ec",
     "semantic_hash": ""
   }
 }
