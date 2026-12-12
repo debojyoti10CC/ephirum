@@ -53,7 +53,6 @@ export async function openAuthorizedViewer(container: HTMLElement, config: Reado
           throw error;
         }
       },
-      clear() { version++; renderer?.clear(); },
       dispose,
     };
   } catch (error) { dispose(); throw error; }

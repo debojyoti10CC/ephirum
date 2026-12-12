@@ -11,7 +11,8 @@ before(async () => {
   directory = await mkdtemp(join(tmpdir(), "ephirum-renderer-test-"));
   await build({ configFile: false, logLevel: "error", build: {
     outDir: directory, emptyOutDir: true,
-    lib: { entry: resolve("src/game/arena-view.ts"), formats: ["es"], fileName: "arena-view" },
+    lib: { entry: { "arena-view": resolve("src/game/arena-view.ts"), "authorized-viewer": resolve("src/lib/zama/authorized-viewer.ts") },
+      formats: ["es"], fileName: (_format, name) => `${name}.js` },
   } });
   server = await preview({ configFile: false, build: { outDir: directory }, preview: { host: "127.0.0.1", port: 0, strictPort: true } });
   base = `http://127.0.0.1:${server.httpServer.address().port}`;
@@ -21,6 +22,35 @@ after(async () => {
   await browser?.close();
   await new Promise(resolve => server ? server.httpServer.close(resolve) : resolve());
   if (directory) await rm(directory, { recursive: true, force: true });
+});
+
+test("integrated viewer rejects wrong-chain or missing-code RPC before wallet signing or canvas creation", async () => {
+  for (const scenario of ["wrong-chain", "missing-code"]) {
+    const page = await browser.newPage();
+    try {
+      await page.route("https://rpc.invalid/**", async route => {
+        const request = JSON.parse(route.request().postData());
+        const answer = item => ({jsonrpc:"2.0", id:item.id,
+          result:item.method === "eth_chainId" ? (scenario === "wrong-chain" ? "0x1" : "0xaa36a7") : "0x"});
+        await route.fulfill({status:200, contentType:"application/json", headers:{"access-control-allow-origin":"*"},
+          body:JSON.stringify(Array.isArray(request) ? request.map(answer) : answer(request))});
+      });
+      await page.goto(`${base}/authorized-viewer.js`);
+      const result = await page.evaluate(async () => {
+        const {openAuthorizedViewer} = await import("/authorized-viewer.js");
+        const listeners = new Map(); let walletRequests = 0;
+        const ethereum = {request:async()=>{walletRequests++; throw Error("must not sign");},
+          on:(event,fn)=>listeners.set(event,fn),removeListener:event=>listeners.delete(event)};
+        const session = {runPrivate:operation=>operation({account:`0x${"1".repeat(40)}`,chainId:"0xaa36a7"})};
+        let message = "";
+        try { await openAuthorizedViewer(document.body,{rpcUrl:"https://rpc.invalid/",arenaAddress:`0x${"2".repeat(40)}`,tokenAddress:`0x${"3".repeat(40)}`},ethereum,session); }
+        catch(error) {message=error.message;}
+        return {message,walletRequests,listeners:listeners.size,canvases:document.querySelectorAll("canvas").length};
+      });
+      assert.match(result.message, scenario === "wrong-chain" ? /Sepolia/ : /bytecode/);
+      assert.equal(result.walletRequests,0); assert.equal(result.listeners,0); assert.equal(result.canvases,0);
+    } finally {await page.close();}
+  }
 });
 
 test("real WebGL scene removes hidden opponents, clears private character state and disposes canvas", async () => {

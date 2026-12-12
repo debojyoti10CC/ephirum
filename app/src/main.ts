@@ -49,7 +49,7 @@ if (!injected || typeof injected.request !== "function" || typeof injected.on !=
   connect.disabled = true;
   status.textContent = "No compatible wallet found. Install an Ethereum wallet to connect. No transactions are enabled.";
 } else {
-  let viewer: { refresh(id: bigint): Promise<bigint>; clear(): void; dispose(): void } | undefined;
+  let viewer: { refresh(id: bigint): Promise<bigint>; dispose(): void } | undefined;
   let viewerVersion = 0;
   const session = new WalletSession(injected, () => {
     viewerVersion++;
@@ -107,7 +107,7 @@ if (!injected || typeof injected.request !== "function" || typeof injected.on !=
       loadView.disabled = !config || session.snapshot().chainId !== SEPOLIA_CHAIN_ID;
     }
   }));
-  clearView.addEventListener("click", () => { viewerVersion++; viewer?.clear(); viewStatus.textContent = "Private view cleared."; });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { viewerVersion++; viewer?.clear(); } });
+  clearView.addEventListener("click", () => { viewerVersion++; viewer?.dispose(); viewer = undefined; viewStatus.textContent = "Private view cleared."; });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { viewerVersion++; viewer?.dispose(); viewer = undefined; } });
   window.addEventListener("pagehide", (event) => { viewerVersion++; viewer?.dispose(); viewer = undefined; if (!event.persisted) session.dispose(); });
 }
