@@ -8,7 +8,7 @@
 
 The owner now requires **six distinct players**, not a head-to-head match. `EphirumArena.PLAYER_COUNT` is 6; seat capacity, metadata arrays and lobby/refund tests use six players. Entry remains 10 test tokens per seat (nominal full pool: 60). Every funded seat must be verified before a future start operation.
 
-Encrypted start, six-player masked initial snapshots and proof-bound action submission are implemented; round resolution and combat are not. The remaining pairwise action-resolution and outcome examples below are **superseded design material, not an implementation contract**. Before Phase 2, replace them with a complete six-player design: eliminated-player policy, last-survivor/draw proof codes, and multi-target attack semantics. Attack target policy is awaiting owner confirmation. Do not implement pairwise rules or claim six-player gameplay from lobby tests.
+The six-player rules below use one encrypted action per seat. Melee damages **every** adjacent living opponent after all moves. Liveness for attacks uses frozen pre-damage HP, preserving simultaneous kills. Eliminated players do not move or attack and receive masked enemy slots; their submission slots remain present to avoid publicly revealing elimination through interface shape. Outcome codes are 0 ongoing, 1–6 winner seat+1, 7 draw. These are explicit implementation defaults, not owner-selected winners.
 
 ## 1. Current status
 
@@ -16,7 +16,7 @@ Current implementation:
 
 - Ephirum has a minimal development landing page and retained voxel character, texture and sound modules.
 - The Zama workspace has pinned dependencies, a passing FHE smoke test, an ERC-7984 test token and transfer tests.
-- `EphirumArena` implements six-seat lobby escrow, verified start, encrypted spawns, fixed-shape masked initial views and whole-arena inactivity recovery. Combat and deployment remain incomplete.
+- `EphirumArena` implements six-seat escrow, encrypted spawns/views/actions, staged movement/damage, proof-finalized outcomes, winner claims, draw refunds and whole-arena inactivity recovery. Local complete-match tests pass; replay reveal, browser integration and deployment remain incomplete.
 - Graphify is configured; see `docs/graphify.md`.
 - Decisions and evidence are in `implement-stage/ASSUMPTIONS.md` and `docs/zama-phase0.md`.
 
@@ -56,7 +56,7 @@ Local FHEVM mocks are necessary development evidence, **not** evidence that Sepo
 | Action encoding | 0 wait, 1 north, 2 east, 3 south, 4 west, 5 attack |
 | Movement | One orthogonal tile; out-of-bounds moves stay in place |
 | Invalid encrypted action | Treated as wait; no plaintext action-validity disclosure |
-| Attack | Hits an opponent at Manhattan distance ≤1 after all living players’ moves resolve |
+| Attack | Hits every living opponent at Manhattan distance ≤1 after all moves resolve |
 | Damage | 1 HP, saturating at zero |
 | Visibility | Manhattan distance ≤2; no walls in the initial mode |
 | Shared tile | Allowed; living occupants can attack next turn |
@@ -77,7 +77,7 @@ The values above are explicit initial defaults, not claimed performance measurem
 - Region widths are public and intentionally unequal; no claim of uniform distribution over the whole map for each seat.
 - Generate coordinates with protocol `FHE.randEuint8(2 or 4)` plus the public region offset, once after six verified deposits.
 - No seed input, browser randomness, reroll or admin override. Distinct tiles follow from disjoint regions.
-- Nearby spawns may immediately be visible under the planned Manhattan rule; initial enemy views are not implemented yet.
+- Nearby spawns may immediately be visible under the planned Manhattan rule; fixed five-opponent initial views are implemented and tested locally.
 
 ### Deferred until the core loop passes
 
@@ -129,8 +129,8 @@ Return the same number and types of ciphertext handles every round:
 ```text
 View {
   ownX, ownY, ownHP,
-  enemyVisible,
-  enemyXOr255, enemyYOr255
+  enemyVisible[5],
+  enemyXOr255[5], enemyYOr255[5]
 }
 ```
 
@@ -153,7 +153,7 @@ View {
 - Compute absolute coordinate differences safely, then widen before summing if necessary.
 - Normalize invalid encrypted actions to wait without returning an action-validity oracle.
 - Run all living players’ movement from the same pre-round state, then evaluate attacks on the resulting positions.
-- Calculate all damage values before updating any HP.
+- Calculate every target’s damage against frozen pre-damage HP, never partially updated HP; stage ordering must not change the result.
 - Never replace FHE with plaintext maps, server-side simulation or client assertions in the release path.
 
 ## 6. Contracts and interfaces
@@ -203,7 +203,9 @@ Deploy with one immutable trusted ERC-7984 token address. Do not accept arbitrar
 | `confirmJoin` | Verify public decryption proof of transfer-success predicate for that seat |
 | `startArena` | Permissionless start after six confirmed deposits, before lobby expiry; randomize once |
 | `submitAction` | Accept one proof-bound encrypted action for this wallet and current round |
-| `resolveRound` | Permissionless resolution when all required players submitted or planning deadline passed |
+| `resolveRound` | Lock actions, default missing actions to wait, freeze pre-damage HP, begin resolution |
+| `resolveMove` / `resolveDamage` | Permissionless bounded per-seat stages; all moves finish before any damage |
+| `prepareView` | Permissionless fixed-shape snapshot for one viewer; opens planning only after all six |
 | `finalizeRound` | Verify outcome decryption proof; open next round or finalize terminal result |
 | `getArena` | Return public metadata only |
 | `getView` | Return fixed-shape encrypted view handles and round version |
@@ -224,14 +226,16 @@ Lobby
   └─ lobby expires ──────────────────> Cancelled
 
 Planning(round N)
-  └─ all required actions OR deadline ───────> AwaitingOutcome(round N)
+  └─ all six actions OR deadline ──> ResolvingMoves
+       └─ six seat stages ──> ResolvingDamage
+            └─ six target stages ──> AwaitingOutcome(round N)
 
 AwaitingOutcome(round N)
-  ├─ verified ongoing ───────────────> Planning(round N+1)
-  ├─ verified player 0/1 win ─────────> Finished
+  ├─ verified ongoing ──> PreparingViews ──> Planning(round N+1)
+  ├─ verified player 0–5 win ─────────> Finished
   └─ verified simultaneous death ────> Draw
 
-Lobby / Planning / AwaitingOutcome
+All unfinished phases
   └─ qualifying long-stop expiry ────> Cancelled
 
 Finished -> winner claim flag
@@ -244,10 +248,9 @@ Claims are per entitlement; do not use a single global `Paid` state that prevent
 
 Define one encrypted outcome code per resolution:
 
-- `0`: both alive, continue.
-- `1`: player 0 wins.
-- `2`: player 1 wins.
-- `3`: both dead, draw.
+- `0`: more than one survivor, continue.
+- `1`–`6`: sole surviving player index + 1 wins.
+- `7`: no survivors, draw.
 
 Only this derived outcome is publicly decryptable during play. Keep HP private.
 
@@ -487,20 +490,20 @@ Work top-to-bottom. Do not begin visual polish while encryption or escrow remain
 
 ### Phase 2 — Encrypted game engine
 
-- [x] Store encrypted world state and proof-bound encrypted actions. Submission and helper evidence: `docs/action-evidence.md`; complete rounds are not implemented.
+- [x] Store encrypted world state and proof-bound encrypted actions. Submission and helper evidence: `docs/action-evidence.md`; complete staged rounds are covered by local mock tests; no Sepolia claim.
 - [x] Generate confidential random spawns once. Six-region local spawn/ACL/recovery tests pass; no Sepolia evidence.
-- [ ] Implement simultaneous rules, bounds, visibility and sudden death.
+- [x] Implement simultaneous rules, bounds, visibility and sudden death. Local evidence: `docs/engine-evidence.md`; not a Sepolia or security-audit claim.
 - [x] Generate fixed-shape authorized initial views. Five masked opponent slots; staged preparation and ACL tests pass locally. Round refresh remains to implement.
-- [ ] Implement deadline waits and permissionless resolution.
-- [ ] Verify ongoing/winner/draw proofs and advance phases.
+- [x] Implement deadline waits and permissionless resolution. Local evidence: `docs/engine-evidence.md`; not a Sepolia or security-audit claim.
+- [x] Verify ongoing/winner/draw proofs and advance phases. Local evidence: `docs/engine-evidence.md`; not a Sepolia or security-audit claim.
 
 **Gate:** complete mock match, both winner and draw paths; unauthorized world/view decryptions fail; no plaintext gameplay shortcut.
 
 ### Phase 3 — Payout, recovery and replay
 
-- [ ] Bind claims to terminal verified outcomes.
-- [ ] Implement draw/cancellation refunds and inactivity recovery.
-- [ ] Add reentrancy/double-claim/stale-proof protections.
+- [x] Bind claims to terminal verified outcomes. Local evidence: `docs/engine-evidence.md`; not a Sepolia or security-audit claim.
+- [x] Implement draw/cancellation refunds and inactivity recovery. Local evidence: `docs/engine-evidence.md`; not a Sepolia or security-audit claim.
+- [x] Add reentrancy/double-claim/stale-proof protections. Local evidence: `docs/engine-evidence.md`; not a Sepolia or security-audit claim.
 - [ ] Retain transcript handles and terminal-only batched reveal.
 - [ ] Add plaintext replay checker against verified transcript.
 

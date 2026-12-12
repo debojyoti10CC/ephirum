@@ -1,5 +1,7 @@
 # Ephirum — Zama confidential visibility
 
+> Stage-specific evidence. Current complete local engine coverage (48 tests), combat defaults, settlement and remaining gates are recorded in [engine-evidence.md](engine-evidence.md).
+
 Ephirum is built on Zama FHE. This document describes verified local initial-view behavior, not completed gameplay or Sepolia operation.
 
 ## Snapshot contract

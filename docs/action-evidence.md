@@ -1,5 +1,7 @@
 # Ephirum — encrypted actions built on Zama
 
+> Stage-specific evidence. Current complete local engine coverage (48 tests), combat defaults, settlement and remaining gates are recorded in [engine-evidence.md](engine-evidence.md).
+
 ## Implemented
 
 `submitAction(arenaId, expectedRound, encryptedAction, inputProof)` accepts one action per seated wallet in the current planning round. It checks phase, strict deadline, membership and expected round; verifies the Zama input proof against contract/sender; normalizes codes above 5 to encrypted wait; and persists the derived action for contract use only. Events expose only arena, round and seat. Submission and failed calls do not refresh inactivity timing.

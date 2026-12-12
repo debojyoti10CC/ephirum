@@ -1,5 +1,7 @@
 # Ephirum Zama toolchain evidence
 
+> Stage-specific evidence. Current complete local engine coverage (48 tests), combat defaults, settlement and remaining gates are recorded in [engine-evidence.md](engine-evidence.md).
+
 Ephirum is a six-player confidential fog-of-war game built on Zama. This document records local development evidence, not a deployment or completed-game claim.
 
 ## Verified toolchain
