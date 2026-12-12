@@ -61,9 +61,9 @@
     "semantic_hash": "6dad71916de781c2111582cb7e9e1b37"
   },
   "zama/package.json": {
-    "mtime": 1797106726.8239996,
-    "seen": 1797106918.2150142,
-    "ast_hash": "da78cf2fdafb91f1df0307c1034d854f",
+    "mtime": 1797107096.8825173,
+    "seen": 1797107215.6717854,
+    "ast_hash": "aea032f6e9e731d964dd651a34dae884",
     "semantic_hash": ""
   },
   "zama/test/smoke.test.ts": {
@@ -97,9 +97,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797106851.67264,
-    "seen": 1797106918.2150228,
-    "ast_hash": "b6cfe81e6fd71f3084273dfb99c8a9d4",
+    "mtime": 1797107155.7469516,
+    "seen": 1797107215.6717956,
+    "ast_hash": "95044f485c52dfac41754383a1ebce2c",
     "semantic_hash": ""
   },
   "app/index.html": {
@@ -121,21 +121,21 @@
     "semantic_hash": ""
   },
   "implement-stage/ASSUMPTIONS.md": {
-    "mtime": 1797106851.67364,
-    "seen": 1797106918.215029,
-    "ast_hash": "e32ae25fd527f6a18563b1a9c22635fd",
+    "mtime": 1797106974.2804062,
+    "seen": 1797107078.8080952,
+    "ast_hash": "4597e053badbe3a5d678e3807a4946ee",
     "semantic_hash": ""
   },
   "migration.md": {
-    "mtime": 1797106916.510428,
-    "seen": 1797106918.2150297,
-    "ast_hash": "6d333da5c01ed3ab7363c84f466ce43a",
+    "mtime": 1797107155.7469516,
+    "seen": 1797107215.6718056,
+    "ast_hash": "986019619913014c367895b7a79b4d23",
     "semantic_hash": ""
   },
   "zama/contracts/EphirumArena.sol": {
-    "mtime": 1797106851.6716402,
-    "seen": 1797106918.2150104,
-    "ast_hash": "5ad815c2e9c900cde01178ec034e8c32",
+    "mtime": 1797107015.0366158,
+    "seen": 1797107078.8080742,
+    "ast_hash": "28a9d9991f0d5cb4fb985a6b5cb7dfd2",
     "semantic_hash": ""
   },
   "zama/contracts/EphirumTestToken.sol": {
@@ -157,9 +157,9 @@
     "semantic_hash": ""
   },
   "docs/escrow-evidence.md": {
-    "mtime": 1797106851.67364,
-    "seen": 1797106918.2150257,
-    "ast_hash": "b47de9649357917d2107434e4e3a6145",
+    "mtime": 1797107195.5035288,
+    "seen": 1797107215.6718004,
+    "ast_hash": "4de5ff22770c16213583424e33568222",
     "semantic_hash": ""
   },
   "zama/test/escrow-operators.test.ts": {
@@ -169,9 +169,9 @@
     "semantic_hash": ""
   },
   "docs/dependency-security.md": {
-    "mtime": 1797106851.67364,
-    "seen": 1797106918.215025,
-    "ast_hash": "38f854e4a5c05d448785f78a3baa12d1",
+    "mtime": 1797107155.7469516,
+    "seen": 1797107215.6717992,
+    "ast_hash": "7a25beadabdc2ef6b16ed8866c67e821",
     "semantic_hash": ""
   },
   "docs/escrow-review.md": {
@@ -181,14 +181,14 @@
     "semantic_hash": ""
   },
   "app/src/lib/zama/abi/EphirumArena.json": {
-    "mtime": 1797106857.9162314,
-    "seen": 1797106918.2150025,
-    "ast_hash": "c3c045870f8ab5704f46b113614f0ab5",
+    "mtime": 1797107119.9810867,
+    "seen": 1797107215.6717737,
+    "ast_hash": "82ded3a2b9c5da22d93f821113b9d834",
     "semantic_hash": ""
   },
   "app/src/lib/zama/abi/EphirumTestToken.json": {
-    "mtime": 1797106857.9162314,
-    "seen": 1797106918.2150042,
+    "mtime": 1797107119.9810867,
+    "seen": 1797107215.6717756,
     "ast_hash": "0015d128ea35d43526be19ca2c4ae592",
     "semantic_hash": ""
   },
@@ -202,6 +202,24 @@
     "mtime": 1797106749.2004716,
     "seen": 1797106918.215016,
     "ast_hash": "4c7cc34d2181c13b421f80aed9bb8ebb",
+    "semantic_hash": ""
+  },
+  "zama/test/spawn.test.ts": {
+    "mtime": 1797107054.7560215,
+    "seen": 1797107078.808085,
+    "ast_hash": "c103d554aa77edb875a00f59a7d92bf4",
+    "semantic_hash": ""
+  },
+  "docs/dependency-agent-findings.md": {
+    "mtime": 1797107096.8875182,
+    "seen": 1797107215.6717978,
+    "ast_hash": "a0a9659cd20c4fbccf52ec451651fa4a",
+    "semantic_hash": ""
+  },
+  "docs/spawn-evidence.md": {
+    "mtime": 1797107177.3585403,
+    "seen": 1797107215.671803,
+    "ast_hash": "9caeafde3d91b4d48f02fc31bce4be08",
     "semantic_hash": ""
   }
 }
