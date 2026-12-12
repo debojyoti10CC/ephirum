@@ -9,6 +9,8 @@
     "preview": "vite preview --host"
   },
   "dependencies": {
+    "@zama-fhe/sdk": "3.9.2",
+    "ethers": "6.17.0",
     "three": "0.186.1"
   },
   "devDependencies": {
@@ -16,5 +18,8 @@
     "@types/three": "0.186.0",
     "typescript": "5.9.3",
     "vite": "8.3.4"
+  },
+  "overrides": {
+    "ws": "8.23.0"
   }
 }
