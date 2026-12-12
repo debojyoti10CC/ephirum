@@ -1,3 +1,5 @@
+import { checkReviewedDeployment, reviewedDeployment } from "./trusted-deployment.ts";
+import type { ReviewedDeployment } from "./trusted-deployment";
 import type { BaseContract, ContractTransactionResponse, Signer } from "ethers";
 import type { WalletSession } from "./wallet-session";
 import type { TransactionTracker } from "./transactions";
@@ -7,7 +9,8 @@ interface PublicProof { clearValues: Record<string, unknown>; decryptionProof: H
 
 /** Caller supplies trusted deployment-bound contracts. Not enabled by the landing page. */
 export function createArenaActions(arena: BaseContract, token: BaseContract, session: WalletSession,
-  tracker: TransactionTracker, publicDecrypt: (handles: readonly Hex[]) => Promise<PublicProof>) {
+  tracker: TransactionTracker, publicDecrypt: (handles: readonly Hex[]) => Promise<PublicProof>,
+  reviewed: Readonly<ReviewedDeployment> | null = reviewedDeployment) {
   const idCheck = (id: bigint) => { if (id < 1n || id >= (1n << 256n)) throw new Error("Invalid arena ID"); };
   const roundCheck = (round: bigint) => { if (round < 1n || round >= (1n << 256n)) throw new Error("Invalid round"); };
   const seatCheck = (seat: number) => { if (!Number.isInteger(seat) || seat < 0 || seat > 5) throw new Error("Invalid seat"); };
@@ -22,6 +25,14 @@ export function createArenaActions(arena: BaseContract, token: BaseContract, ses
       }
       const boundToken = await arena.getFunction("token").staticCall();
       if (typeof boundToken !== "string" || boundToken.toLowerCase() !== (await token.getAddress()).toLowerCase()) throw new Error("Arena token binding mismatch");
+      const provider = arena.runner!.provider!;
+      await checkReviewedDeployment({arenaAddress:await arena.getAddress(),tokenAddress:await token.getAddress()},reviewed,{
+        async request({method,params}) {
+          if (method === "eth_chainId") return `0x${(await provider.getNetwork()).chainId.toString(16)}`;
+          if (method === "eth_getCode" && typeof params?.[0] === "string") return provider.getCode(params[0]);
+          throw new Error("Unsupported deployment preflight request");
+        },
+      });
     });
     await tracker.send(method, async () => await contract.getFunction(method)(...args) as ContractTransactionResponse);
   };
@@ -34,6 +45,7 @@ export function createArenaActions(arena: BaseContract, token: BaseContract, ses
       // ERC-7984 operator grant, not ERC-20 approve; deliberately time-limited.
       await write(token, "setOperator", [await arena.getAddress(), block.timestamp + 3600]);
     },
+    revokeEntryAuthorization: async () => write(token, "setOperator", [await arena.getAddress(), 0]),
     create: () => write(arena, "createArena", []),
     join(id: bigint) { idCheck(id); return write(arena, "requestJoin", [id]); },
     start(id: bigint) { idCheck(id); return write(arena, "startArena", [id]); },

@@ -15,7 +15,7 @@ export interface ReviewedDeployment {
 export const reviewedDeployment: Readonly<ReviewedDeployment> | null = null;
 
 /** This checks a build-reviewed trust anchor; hashes alone do not establish source verification. */
-export async function checkReviewedDeployment(config: Readonly<PublicConfig>, reviewed: Readonly<ReviewedDeployment> | null,
+export async function checkReviewedDeployment(config: Readonly<Pick<PublicConfig, "arenaAddress" | "tokenAddress">>, reviewed: Readonly<ReviewedDeployment> | null,
   rpc: { request(args: {method:string;params?:unknown[]}): Promise<unknown> }): Promise<void> {
   if (!reviewed) throw new Error("No source-reviewed deployment; financial actions disabled");
   if ([config.arenaAddress, config.tokenAddress].some(address => !/^0x[0-9a-fA-F]{40}$/.test(address) || /^0x0{40}$/i.test(address)) || config.arenaAddress.toLowerCase() === config.tokenAddress.toLowerCase()) throw new Error("Invalid reviewed contract identity");

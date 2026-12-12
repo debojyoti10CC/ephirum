@@ -387,9 +387,9 @@
     "semantic_hash": ""
   },
   "docs/frontend-evidence.md": {
-    "mtime": 1797117776.2623162,
-    "seen": 1797117787.5718498,
-    "ast_hash": "1918c90f8e8819f2ca2bc107298c1562",
+    "mtime": 1797117874.2599852,
+    "seen": 1797117881.815634,
+    "ast_hash": "ecfebb523cf36a4a5533a2dc2293af82",
     "semantic_hash": ""
   },
   "app/src/lib/zama/config.ts": {
@@ -465,15 +465,15 @@
     "semantic_hash": ""
   },
   "app/src/lib/zama/arena-actions.ts": {
-    "mtime": 1797116351.9059389,
-    "seen": 1797116409.0387433,
-    "ast_hash": "ef82288e850ee5f9607c71b9e6e60a42",
+    "mtime": 1797117836.013662,
+    "seen": 1797117881.81557,
+    "ast_hash": "189b3968f2f6ba2d5a3137ae812108a1",
     "semantic_hash": ""
   },
   "app/test/arena-actions.test.ts": {
-    "mtime": 1797116369.802337,
-    "seen": 1797116409.038753,
-    "ast_hash": "9d8507c477e7c10870ba13db991e4b21",
+    "mtime": 1797117850.8590093,
+    "seen": 1797117881.8155806,
+    "ast_hash": "0f6e3a3eef1e28ead088b3ee5e8f06d2",
     "semantic_hash": ""
   },
   "app/test/browser/wallet.test.mjs": {
@@ -537,9 +537,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/zama/trusted-deployment.ts": {
-    "mtime": 1797117764.284854,
-    "seen": 1797117787.5717897,
-    "ast_hash": "e520bcd25cefbb88996fdd5d6f1d3568",
+    "mtime": 1797117822.0412788,
+    "seen": 1797117881.8155751,
+    "ast_hash": "2cc86897d06465917223341ec317fdd2",
     "semantic_hash": ""
   },
   "app/test/trusted-deployment.test.ts": {

@@ -1,27 +1,39 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { keccak256 } from "ethers";
 import type { BaseContract } from "ethers";
 import { createArenaActions } from "../src/lib/zama/arena-actions.ts";
 import { WalletSession } from "../src/lib/zama/wallet-session.ts";
 import { TransactionTracker } from "../src/lib/zama/transactions.ts";
-async function fixture() {
+async function fixture(trusted = true) {
   const account=`0x${"1".repeat(40)}`, arenaAddress=`0x${"2".repeat(40)}`, tokenAddress=`0x${"3".repeat(40)}`;
   const handle=`0x${"4".repeat(64)}` as const;
   const session=new WalletSession({request:async({method})=>method==="eth_chainId"?"0xaa36a7":[account],on(){},removeListener(){}},()=>{});
   await session.connect();
   let bound=tokenAddress,chainId=11155111n,signerAddress=account,success:unknown=true;
   const calls:{method:string;args:unknown[]}[]=[];
-  const runner={getAddress:async()=>signerAddress,provider:{getNetwork:async()=>({chainId}),getBlock:async()=>({timestamp:1000})}};
+  const runner={getAddress:async()=>signerAddress,provider:{getNetwork:async()=>({chainId}),getBlock:async()=>({timestamp:1000}),getCode:async()=>"0x6000"}};
   const contract=(address:string)=>({runner,getAddress:async()=>address,getFunction:(method:string)=>Object.assign(async(...args:unknown[])=>{
     calls.push({method,args});return {hash:`0x${"5".repeat(64)}`,wait:async()=>({status:1})};
   },{staticCall:async()=>method==="token"?bound:handle})}) as unknown as BaseContract;
   const tracker=new TransactionTracker();
   const actions=createArenaActions(contract(arenaAddress),contract(tokenAddress),session,tracker,async handles=>{
     assert.deepEqual(handles,[handle]);return {clearValues:{[handle]:success},decryptionProof:"0x1234"};
-  });
+  }, trusted ? {chainId:11155111,arenaAddress,tokenAddress,arenaRuntimeCodeHash:keccak256("0x6000"),tokenRuntimeCodeHash:keccak256("0x6000"),
+    arenaSourceUrl:`https://sepolia.etherscan.io/address/${arenaAddress}#code`,tokenSourceUrl:`https://sepolia.etherscan.io/address/${tokenAddress}#code`} : null);
   return {actions,calls,arenaAddress,tracker,setBound:(value:string)=>{bound=value;},setChain:(value:bigint)=>{chainId=value;},
     setSigner:(value:string)=>{signerAddress=value;},setSuccess:(value:unknown)=>{success=value;}};
 }
+test("missing reviewed deployment prevents every wallet submission",async()=>{
+  const f=await fixture(false);
+  await assert.rejects(f.actions.mint(),/disabled/);
+  await assert.rejects(f.actions.join(1n),/disabled/);
+  assert.equal(f.calls.length,0);assert.equal(f.tracker.snapshot(),null);
+});
+test("operator revocation explicitly removes time-limited spending authorization",async()=>{
+  const f=await fixture();await f.actions.revokeEntryAuthorization();
+  assert.deepEqual(f.calls,[{method:"setOperator",args:[f.arenaAddress,0]}]);
+});
 test("mint, time-limited ERC7984 operator grant, create/join/start and claims map to exact methods",async()=>{
   const f=await fixture();await f.actions.mint();await f.actions.authorizeEntry();await f.actions.create();await f.actions.join(1n);
   await f.actions.start(1n);await f.actions.claimPrize(1n);await f.actions.claimRefund(1n);
