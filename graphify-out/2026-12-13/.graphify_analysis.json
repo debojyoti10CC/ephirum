@@ -177,6 +177,7 @@
       "zama_package_dependencies_openzeppelin_contracts",
       "zama_package_description",
       "zama_package_devdependencies",
+      "zama_package_devdependencies_chai",
       "zama_package_devdependencies_nomicfoundation_hardhat_chai_matchers",
       "zama_package_devdependencies_nomicfoundation_hardhat_ethers",
       "zama_package_devdependencies_solc",
@@ -186,14 +187,16 @@
       "zama_package_devdependencies_typescript",
       "zama_package_directories",
       "zama_package_directories_test",
-      "zama_package_ethers_ws",
       "zama_package_json_ref_typescript",
       "zama_package_keywords",
       "zama_package_license",
       "zama_package_main",
       "zama_package_name",
-      "zama_package_overrides",
-      "zama_package_overrides_ethers",
+      "zama_package_scripts",
+      "zama_package_scripts_compile",
+      "zama_package_scripts_export_abi",
+      "zama_package_scripts_test",
+      "zama_package_scripts_typecheck",
       "zama_package_version"
     ],
     "7": [
@@ -271,7 +274,6 @@
       "ref_chai",
       "ref_fhevm_hardhat_plugin",
       "ref_hardhat",
-      "zama_package_devdependencies_chai",
       "zama_package_devdependencies_fhevm_hardhat_plugin",
       "zama_package_devdependencies_hardhat",
       "zama_test_escrow_operators_test",
@@ -311,11 +313,18 @@
       "zama_contracts_ephirumarena_contract_ephirumarena_struct_seat_seat_field_refunded"
     ],
     "16": [
-      "zama_package_scripts",
-      "zama_package_scripts_compile",
-      "zama_package_scripts_export_abi",
-      "zama_package_scripts_test",
-      "zama_package_scripts_typecheck"
+      "zama_package_ethers_ws",
+      "zama_package_mocha_diff",
+      "zama_package_mocha_glob",
+      "zama_package_mocha_minimatch",
+      "zama_package_mocha_serialize_javascript",
+      "zama_package_overrides",
+      "zama_package_overrides_ethers",
+      "zama_package_overrides_mocha",
+      "zama_package_overrides_sentry_node",
+      "zama_package_overrides_solc",
+      "zama_package_sentry_node_cookie",
+      "zama_package_solc_tmp"
     ]
   },
   "cohesion": {
@@ -325,17 +334,17 @@
     "3": 0.1323529411764706,
     "4": 0.15384615384615385,
     "5": 0.09291521486643438,
-    "6": 0.06882591093117409,
+    "6": 0.0627177700348432,
     "7": 0.2,
     "8": 0.5277777777777778,
     "9": 0.13970588235294118,
     "10": 0.35714285714285715,
     "11": 0.2,
     "12": 0.4,
-    "13": 0.10256410256410256,
+    "13": 0.1076923076923077,
     "14": 0.6666666666666666,
     "15": 0.2857142857142857,
-    "16": 0.4
+    "16": 0.16666666666666666
   },
   "gods": [
     {
@@ -428,7 +437,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `EphirumArena` connect `EphirumArena` to `EphirumTestToken`, `Arena`, `Seat`?",
-      "why": "High betweenness centrality (0.063) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.059) - this node is a cross-community bridge."
     },
     {
       "type": "isolated_nodes",
@@ -443,7 +452,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `three` connect `app/package.json` to `character.ts`, `textures.ts`?",
-      "why": "High betweenness centrality (0.035) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.033) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -453,7 +462,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `Character` connect `Character` to `character.ts`?",
-      "why": "High betweenness centrality (0.031) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.029) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
