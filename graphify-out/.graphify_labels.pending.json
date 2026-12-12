@@ -1,11 +1,17 @@
 {
   "0": "EphirumArena",
-  "11": "_arena",
-  "26": "createReplayReader",
-  "36": "_replayRange",
-  "40": "_stage",
-  "41": "TransactionTracker",
-  "42": "confirmJoin",
-  "43": "Deadline",
-  "44": "engine.test.ts"
+  "3": "zama/package.json",
+  "11": "createArenaActions",
+  "33": "WalletSession",
+  "36": "createFheClient",
+  "38": "view-reader.ts",
+  "40": "wallet-session.ts",
+  "42": "devDependencies",
+  "43": "MockReplayReader",
+  "45": "hardhat.config.ts",
+  "46": "config.test.ts",
+  "47": "fixture",
+  "48": "scripts",
+  "49": "submission.test.ts",
+  "50": "directories"
 }
