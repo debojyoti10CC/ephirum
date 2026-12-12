@@ -1630,3 +1630,27 @@ details.more[open] summary::before {
   width: 36px;
   height: 36px;
 }
+
+/* The tactical client is a scrollable document, not the retained fullscreen shell. */
+body.ephirum-client {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+  user-select: text;
+}
+.ephirum-client button,
+.ephirum-client input:not([type="checkbox"]) {
+  min-height: 44px;
+  max-width: 100%;
+}
+.ephirum-client button { white-space: normal; }
+.ephirum-client label { display: block; margin-block: 0.5rem; }
+.ephirum-client fieldset { min-width: 0; }
+.ephirum-client :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.ephirum-client summary { cursor: pointer; min-height: 44px; }
+@media (prefers-reduced-motion: reduce) {
+  .ephirum-client *, .ephirum-client *::before, .ephirum-client *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

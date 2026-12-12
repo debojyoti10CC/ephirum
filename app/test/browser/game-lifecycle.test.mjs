@@ -88,6 +88,30 @@ test("disposed client refuses reconciliation before receipt RPC",async()=>{
     assert.match(result.message,/disposed/);assert.equal(result.receipts,0);
   }finally{await page.close();}
 });
+test("opt-in keyboard dispatches one tactical choice and ignores repeat/editable events",async()=>{
+  const page=await browser.newPage();try{
+    await page.goto(`${base}/escrow-panel.js`);
+    const choices=await page.evaluate(async({arena,token})=>{
+      const {mountEscrowPanel}=await import("/escrow-panel.js");const choices=[];
+      globalThis.mockGameClient={submitChosenAction:async(_id,_round,action)=>choices.push(action),tracker:{snapshot:()=>null},dispose(){}};
+      const ethereum={on(){},removeListener(){}};const session={snapshot:()=>({account:`0x${"1".repeat(40)}`,chainId:"0xaa36a7"})};
+      document.body.innerHTML="<div id='panel'></div>";
+      const panel=mountEscrowPanel(document.querySelector("#panel"),{rpcUrl:"https://unused.invalid",arenaAddress:arena,tokenAddress:token},ethereum,session,()=>1n);
+      const dispatch=(target,key,repeat=false)=>target.dispatchEvent(new KeyboardEvent("keydown",{key,repeat,bubbles:true,cancelable:true}));
+      dispatch(document.body,"w");
+      document.querySelector("#keyboard-planning").checked=true;
+      for(const [key,expected] of [["w",1],[" ",2],["f",3]]){
+        dispatch(document.body,key);
+        const deadline=Date.now()+2000;while(choices.length<expected && Date.now()<deadline)await new Promise(done=>setTimeout(done,5));
+        await new Promise(done=>setTimeout(done,0));
+      }
+      dispatch(document.body,"w",true);dispatch(document.querySelector("#action-round"),"w");
+      panel.dispose();dispatch(document.body,"w");return choices;
+    },{arena,token});
+    assert.deepEqual(choices,[1,0,5]);
+  }finally{await page.close();}
+});
+
 test("wallet change during pending join retains unresolved-hash warning",async()=>{
   const page=await browser.newPage();try{
     await page.goto(`${base}/escrow-panel.js`);

@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 850 nodes · 1476 edges · 62 communities (53 shown, 9 thin omitted)
+- 857 nodes · 1489 edges · 63 communities (53 shown, 10 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 20 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4bc4bad3`
+- Built from commit: `87c125bf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -43,7 +43,7 @@
 - arena-view.test.mjs
 - replay-checker.test.ts
 - vercel.json
-- TransactionTracker
+- fixture
 - replay.ts
 - devDependencies
 - game-lifecycle.test.mjs
@@ -54,14 +54,14 @@
 - memoryStorage
 - devDependencies
 - EncryptedActions
-- main.ts
+- ref_node_assert
 - arena-actions.ts
 - hit
 - verifyReplay
 - ZamaEthereumConfig
 - PairCombatResult
 - MockReplayReader
-- ref_node_assert
+- PendingStorage
 - outcome
 - hardhat.config.ts
 - PairMoveResult
@@ -75,6 +75,7 @@
 - ActionResult
 - main
 - directories
+- main.ts
 - fixture
 
 ## God Nodes (most connected - your core abstractions)
@@ -94,8 +95,8 @@
   app/src/lib/zama/authorized-viewer.ts → app/src/game/arena-view.ts
 - `MockReplayReader` --implements--> `ReplayReader`  [EXTRACTED]
   zama/test/replay-checker.test.ts → zama/lib/replay.ts
-- `openGameClient()` --calls--> `TransactionTracker`  [EXTRACTED]
-  app/src/lib/zama/game-client.ts → app/src/lib/zama/transactions.ts
+- `fixture()` --calls--> `TransactionTracker`  [EXTRACTED]
+  app/test/arena-actions.test.ts → app/src/lib/zama/transactions.ts
 - `fixture()` --calls--> `WalletSession`  [EXTRACTED]
   app/test/arena-actions.test.ts → app/src/lib/zama/wallet-session.ts
 - `fixture()` --calls--> `WalletSession`  [EXTRACTED]
@@ -104,7 +105,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (62 total, 9 thin omitted)
+## Communities (63 total, 10 thin omitted)
 
 ### Community 0 - "EphirumArena"
 Cohesion: 0.05
@@ -143,8 +144,8 @@ Cohesion: 0.14
 Nodes (7): chai, @fhevm/hardhat-plugin, hardhat, fixture(), fixture(), fixture(), fixture()
 
 ### Community 10 - "authorized-viewer.ts"
-Cohesion: 0.21
-Nodes (8): Ethereum, openAuthorizedViewer(), checkDeploymentPresence(), decodeAuthorizedView(), OpponentView, Handle, readAuthorizedView(), SnapshotHandles
+Cohesion: 0.32
+Nodes (4): decodeAuthorizedView(), OpponentView, Handle, SnapshotHandles
 
 ### Community 11 - "createArenaActions"
 Cohesion: 0.25
@@ -227,16 +228,16 @@ Cohesion: 0.24
 Nodes (3): WalletProvider, WalletSession, fixture()
 
 ### Community 34 - "mountEscrowPanel"
-Cohesion: 0.47
-Nodes (3): mountEscrowPanel(), invalidate(), refreshState()
+Cohesion: 0.21
+Nodes (8): mountEscrowPanel(), invalidate(), refreshState(), bindPlanningShortcuts(), listener(), planningShortcut(), shortcuts, event
 
 ### Community 35 - "replay-reader.ts"
 Cohesion: 0.19
 Nodes (8): MAX_REPLAY_BATCH_SIZE, MAX_REPLAY_ROUND, normalizeArenaId(), PublicReplayDecryption, readVerifiedReplay(), ReplayDocument, ReplayReader, ReplayVerificationError
 
 ### Community 36 - "createFheClient"
-Cohesion: 0.52
-Nodes (3): createFheClient(), active(), checkHandles()
+Cohesion: 0.23
+Nodes (5): Address, createFheClient(), active(), checkHandles(), Ethereum
 
 ### Community 38 - "devDependencies"
 Cohesion: 0.20
@@ -246,13 +247,13 @@ Nodes (10): devDependencies, playwright@1.65.2, @types/node@26.6.5, @types/three
 Cohesion: 0.20
 Nodes (10): EncryptedActions, ACTION_ATTACK, ACTION_EAST, ACTION_NORTH, ACTION_SOUTH, ACTION_WAIT, ACTION_WEST, MAX_COORD (+2 more)
 
-### Community 40 - "main.ts"
-Cohesion: 0.35
-Nodes (5): arenaIdFromInvite(), createArenaInvite(), parseArenaId(), applyInvite(), root
+### Community 40 - "ref_node_assert"
+Cohesion: 0.23
+Nodes (5): arenaIdFromInvite(), createArenaInvite(), parseArenaId(), applyInvite(), scope
 
 ### Community 41 - "arena-actions.ts"
 Cohesion: 0.13
-Nodes (17): Hex, PublicProof, PublicConfig, readPublicConfig(), openGameClient(), loadPublicArena(), PHASE_NAMES, PublicArena (+9 more)
+Nodes (14): Hex, PublicProof, openGameClient(), PendingTransaction, SubmittedTransaction, TransactionScope, TransactionTracker, checkReviewedDeployment() (+6 more)
 
 ### Community 42 - "hit"
 Cohesion: 0.29
@@ -273,10 +274,6 @@ Nodes (5): PairCombatResult, hitAtoB, hitBtoA, postHPA, postHPB
 ### Community 46 - "MockReplayReader"
 Cohesion: 0.25
 Nodes (4): ReplayStatus, TranscriptInfo, MockReplayReader, StoredMockRound
-
-### Community 47 - "ref_node_assert"
-Cohesion: 0.15
-Nodes (5): PendingStorage, PendingTransaction, SubmittedTransaction, TransactionScope, scope
 
 ### Community 48 - "outcome"
 Cohesion: 0.67
@@ -299,8 +296,8 @@ Cohesion: 0.29
 Nodes (7): scripts, benchmark:mock, compile, deploy:sepolia, export-abi, test, typecheck
 
 ### Community 53 - "wallet-session.ts"
-Cohesion: 0.15
-Nodes (5): Address, Ethereum, SEPOLIA_CHAIN_ID, WalletState, fixture()
+Cohesion: 0.25
+Nodes (3): SEPOLIA_CHAIN_ID, WalletState, fixture()
 
 ### Community 54 - "VisibilityHarness"
 Cohesion: 0.29
@@ -318,16 +315,20 @@ Nodes (6): EncryptedVisibility, _absDiff(), maskEnemy(), HIDDEN_COORD, VISIBILIT
 Cohesion: 0.50
 Nodes (4): ActionResult, normalizedAction, nx, ny
 
+### Community 61 - "main.ts"
+Cohesion: 0.15
+Nodes (12): Ethereum, openAuthorizedViewer(), checkDeploymentPresence(), PublicConfig, readPublicConfig(), loadPublicArena(), PHASE_NAMES, PublicArena (+4 more)
+
 ## Knowledge Gaps
 - **9 isolated node(s):** `AwaitingOutcome`, `Cancelled`, `Draw`, `Finished`, `Lobby` (+4 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 390 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 392 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `EphirumArena` connect `EphirumArena` to `EphirumArena.sol`, `Arena`, `ZamaEthereumConfig`, `Phase`, `Transcript`, `Seat`, `View`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
+  _High betweenness centrality (0.085) - this node is a cross-community bridge._
 - **What connects `AwaitingOutcome`, `Cancelled`, `Draw` to the rest of the system?**
   _9 weakly-connected nodes found - possible missing edges._
 - **Should `EphirumArena` be split into smaller, more focused modules?**

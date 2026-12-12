@@ -101,6 +101,22 @@ test("invite selects public arena only, strips query data and never connects wal
   } finally { await page.close(); }
 });
 
+test("mobile document scrolls, tutorial opens, touch targets fit and disabled shortcuts cannot prompt", async () => {
+  const page=await walletPage();
+  try {
+    await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:"reduce"});
+    const layout=await page.evaluate(()=>({overflow:getComputedStyle(document.body).overflowY,scrolls:document.documentElement.scrollHeight>innerHeight,
+      fits:document.documentElement.scrollWidth<=innerWidth+1,buttonHeight:document.querySelector('[data-action="join"]').getBoundingClientRect().height}));
+    assert.equal(layout.overflow,"auto");assert.equal(layout.scrolls,true);assert.equal(layout.fits,true);assert.ok(layout.buttonHeight>=44);
+    await page.locator("#game-tutorial summary").click();assert.equal(await page.locator("#game-tutorial").getAttribute("open"),"");
+    await page.locator("#keyboard-planning").check();
+    await page.locator("#arena-id").focus();await page.keyboard.press("f");
+    assert.equal(await page.evaluate(()=>window.mockWalletRequests.length),0);
+    await page.evaluate(()=>window.mockWalletEmit("accountsChanged",[]));
+    assert.equal(await page.locator("#keyboard-planning").isChecked(),false);
+  } finally {await page.close();}
+});
+
 test("wrong network requires switch then explicit reconnect", async () => {
   const page = await walletPage("0x1");
   try {

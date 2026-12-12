@@ -6,10 +6,11 @@ import { readPublicConfig } from "./lib/zama/config";
 import type { PublicConfig } from "./lib/zama/config";
 import type { WalletProvider } from "./lib/zama/wallet-session";
 
+document.body.classList.add("ephirum-client");
 const root = document.querySelector<HTMLDivElement>("#app");
 if (!root) throw new Error("Missing application root");
 root.innerHTML = `
-  <main style="max-width:48rem;margin:10vh auto;padding:2rem;color:#f4f1e8;font-family:system-ui">
+  <main style="max-width:48rem;margin:2rem auto;padding:1rem;color:#f4f1e8;font-family:system-ui">
     <h1>Ephirum</h1>
     <p>A simultaneous-turn fog-of-war arena built on Zama encrypted computation.</p>
     <p>Under development. Local confidential-token tests pass. Wallet connection is experimental;
@@ -35,6 +36,19 @@ root.innerHTML = `
       <div id="arena-view" style="width:100%;height:24rem;max-height:60vh"></div>
     </section>
     <section id="escrow-panel" aria-label="Test-token transactions"></section>
+    <details id="game-tutorial"><summary>How matches work — current limits and rules</summary>
+      <p>This development build is not a live Sepolia game. Wallet transactions stay disabled until an independently reviewed deployment is configured.</p>
+      <ol>
+        <li>Connect an Ethereum wallet and verify Sepolia. Test tokens have no monetary value.</li>
+        <li>After deployment is reviewed, mint test tokens, read the permanent-reveal disclosure and explicitly authorize entry spending. Request a seat with 10 test tokens, then verify that seat's funding proof. Revoke spending when no longer needed.</li>
+        <li>Six distinct confirmed, funded wallets are required to start. Prepare all six authorized views before planning opens.</li>
+        <li>Load only your authorized planning snapshot. Enemy health is never shown; hidden opponents have no displayed coordinates. Snapshots are historical, so refresh before choosing.</li>
+        <li>Choose one hidden wait, one-tile move or melee attack. Boundary moves stay put; shared tiles and swaps are allowed. Melee hits every living opponent within Manhattan distance 1 after moves.</li>
+        <li>After six submissions or the 90-second deadline, lock actions, resolve six moves then six damage stages and verify the outcome proof. Missing actions wait. Round 8 onward adds 1 damage to all living players.</li>
+        <li>A verified sole survivor can claim the deposited prize; draws and cancellations allow actual-receipt refunds. Gameplay becomes permanently revealable after termination; token balances are excluded.</li>
+      </ol>
+      <p>Per-seat stages and funding-seat selection are still manual developer controls. No real-wallet onboarding or full match is validated yet.</p>
+    </details>
     <h2>Planned rules</h2>
     <p>Six players. An 8×8 arena. Three health points. Choose a hidden move,
       wait or melee attack each round. Only your authorized view is decrypted.</p>

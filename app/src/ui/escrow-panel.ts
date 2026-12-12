@@ -1,3 +1,4 @@
+import { bindPlanningShortcuts } from "./planning-shortcuts";
 import { reviewedDeployment } from "../lib/zama/trusted-deployment";
 import type { PublicConfig } from "../lib/zama/config";
 import type { WalletSession } from "../lib/zama/wallet-session";
@@ -10,6 +11,7 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
     <p>10 test tokens per entry. No monetary value. Authorizing the arena permits spending for one hour; revoke it when no longer needed.</p>
     <label><input id="entry-consent" type="checkbox"> I understand the entry and permanent postgame gameplay reveal, including cancellation.</label>
     <label>Seat for funding/view/resolution (0–5) <input id="funding-seat" type="number" min="0" max="5" value="0"></label>
+    <label><input id="keyboard-planning" type="checkbox"> Enable planning shortcuts outside form controls: WASD/arrows move, Space waits, F attacks. Each choice may request a wallet transaction.</label>
     <label>Expected round <input id="action-round" type="number" min="1" value="1"></label>
     <fieldset id="escrow-controls" disabled><legend>Wallet transactions</legend>
       <button type="button" data-action="mint">Mint test tokens</button>
@@ -43,7 +45,7 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
     controls.disabled=disposed || busy || !config || !reviewedDeployment || session.snapshot().chainId!=="0xaa36a7";
     if (!reviewedDeployment) status.textContent="Transactions disabled: no independently source-reviewed deployment is configured.";
   };
-  const invalidate=()=>{generation++;client?.dispose();client=undefined;container.querySelector<HTMLInputElement>("#entry-consent")!.checked=false;refreshState();};
+  const invalidate=()=>{generation++;client?.dispose();client=undefined;container.querySelector<HTMLInputElement>("#entry-consent")!.checked=false;container.querySelector<HTMLInputElement>("#keyboard-planning")!.checked=false;refreshState();};
   ethereum.on("accountsChanged",invalidate);ethereum.on("chainChanged",invalidate);ethereum.on("disconnect",invalidate);
   const round=()=>{
     const value=container.querySelector<HTMLInputElement>("#action-round")!.value;
@@ -91,6 +93,7 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
       } finally {busy=false;refreshState();}
     });
   }
+  const unbindShortcuts=bindPlanningShortcuts(container);
   refreshState();
-  return {refreshState,reset:invalidate,dispose(){disposed=true;invalidate();ethereum.removeListener("accountsChanged",invalidate);ethereum.removeListener("chainChanged",invalidate);ethereum.removeListener("disconnect",invalidate);}};
+  return {refreshState,reset:invalidate,dispose(){disposed=true;unbindShortcuts();invalidate();ethereum.removeListener("accountsChanged",invalidate);ethereum.removeListener("chainChanged",invalidate);ethereum.removeListener("disconnect",invalidate);}};
 }
