@@ -1,6 +1,7 @@
 import { expect } from "chai";
 import { ethers, fhevm } from "hardhat";
 import { FhevmType } from "@fhevm/hardhat-plugin";
+import { createReplayReader, readVerifiedReplay } from "../lib/replay-reader";
 
 describe("Six-player encrypted rounds and settlement (local mocks)", function () {
   this.timeout(180_000);
@@ -52,7 +53,19 @@ describe("Six-player encrypted rounds and settlement (local mocks)", function ()
     // Keep decryption tied to the token contract, not arena snapshot permissions.
     const tokenBalance = async (player: typeof players[number]) => fhevm.userDecryptEuint(FhevmType.euint64,
       await token.confidentialBalanceOf(player.address), await token.getAddress(), player);
-    return { players, outsider, token, arena, address, prepare, submit, stages, tokenBalance };
+    const revealAndVerify = async () => {
+      const last = Number((await arena.getReplayStatus(1)).round);
+      for (let round = 0; round <= last; round++) {
+        const info = await arena.getTranscriptInfo(1, round);
+        for (let start = 0; start < Number(info.handleCount); start += 12) {
+          const count = Math.min(12, Number(info.handleCount) - start);
+          const receipt = await (await arena.connect(outsider).getFunction("requestReplayReveal")(1, round, start, count)).wait();
+          expect(receipt!.gasUsed).to.be.lt(16_000_000n);
+        }
+      }
+      return readVerifiedReplay(createReplayReader(arena), "1", (handles) => fhevm.publicDecrypt(handles));
+    };
+    return { players, outsider, token, arena, address, prepare, submit, stages, tokenBalance, revealAndVerify };
   }
 
   it("view grants do not authorize raw own or opponent world handles", async function () {
@@ -110,7 +123,7 @@ describe("Six-player encrypted rounds and settlement (local mocks)", function ()
   });
 
   it("deadline waits finish a ten-round draw with verified proofs and six refunds", async function () {
-    const { players, outsider, arena, prepare, stages, tokenBalance } = await fixture();
+    const { players, outsider, arena, prepare, stages, tokenBalance, revealAndVerify } = await fixture();
     let staleProof: string | undefined;
     for (let round = 1; round <= 10; round++) {
       await prepare();
@@ -142,6 +155,49 @@ describe("Six-player encrypted rounds and settlement (local mocks)", function ()
       expect(await tokenBalance(player)).to.equal(100_000_000n);
     }
     await expect(arena.claimRefund(1)).to.be.revertedWithCustomError(arena, "NotEntitled");
+    const reader = createReplayReader(arena);
+    let failed = false, decryptCalls = 0;
+    try {
+      await readVerifiedReplay(reader, "1", async (handles) => {
+        decryptCalls++;
+        return fhevm.publicDecrypt(handles);
+      });
+    } catch { failed = true; }
+    expect(failed, "unrequested transcript cannot be reported as verified").to.equal(true);
+    expect(decryptCalls).to.equal(0);
+    const { document, report } = await revealAndVerify();
+    expect(document.records.length).to.equal(11);
+    expect(report.roundsVerified).to.equal(10);
+    expect(report.proofBatchesVerified).to.equal(42);
+    expect(report.terminalPhase).to.equal(8);
+    expect(report.outcome).to.equal(7);
+  });
+
+  it("verifies a real-spawn winner match and its entire public replay after payout", async function () {
+    const { players, arena, prepare, submit, stages, tokenBalance, revealAndVerify } = await fixture();
+    for (let round = 1; round <= 9; round++) {
+      await prepare();
+      const codes: number[] = [];
+      for (let i = 0; i < 6; i++) {
+        if (round === 9) { codes.push(i === 0 ? 5 : 0); continue; }
+        const view = await arena.connect(players[i]).getFunction("getView")(1);
+        const x = await fhevm.userDecryptEuint(FhevmType.euint8, view.snapshot.ownX, await arena.getAddress(), players[i]);
+        const y = await fhevm.userDecryptEuint(FhevmType.euint8, view.snapshot.ownY, await arena.getAddress(), players[i]);
+        codes.push(x < 3n ? 2 : x > 3n ? 4 : y < 3n ? 3 : y > 3n ? 1 : 0);
+      }
+      await submit(round, codes);
+      await (await arena.resolveRound(1, round)).wait();
+      const { proof, outcome } = await stages(round);
+      expect(outcome).to.equal(round === 9 ? 1 : 0);
+      await (await arena.finalizeRound(1, round, outcome, proof.decryptionProof)).wait();
+    }
+    await (await arena.claimPrize(1)).wait();
+    expect(await tokenBalance(players[0])).to.equal(150_000_000n);
+    const { report } = await revealAndVerify();
+    expect(report.roundsVerified).to.equal(9);
+    expect(report.proofBatchesVerified).to.equal(38);
+    expect(report.terminalPhase).to.equal(7);
+    expect(report.outcome).to.equal(1);
   });
 
   it("verifies the sole survivor and pays only the winner from actual deposits", async function () {

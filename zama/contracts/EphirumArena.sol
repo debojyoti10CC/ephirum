@@ -16,11 +16,18 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
     uint256 public constant LOBBY_WINDOW = 15 minutes;
     uint256 public constant INACTIVITY_WINDOW = 24 hours;
     uint256 public constant PLANNING_WINDOW = 90 seconds;
+    uint8 public constant MAX_REPLAY_BATCH = 12;
     IERC7984 public immutable token;
     uint256 public arenaCount;
 
     enum Phase { Lobby, Cancelled, Planning, PreparingViews, ResolvingMoves, ResolvingDamage, AwaitingOutcome, Finished, Draw }
     struct Transcript {
+        bool exists;
+        bool complete;
+        bool finalized;
+        uint8 abortedPhase;
+        uint8 resolvedMask;
+        uint64 revealedMask;
         euint8[6] preX;
         euint8[6] preY;
         euint8[6] preHP;
@@ -52,6 +59,7 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         uint256 planningDeadline;
         uint256 round;
         euint8 outcome;
+        euint8 waitAction;
         uint8 result;
         bool prizeClaimed;
         bool[6] stageDone;
@@ -72,6 +80,11 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
     mapping(uint256 => Arena) internal arenas;
     mapping(uint256 => mapping(uint256 => Transcript)) private transcripts;
 
+    error ReplayBounds();
+    error NoTranscript();
+    error AlreadyRevealed();
+    error NotRevealed();
+    error InvalidCleartext();
     error NotReady();
     error AlreadyResolved();
     error InvalidOutcome();
@@ -87,6 +100,8 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
     error AlreadyJoined();
     error AlreadyConfirmed();
     error NotEntitled();
+    event ReplayRequested(uint256 indexed arenaId, uint256 indexed round, uint8 start, uint8 count);
+    event ReplayVerified(uint256 indexed arenaId, uint256 indexed round, uint8 start, uint8 count, bytes32 cleartextHash);
     event ResolutionStage(uint256 indexed arenaId, uint256 indexed round, Phase phase);
     event OutcomeFinalized(uint256 indexed arenaId, uint256 indexed round, uint8 outcome);
     event PrizeClaimed(uint256 indexed arenaId, address indexed winner);
@@ -160,6 +175,8 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         }
         arena.phase = Phase.PreparingViews;
         arena.lastTransition = block.timestamp;
+        arena.waitAction = FHE.asEuint8(0);
+        FHE.allowThis(arena.waitAction);
         for (uint8 i; i < PLAYER_COUNT; ++i) {
             uint8 column = i % 3;
             uint8 width = column == 2 ? 4 : 2;
@@ -171,6 +188,8 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
             FHE.allowThis(arena.y[i]);
             FHE.allowThis(arena.hp[i]);
         }
+        transcripts[id][0].exists = true;
+        transcripts[id][0].complete = true;
         transcripts[id][0].postX = arena.x;
         transcripts[id][0].postY = arena.y;
         transcripts[id][0].postHP = arena.hp;
@@ -255,12 +274,12 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         }
         for (uint8 i; i < PLAYER_COUNT; ++i) {
             if (!arena.submitted[i]) {
-                arena.actions[i] = FHE.asEuint8(0);
-                FHE.allowThis(arena.actions[i]);
+                arena.actions[i] = arena.waitAction;
             }
         }
         arena.hpBeforeDamage = arena.hp;
         Transcript storage transcript = transcripts[id][arena.round];
+        transcript.exists = true;
         transcript.preX = arena.x;
         transcript.preY = arena.y;
         transcript.preHP = arena.hp;
@@ -312,6 +331,7 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
             transcript.postY = arena.y;
             transcript.postHP = arena.hp;
             transcript.outcome = arena.outcome;
+            transcript.complete = true;
             _transition(arena, Phase.AwaitingOutcome);
             emit ResolutionStage(id, arena.round, arena.phase);
         }
@@ -350,6 +370,7 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         handles[0] = euint8.unwrap(arena.outcome);
         FHE.checkSignatures(handles, abi.encode(outcome), proof);
         arena.result = outcome;
+        transcripts[id][arena.round].finalized = true;
         emit OutcomeFinalized(id, arena.round, outcome);
         if (outcome == 0) {
             ++arena.round;
@@ -378,6 +399,126 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         FHE.allowTransient(pot, address(token));
         token.confidentialTransfer(msg.sender, pot);
         emit PrizeClaimed(id, msg.sender);
+    }
+
+    function _captureCancellation(uint256 id, Arena storage arena) private {
+        Phase phase = arena.phase;
+        if (phase != Phase.Planning && phase != Phase.ResolvingMoves && phase != Phase.ResolvingDamage) return;
+        Transcript storage transcript = transcripts[id][arena.round];
+        if (phase == Phase.Planning) {
+            transcript.exists = true;
+            transcript.preX = arena.x;
+            transcript.preY = arena.y;
+            transcript.preHP = arena.hp;
+            for (uint8 i; i < PLAYER_COUNT; ++i) {
+                transcript.actions[i] = arena.submitted[i] ? arena.actions[i] : arena.waitAction;
+            }
+        } else {
+            for (uint8 i; i < PLAYER_COUNT; ++i) {
+                if (arena.stageDone[i]) transcript.resolvedMask |= uint8(1 << i);
+            }
+        }
+        transcript.postX = arena.x;
+        transcript.postY = arena.y;
+        transcript.postHP = arena.hp;
+        transcript.abortedPhase = uint8(phase);
+    }
+
+    function _terminalArena(uint256 id) private view returns (Arena storage arena) {
+        arena = _arena(id);
+        if (arena.phase != Phase.Cancelled && arena.phase != Phase.Finished && arena.phase != Phase.Draw) revert InvalidPhase();
+    }
+
+    function getReplayStatus(uint256 id) external view returns (Phase phase, uint256 round, uint8 result, bool hasInitial) {
+        Arena storage arena = _terminalArena(id);
+        return (arena.phase, arena.round, arena.result, transcripts[id][0].exists);
+    }
+
+    function getTranscriptInfo(uint256 id, uint256 round) external view returns (
+        bool exists, bool complete, bool finalized, uint256 handleCount, uint64 revealedMask, uint8 abortedPhase, uint8 resolvedMask
+    ) {
+        _terminalArena(id);
+        Transcript storage transcript = transcripts[id][round];
+        return (transcript.exists, transcript.complete, transcript.finalized,
+            _handleCount(transcript, round), transcript.revealedMask, transcript.abortedPhase, transcript.resolvedMask);
+    }
+
+    function _handleCount(Transcript storage transcript, uint256 round) private view returns (uint8) {
+        if (!transcript.exists) return 0;
+        if (round == 0) return 18;
+        return transcript.complete ? 43 : 42;
+    }
+
+    function _replayRange(uint256 id, uint256 round, uint8 start, uint8 count) private view returns (Transcript storage transcript) {
+        _terminalArena(id);
+        transcript = transcripts[id][round];
+        if (!transcript.exists) revert NoTranscript();
+        if (count == 0 || count > MAX_REPLAY_BATCH || uint256(start) + count > _handleCount(transcript, round)) revert ReplayBounds();
+    }
+
+    function _triple(euint8[6] storage x, euint8[6] storage y, euint8[6] storage hp, uint8 slot) private view returns (bytes32) {
+        uint8 index = slot / 3;
+        if (slot % 3 == 0) return euint8.unwrap(x[index]);
+        if (slot % 3 == 1) return euint8.unwrap(y[index]);
+        return euint8.unwrap(hp[index]);
+    }
+
+    function _replayHandle(Transcript storage transcript, uint256 round, uint8 slot) private view returns (bytes32) {
+        if (round == 0) return _triple(transcript.postX, transcript.postY, transcript.postHP, slot);
+        if (slot < 18) return _triple(transcript.preX, transcript.preY, transcript.preHP, slot);
+        if (slot < 24) return euint8.unwrap(transcript.actions[slot - 18]);
+        if (slot < 42) return _triple(transcript.postX, transcript.postY, transcript.postHP, slot - 24);
+        return euint8.unwrap(transcript.outcome);
+    }
+
+    function getReplayHandles(uint256 id, uint256 round, uint8 start, uint8 count) public view returns (bytes32[] memory handles) {
+        Transcript storage transcript = _replayRange(id, round, start, count);
+        handles = new bytes32[](count);
+        for (uint8 i; i < count; ++i) handles[i] = _replayHandle(transcript, round, start + i);
+    }
+
+    function _batchMask(uint8 start, uint8 count) private pure returns (uint64) {
+        return ((uint64(1) << count) - 1) << start;
+    }
+
+    function requestReplayReveal(uint256 id, uint256 round, uint8 start, uint8 count) external {
+        Transcript storage transcript = _replayRange(id, round, start, count);
+        uint64 mask = _batchMask(start, count);
+        uint64 unrevealed = mask & ~transcript.revealedMask;
+        if (unrevealed == 0) revert AlreadyRevealed();
+        transcript.revealedMask |= mask;
+        for (uint8 i; i < count; ++i) {
+            if ((unrevealed & (uint64(1) << (start + i))) != 0) {
+                FHE.makePubliclyDecryptable(euint8.wrap(_replayHandle(transcript, round, start + i)));
+            }
+        }
+        emit ReplayRequested(id, round, start, count);
+    }
+
+    function _uniqueReplayHandles(uint256 id, uint256 round, uint8 start, uint8 count) private view returns (bytes32[] memory unique) {
+        bytes32[] memory handles = getReplayHandles(id, round, start, count);
+        bytes32[12] memory buffer;
+        uint8 length;
+        for (uint8 i; i < count; ++i) {
+            bool found;
+            for (uint8 j; j < length; ++j) {
+                if (buffer[j] == handles[i]) { found = true; break; }
+            }
+            if (!found) buffer[length++] = handles[i];
+        }
+        unique = new bytes32[](length);
+        for (uint8 i; i < length; ++i) unique[i] = buffer[i];
+    }
+
+    function verifyReplayBatch(uint256 id, uint256 round, uint8 start, uint8 count, bytes calldata cleartexts, bytes calldata proof) external returns (bool) {
+        Transcript storage transcript = _replayRange(id, round, start, count);
+        uint64 mask = _batchMask(start, count);
+        if ((transcript.revealedMask & mask) != mask) revert NotRevealed();
+        bytes32[] memory handles = _uniqueReplayHandles(id, round, start, count);
+        if (cleartexts.length != handles.length * 32) revert InvalidCleartext();
+        FHE.checkSignatures(handles, cleartexts, proof);
+        emit ReplayVerified(id, round, start, count, keccak256(cleartexts));
+        return true;
     }
 
     function _grant(euint8 handle, address player) private {
@@ -421,6 +562,7 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         Arena storage arena = _arena(id);
         if (arena.phase == Phase.Cancelled || arena.phase == Phase.Finished || arena.phase == Phase.Draw) revert InvalidPhase();
         if (block.timestamp < arena.lastTransition + INACTIVITY_WINDOW) revert Deadline();
+        _captureCancellation(id, arena);
         arena.phase = Phase.Cancelled;
         emit ArenaCancelled(id);
     }
