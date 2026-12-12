@@ -1,14 +1,18 @@
 {
   "0": "EphirumArena",
-  "1": "character.ts",
   "3": "zama/package.json",
-  "8": "Character",
-  "10": "_arena",
-  "21": "_replayRange",
+  "7": "CombatHarness",
+  "10": "devDependencies",
+  "14": "hardhat.config.ts",
+  "21": "TransactionTracker",
   "26": "createReplayReader",
-  "34": "_stage",
-  "37": "confirmJoin",
-  "42": "Deadline",
-  "44": "fixture",
-  "45": "escrow-security.test.ts"
+  "29": "fixture",
+  "31": "scripts",
+  "34": "fixture",
+  "37": "memoryStorage",
+  "38": "view-reader.ts",
+  "39": "submission.test.ts",
+  "41": "arena-actions.test.ts",
+  "42": "directories",
+  "46": "ref_node_assert"
 }
