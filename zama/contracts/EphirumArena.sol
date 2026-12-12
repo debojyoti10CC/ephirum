@@ -1,20 +1,22 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
-import {FHE, euint64, ebool} from "@fhevm/solidity/lib/FHE.sol";
+import {FHE, euint8, euint64, ebool} from "@fhevm/solidity/lib/FHE.sol";
 import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
-/// @notice Phase 1 lobby escrow. Gameplay/start/payout are intentionally not implemented yet.
+/// @notice Development escrow and confidential spawn spine. Combat/payout are not implemented.
 contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
     uint8 public constant PLAYER_COUNT = 6;
     uint64 public constant ENTRY_AMOUNT = 10_000_000;
     uint256 public constant LOBBY_WINDOW = 15 minutes;
+    uint256 public constant INACTIVITY_WINDOW = 24 hours;
+    uint256 public constant PLANNING_WINDOW = 90 seconds;
     IERC7984 public immutable token;
     uint256 public arenaCount;
 
-    enum Phase { Lobby, Cancelled }
+    enum Phase { Lobby, Cancelled, Planning }
     struct Seat {
         address player;
         euint64 receipt;
@@ -25,12 +27,18 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
     }
     struct Arena {
         uint256 deadline;
+        uint256 lastTransition;
+        uint256 planningDeadline;
+        euint8[6] x;
+        euint8[6] y;
+        euint8[6] hp;
         Phase phase;
         uint8 seats;
         Seat[6] players;
     }
     mapping(uint256 => Arena) private arenas;
 
+    error NotFunded();
     error InvalidToken();
     error InvalidArena();
     error InvalidPhase();
@@ -39,6 +47,7 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
     error AlreadyJoined();
     error AlreadyConfirmed();
     error NotEntitled();
+    event ArenaStarted(uint256 indexed arenaId, uint256 planningDeadline);
     event ArenaCreated(uint256 indexed arenaId, uint256 deadline);
     event JoinRequested(uint256 indexed arenaId, uint8 indexed seat, address indexed player);
     event JoinConfirmed(uint256 indexed arenaId, uint8 indexed seat, bool funded);
@@ -53,6 +62,7 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
     function createArena() external returns (uint256 id) {
         id = ++arenaCount;
         arenas[id].deadline = block.timestamp + LOBBY_WINDOW;
+        arenas[id].lastTransition = block.timestamp;
         emit ArenaCreated(id, arenas[id].deadline);
     }
 
@@ -92,6 +102,58 @@ contract EphirumArena is ZamaEthereumConfig, ReentrancyGuard {
         seat.confirmed = true;
         seat.funded = success;
         emit JoinConfirmed(id, index, success);
+    }
+
+    function startArena(uint256 id) external {
+        Arena storage arena = _arena(id);
+        if (arena.phase != Phase.Lobby) revert InvalidPhase();
+        if (block.timestamp >= arena.deadline) revert Deadline();
+        if (arena.seats != PLAYER_COUNT) revert NotFunded();
+        for (uint8 i; i < PLAYER_COUNT; ++i) {
+            if (!arena.players[i].funded) revert NotFunded();
+        }
+        arena.phase = Phase.Planning;
+        arena.lastTransition = block.timestamp;
+        arena.planningDeadline = block.timestamp + PLANNING_WINDOW;
+        for (uint8 i; i < PLAYER_COUNT; ++i) {
+            uint8 column = i % 3;
+            uint8 width = column == 2 ? 4 : 2;
+            arena.x[i] = FHE.add(FHE.randEuint8(width), column * 2);
+            arena.y[i] = FHE.add(FHE.randEuint8(4), i < 3 ? uint8(0) : uint8(4));
+            // Keep per-seat HP handles distinct; never share ACL-granted trivial constants.
+            arena.hp[i] = FHE.add(FHE.sub(arena.x[i], arena.x[i]), 3);
+            FHE.allowThis(arena.x[i]);
+            FHE.allowThis(arena.y[i]);
+            FHE.allowThis(arena.hp[i]);
+            address player = arena.players[i].player;
+            FHE.allow(arena.x[i], player);
+            FHE.allow(arena.y[i], player);
+            FHE.allow(arena.hp[i], player);
+        }
+        emit ArenaStarted(id, arena.planningDeadline);
+    }
+
+    /// @notice Own initial state only; not the completed masked enemy-view interface.
+    function getSpawnView(uint256 id) external view returns (euint8 x, euint8 y, euint8 hp) {
+        Arena storage arena = _arena(id);
+        if (arena.planningDeadline == 0) revert InvalidPhase();
+        for (uint8 i; i < arena.seats; ++i) {
+            if (arena.players[i].player == msg.sender) return (arena.x[i], arena.y[i], arena.hp[i]);
+        }
+        revert NotEntitled();
+    }
+
+    function getMatchTiming(uint256 id) external view returns (uint256 planningDeadline, uint256 recoveryDeadline) {
+        Arena storage arena = _arena(id);
+        return (arena.planningDeadline, arena.lastTransition + INACTIVITY_WINDOW);
+    }
+
+    function recoverInactiveArena(uint256 id) external {
+        Arena storage arena = _arena(id);
+        if (arena.phase != Phase.Lobby && arena.phase != Phase.Planning) revert InvalidPhase();
+        if (block.timestamp < arena.lastTransition + INACTIVITY_WINDOW) revert Deadline();
+        arena.phase = Phase.Cancelled;
+        emit ArenaCancelled(id);
     }
 
     function cancelExpiredLobby(uint256 id) external {
