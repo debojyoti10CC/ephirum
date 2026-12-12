@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 670 nodes · 1049 edges · 41 communities (34 shown, 7 thin omitted)
+- 670 nodes · 1053 edges · 38 communities (32 shown, 6 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 12 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c58f0bf0`
+- Built from commit: `22a6bf5c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,7 +28,6 @@
 - _arena
 - compilerOptions
 - combat.test.ts
-- main.ts
 - RoundState
 - overrides
 - Phase
@@ -48,11 +47,9 @@
 - confirmJoin
 - replay-checker.test.ts
 - WalletSession
-- textures.ts
 - verifyReplay
 - createReplayReader
 - replay-reader.ts
-- .constructor
 - submission.test.ts
 - Deadline
 
@@ -75,23 +72,23 @@
   zama/contracts/test/ArenaEngineHarness.sol → zama/contracts/EphirumArena.sol
 - `prepareView()` --calls--> `maskEnemy()`  [EXTRACTED]
   zama/contracts/EphirumArena.sol → zama/contracts/EncryptedVisibility.sol
-- `paintFace()` --calls--> `px()`  [EXTRACTED]
-  app/src/game/character.ts → app/src/game/textures.ts
-- `paintFace()` --calls--> `rng()`  [EXTRACTED]
-  app/src/game/character.ts → app/src/game/textures.ts
+- `submitAction()` --calls--> `normalize()`  [EXTRACTED]
+  zama/contracts/EphirumArena.sol → zama/contracts/EncryptedActions.sol
+- `revealAndVerify()` --calls--> `createReplayReader()`  [EXTRACTED]
+  zama/test/engine.test.ts → zama/lib/replay-reader.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (41 total, 7 thin omitted)
+## Communities (38 total, 6 thin omitted)
 
 ### Community 0 - "EphirumArena"
 Cohesion: 0.12
 Nodes (20): EphirumArena, constructor(), AlreadyPrepared, InvalidToken, ArenaCreated, PlanningOpened, ViewPrepared, createArena() (+12 more)
 
 ### Community 1 - "character.ts"
-Cohesion: 0.13
-Nodes (17): AXE_ROWS, CAPES, Face, FACES, faceSize(), HAMMER_ROWS, HATS, materialsFor() (+9 more)
+Cohesion: 0.07
+Nodes (43): AXE_ROWS, CAPES, box(), limb(), Face, FACES, faceSize(), HAMMER_ROWS (+35 more)
 
 ### Community 2 - "EphirumArena.sol"
 Cohesion: 0.06
@@ -199,11 +196,7 @@ Nodes (21): REPLAY_PHASE, ReplayBatch, ReplayRecord, ReplayStatus, TranscriptInf
 
 ### Community 33 - "WalletSession"
 Cohesion: 0.10
-Nodes (9): checkDeploymentPresence(), PublicConfig, readPublicConfig(), SEPOLIA_CHAIN_ID, WalletProvider, WalletSession, WalletState, env (+1 more)
-
-### Community 34 - "textures.ts"
-Cohesion: 0.18
-Nodes (16): bricks(), cache, iconCache, ICONS, LOOT_ICONS, makeTexture(), noise(), Paint (+8 more)
+Nodes (10): checkDeploymentPresence(), PublicConfig, readPublicConfig(), SEPOLIA_CHAIN_ID, WalletProvider, WalletSession, WalletState, root (+2 more)
 
 ### Community 35 - "verifyReplay"
 Cohesion: 0.31
@@ -213,10 +206,6 @@ Nodes (14): assert(), assertValidReader(), assertWorldStatesEqual(), indexDocume
 Cohesion: 0.19
 Nodes (8): ethers, MAX_REPLAY_BATCH_SIZE, MAX_REPLAY_ROUND, PublicReplayDecryption, readVerifiedReplay(), ReplayDocument, ReplayReader, ethers@6.17.0
 
-### Community 38 - ".constructor"
-Cohesion: 0.27
-Nodes (10): box(), limb(), makeAxe(), makeBow(), makeHammer(), makeSpear(), makeSword(), nameTag() (+2 more)
-
 ### Community 40 - "Deadline"
 Cohesion: 0.29
 Nodes (8): Deadline, NotFunded, ArenaCancelled, SpawnsGenerated, cancelExpiredLobby(), _captureCancellation(), recoverInactiveArena(), startArena()
@@ -224,7 +213,7 @@ Nodes (8): Deadline, NotFunded, ArenaCancelled, SpawnsGenerated, cancelExpiredLo
 ## Knowledge Gaps
 - **9 isolated node(s):** `AwaitingOutcome`, `Cancelled`, `Draw`, `Finished`, `Lobby` (+4 more)
   These have ≤1 connection - possible missing edges. (Counts symbols only; 325 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -240,6 +229,6 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `CombatHarness` connect `CombatHarness` to `EphirumArena.sol`, `RoundState`?**
   _High betweenness centrality (0.048) - this node is a cross-community bridge._
 - **Should `character.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.1286549707602339 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06972789115646258 - nodes in this community are weakly interconnected._
 - **Why does `chai` connect `hardhat` to `replay-checker.test.ts`, `zama/package.json`, `createReplayReader`, `submission.test.ts`, `abi-export.test.ts`, `combat.test.ts`, `actions.test.ts`, `escrow-operators.test.ts`, `visibility.test.ts`?**
   _High betweenness centrality (0.033) - this node is a cross-community bridge._

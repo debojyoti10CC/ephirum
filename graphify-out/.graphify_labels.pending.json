@@ -1,9 +1,3 @@
 {
-  "0": "EphirumArena",
-  "7": "CombatHarness",
-  "11": "_arena",
-  "21": "_replayRange",
-  "29": "_stage",
-  "31": "confirmJoin",
-  "40": "Deadline"
+  "1": "character.ts"
 }

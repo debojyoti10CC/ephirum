@@ -27,12 +27,21 @@
       "app_src_game_character",
       "app_src_game_character_axe_rows",
       "app_src_game_character_capes",
+      "app_src_game_character_character_constructor",
+      "app_src_game_character_character_constructor_box_dd7daf4a836f",
+      "app_src_game_character_character_constructor_limb_796737e11eec",
       "app_src_game_character_face",
       "app_src_game_character_faces",
       "app_src_game_character_facesize",
       "app_src_game_character_hammer_rows",
       "app_src_game_character_hats",
+      "app_src_game_character_makeaxe",
+      "app_src_game_character_makebow",
+      "app_src_game_character_makehammer",
+      "app_src_game_character_makespear",
+      "app_src_game_character_makesword",
       "app_src_game_character_materialsfor",
+      "app_src_game_character_nametag",
       "app_src_game_character_packlook",
       "app_src_game_character_paintface",
       "app_src_game_character_paintface_fill_571d8f62408d",
@@ -42,7 +51,28 @@
       "app_src_game_character_skins",
       "app_src_game_character_spear_rows",
       "app_src_game_character_sword_rows",
-      "app_src_game_character_vary"
+      "app_src_game_character_unpacklook",
+      "app_src_game_character_vary",
+      "app_src_game_character_voxelitem",
+      "app_src_game_textures",
+      "app_src_game_textures_bricks",
+      "app_src_game_textures_cache",
+      "app_src_game_textures_icon",
+      "app_src_game_textures_iconcache",
+      "app_src_game_textures_icons",
+      "app_src_game_textures_loot_icons",
+      "app_src_game_textures_maketexture",
+      "app_src_game_textures_noise",
+      "app_src_game_textures_paint",
+      "app_src_game_textures_px",
+      "app_src_game_textures_rng",
+      "app_src_game_textures_shade",
+      "app_src_game_textures_sword",
+      "app_src_game_textures_tex",
+      "app_src_game_textures_theme",
+      "app_src_game_textures_themes",
+      "app_src_game_textures_themetextures",
+      "app_src_game_textures_themetextures_k_a3838e46e333"
     ],
     "2": [
       "home_ahir_projects_ephirum_zama_contracts_fhevm_solidity_config_zamaconfig_sol",
@@ -375,11 +405,6 @@
       "zama_test_combat_test_outcomecase",
       "zama_test_combat_test_sixnumbers"
     ],
-    "14": [
-      "app_src_main",
-      "app_src_main_root",
-      "ref:stylesheet:app/src/ui/style.css"
-    ],
     "15": [
       "zama_contracts_test_combatharness_contract_combatharness_struct_roundstate_roundstate",
       "zama_contracts_test_combatharness_contract_combatharness_struct_roundstate_roundstate_field_actions",
@@ -646,6 +671,8 @@
       "app_src_lib_zama_wallet_session_walletsession_snapshot",
       "app_src_lib_zama_wallet_session_walletsession_switchtosepolia",
       "app_src_lib_zama_wallet_session_walletstate",
+      "app_src_main",
+      "app_src_main_root",
       "app_test_config_test",
       "app_test_config_test_env",
       "app_test_wallet_session_test",
@@ -654,29 +681,9 @@
       "app_test_wallet_session_test_fixture_emit_fea81e52903a",
       "app_test_wallet_session_test_fixture_reject_d918d76d8ce0",
       "app_test_wallet_session_test_fixture_setchain_03e08dcf67df",
+      "ref:stylesheet:app/src/ui/style.css",
       "ref_node_assert",
       "ref_node_test"
-    ],
-    "34": [
-      "app_src_game_textures",
-      "app_src_game_textures_bricks",
-      "app_src_game_textures_cache",
-      "app_src_game_textures_icon",
-      "app_src_game_textures_iconcache",
-      "app_src_game_textures_icons",
-      "app_src_game_textures_loot_icons",
-      "app_src_game_textures_maketexture",
-      "app_src_game_textures_noise",
-      "app_src_game_textures_paint",
-      "app_src_game_textures_px",
-      "app_src_game_textures_rng",
-      "app_src_game_textures_shade",
-      "app_src_game_textures_sword",
-      "app_src_game_textures_tex",
-      "app_src_game_textures_theme",
-      "app_src_game_textures_themes",
-      "app_src_game_textures_themetextures",
-      "app_src_game_textures_themetextures_k_a3838e46e333"
     ],
     "35": [
       "zama_lib_replay_assert",
@@ -724,19 +731,6 @@
       "zama_lib_replay_replayreader_verifyreplaybatch",
       "zama_package_dependencies_ethers"
     ],
-    "38": [
-      "app_src_game_character_character_constructor",
-      "app_src_game_character_character_constructor_box_dd7daf4a836f",
-      "app_src_game_character_character_constructor_limb_796737e11eec",
-      "app_src_game_character_makeaxe",
-      "app_src_game_character_makebow",
-      "app_src_game_character_makehammer",
-      "app_src_game_character_makespear",
-      "app_src_game_character_makesword",
-      "app_src_game_character_nametag",
-      "app_src_game_character_unpacklook",
-      "app_src_game_character_voxelitem"
-    ],
     "39": [
       "zama_test_submission_test",
       "zama_test_submission_test_fixture",
@@ -755,7 +749,7 @@
   },
   "cohesion": {
     "0": 0.12380952380952381,
-    "1": 0.1286549707602339,
+    "1": 0.06972789115646258,
     "2": 0.06025369978858351,
     "3": 0.059800664451827246,
     "4": 0.07661290322580645,
@@ -768,7 +762,6 @@
     "11": 0.14736842105263157,
     "12": 0.15384615384615385,
     "13": 0.15384615384615385,
-    "14": 0.6666666666666666,
     "15": 0.16666666666666666,
     "16": 0.16666666666666666,
     "17": 0.2,
@@ -787,12 +780,10 @@
     "30": 0.07692307692307693,
     "31": 0.25,
     "32": 0.11375661375661375,
-    "33": 0.10483870967741936,
-    "34": 0.17543859649122806,
+    "33": 0.09747899159663866,
     "35": 0.3142857142857143,
     "36": 0.16666666666666666,
     "37": 0.19230769230769232,
-    "38": 0.2727272727272727,
     "39": 0.6666666666666666,
     "40": 0.2857142857142857
   },
@@ -883,22 +874,22 @@
       "why": "bridges separate communities"
     },
     {
-      "source": "paintFace()",
-      "target": "px()",
+      "source": "submitAction()",
+      "target": "normalize()",
       "source_files": [
-        "app/src/game/character.ts",
-        "app/src/game/textures.ts"
+        "zama/contracts/EphirumArena.sol",
+        "zama/contracts/EncryptedActions.sol"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
       "why": "bridges separate communities"
     },
     {
-      "source": "paintFace()",
-      "target": "rng()",
+      "source": "revealAndVerify()",
+      "target": "createReplayReader()",
       "source_files": [
-        "app/src/game/character.ts",
-        "app/src/game/textures.ts"
+        "zama/test/engine.test.ts",
+        "zama/lib/replay-reader.ts"
       ],
       "confidence": "EXTRACTED",
       "relation": "calls",
@@ -934,7 +925,7 @@
     {
       "type": "low_cohesion",
       "question": "Should `character.ts` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.1286549707602339 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.06972789115646258 - nodes in this community are weakly interconnected."
     },
     {
       "type": "bridge_node",
