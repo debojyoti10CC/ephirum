@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 704 nodes · 1118 edges · 40 communities (35 shown, 5 thin omitted)
+- 714 nodes · 1132 edges · 45 communities (39 shown, 6 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 16 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3c3a24ea`
+- Built from commit: `2231edfd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -25,7 +25,7 @@
 - Character
 - hardhat
 - abi-export.test.ts
-- MockReplayReader
+- _arena
 - compilerOptions
 - combat.test.ts
 - EncryptedCombat
@@ -50,10 +50,15 @@
 - WalletSession
 - .constructor
 - verifyReplay
-- fixture
+- _replayRange
 - replay-reader.ts
 - escrow-security.test.ts
 - outcome
+- _stage
+- TransactionTracker
+- confirmJoin
+- Deadline
+- engine.test.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `EphirumArena` - 95 edges
@@ -74,19 +79,19 @@
   zama/contracts/test/ArenaEngineHarness.sol → zama/contracts/EphirumArena.sol
 - `prepareView()` --calls--> `maskEnemy()`  [EXTRACTED]
   zama/contracts/EphirumArena.sol → zama/contracts/EncryptedVisibility.sol
-- `resolveDamage()` --calls--> `applyDamage()`  [EXTRACTED]
-  zama/contracts/EphirumArena.sol → zama/contracts/EncryptedCombat.sol
-- `resolveDamage()` --calls--> `hit()`  [EXTRACTED]
-  zama/contracts/EphirumArena.sol → zama/contracts/EncryptedCombat.sol
+- `paintFace()` --calls--> `px()`  [EXTRACTED]
+  app/src/game/character.ts → app/src/game/textures.ts
+- `paintFace()` --calls--> `rng()`  [EXTRACTED]
+  app/src/game/character.ts → app/src/game/textures.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (40 total, 5 thin omitted)
+## Communities (45 total, 6 thin omitted)
 
 ### Community 0 - "EphirumArena"
-Cohesion: 0.05
-Nodes (87): EphirumArena, constructor(), AlreadyConfirmed, AlreadyJoined, AlreadyPrepared, AlreadyResolved, AlreadyRevealed, AlreadySubmitted (+79 more)
+Cohesion: 0.12
+Nodes (20): EphirumArena, constructor(), AlreadyPrepared, InvalidToken, ArenaCreated, PlanningOpened, ViewPrepared, createArena() (+12 more)
 
 ### Community 1 - "character.ts"
 Cohesion: 0.13
@@ -98,7 +103,7 @@ Nodes (17): EncryptedVisibility, _absDiff(), maskEnemy(), HIDDEN_COORD, VISIBILI
 
 ### Community 3 - "zama/package.json"
 Cohesion: 0.06
-Nodes (42): @fhevm/solidity, @nomicfoundation/hardhat-chai-matchers, @nomicfoundation/hardhat-ethers, @openzeppelin/confidential-contracts, @openzeppelin/contracts, solc, ts-node, @types/chai (+34 more)
+Nodes (43): @fhevm/solidity, @nomicfoundation/hardhat-chai-matchers, @nomicfoundation/hardhat-ethers, @openzeppelin/confidential-contracts, @openzeppelin/contracts, solc, ts-node, @types/chai (+35 more)
 
 ### Community 4 - "EncryptedActions"
 Cohesion: 0.08
@@ -118,15 +123,15 @@ Nodes (14): CombatHarness, AlreadyResolved, InvalidSeat, NotAllResolved, NotInit
 
 ### Community 9 - "hardhat"
 Cohesion: 0.18
-Nodes (7): chai, @fhevm/hardhat-plugin, hardhat, @fhevm/hardhat-plugin@0.4.2, fixture(), fixture(), fixture()
+Nodes (6): chai, @fhevm/hardhat-plugin, hardhat, fixture(), fixture(), fixture()
 
 ### Community 10 - "abi-export.test.ts"
 Cohesion: 0.21
 Nodes (5): main(), Metrics, contracts, exportAbis(), names
 
-### Community 11 - "MockReplayReader"
-Cohesion: 0.25
-Nodes (4): ReplayStatus, TranscriptInfo, MockReplayReader, StoredMockRound
+### Community 11 - "_arena"
+Cohesion: 0.15
+Nodes (20): AlreadySubmitted, InvalidArena, InvalidPhase, NotEntitled, ActionSubmitted, PrizeClaimed, RefundClaimed, _arena() (+12 more)
 
 ### Community 12 - "compilerOptions"
 Cohesion: 0.14
@@ -180,10 +185,6 @@ Nodes (7): Seat, confirmed, funded, fundingSuccess, player, receipt, refunded
 Cohesion: 0.29
 Nodes (7): View, enemyVisible, enemyXOr255, enemyYOr255, ownHP, ownX, ownY
 
-### Community 26 - "createReplayReader"
-Cohesion: 0.17
-Nodes (3): createReplayReader(), fixture(), revealAndVerify()
-
 ### Community 28 - "vercel.json"
 Cohesion: 0.40
 Nodes (4): buildCommand, framework, outputDirectory, rewrites
@@ -193,16 +194,16 @@ Cohesion: 0.29
 Nodes (8): _canAttack(), hit(), _decodeFour(), evaluateApplyDamage(), evaluateHit(), evaluatePairCombat(), _grantDerived(), _incomingForTarget()
 
 ### Community 30 - "replay.ts"
-Cohesion: 0.10
-Nodes (20): abiCoder, ABORTED_HANDLE_COUNT, ATTACK_ACTION, ATTACK_RANGE, COMPLETE_HANDLE_COUNT, INITIAL_HANDLE_COUNT, INITIAL_HP, MAX_COORD (+12 more)
+Cohesion: 0.08
+Nodes (25): abiCoder, ABORTED_HANDLE_COUNT, ATTACK_ACTION, ATTACK_RANGE, COMPLETE_HANDLE_COUNT, computeMovedCoords(), computeOutcome(), computePostHP() (+17 more)
 
 ### Community 31 - "PairCombatResult"
 Cohesion: 0.40
 Nodes (5): PairCombatResult, hitAtoB, hitBtoA, postHPA, postHPB
 
 ### Community 32 - "replay-checker.test.ts"
-Cohesion: 0.16
-Nodes (17): REPLAY_PHASE, ReplayBatch, ReplayRecord, abiCoder, buildCompleteMatchFixture(), chunkValuesIntoBatches(), flattenTriples(), fullMask() (+9 more)
+Cohesion: 0.11
+Nodes (21): REPLAY_PHASE, ReplayBatch, ReplayRecord, ReplayStatus, TranscriptInfo, abiCoder, buildCompleteMatchFixture(), chunkValuesIntoBatches() (+13 more)
 
 ### Community 33 - "WalletSession"
 Cohesion: 0.06
@@ -213,33 +214,53 @@ Cohesion: 0.27
 Nodes (10): box(), limb(), makeAxe(), makeBow(), makeHammer(), makeSpear(), makeSword(), nameTag() (+2 more)
 
 ### Community 35 - "verifyReplay"
-Cohesion: 0.24
-Nodes (17): assert(), assertValidReader(), assertWorldStatesEqual(), computeMovedCoords(), computeOutcome(), computePostHP(), fullMask(), indexDocumentRecords() (+9 more)
+Cohesion: 0.42
+Nodes (12): assert(), assertValidReader(), assertWorldStatesEqual(), indexDocumentRecords(), isRecordObject(), isSafeIntInRange(), validateActions(), validateInitialSpawns() (+4 more)
+
+### Community 36 - "_replayRange"
+Cohesion: 0.13
+Nodes (19): AlreadyRevealed, InvalidCleartext, NoTranscript, NotRevealed, ReplayBounds, ReplayRequested, ReplayVerified, _batchMask() (+11 more)
 
 ### Community 37 - "replay-reader.ts"
-Cohesion: 0.19
-Nodes (8): MAX_REPLAY_BATCH_SIZE, MAX_REPLAY_ROUND, normalizeArenaId(), PublicReplayDecryption, readVerifiedReplay(), ReplayDocument, ReplayReader, ReplayVerificationError
+Cohesion: 0.17
+Nodes (9): MAX_REPLAY_BATCH_SIZE, MAX_REPLAY_ROUND, normalizeArenaId(), PublicReplayDecryption, readVerifiedReplay(), ReplayDocument, ReplayReader, ReplayVerificationError (+1 more)
 
 ### Community 39 - "outcome"
 Cohesion: 0.67
 Nodes (3): outcome(), _decodeSix(), evaluateOutcome()
 
+### Community 40 - "_stage"
+Cohesion: 0.24
+Nodes (12): AlreadyResolved, InvalidOutcome, NotReady, WrongRound, OutcomeFinalized, ResolutionStage, finalizeRound(), resolveDamage() (+4 more)
+
+### Community 41 - "TransactionTracker"
+Cohesion: 0.27
+Nodes (3): PendingTransaction, SubmittedTransaction, TransactionTracker
+
+### Community 42 - "confirmJoin"
+Cohesion: 0.25
+Nodes (8): AlreadyConfirmed, AlreadyJoined, InvalidSeat, JoinConfirmed, JoinRequested, confirmJoin(), getFundingHandle(), requestJoin()
+
+### Community 43 - "Deadline"
+Cohesion: 0.29
+Nodes (8): Deadline, NotFunded, ArenaCancelled, SpawnsGenerated, cancelExpiredLobby(), _captureCancellation(), recoverInactiveArena(), startArena()
+
 ## Knowledge Gaps
 - **9 isolated node(s):** `AwaitingOutcome`, `Cancelled`, `Draw`, `Finished`, `Lobby` (+4 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 338 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 341 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `EphirumArena` connect `EphirumArena` to `EphirumArena.sol`, `Arena`, `Phase`, `Transcript`, `Seat`, `View`?**
-  _High betweenness centrality (0.126) - this node is a cross-community bridge._
+- **Why does `EphirumArena` connect `EphirumArena` to `EphirumArena.sol`, `_replayRange`, `Arena`, `_stage`, `confirmJoin`, `_arena`, `Deadline`, `Phase`, `Transcript`, `Seat`, `View`?**
+  _High betweenness centrality (0.123) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `verifyReplay()` (e.g. with `.getReplayStatus()` and `.getTranscriptInfo()`) actually correct?**
   _`verifyReplay()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `AwaitingOutcome`, `Cancelled`, `Draw` to the rest of the system?**
   _9 weakly-connected nodes found - possible missing edges._
 - **Should `EphirumArena` be split into smaller, more focused modules?**
-  _Cohesion score 0.052507836990595615 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12380952380952381 - nodes in this community are weakly interconnected._
 - **Why does `@zama-fhe/sdk` connect `app/package.json` to `WalletSession`?**
   _High betweenness centrality (0.108) - this node is a cross-community bridge._
 - **Should `character.ts` be split into smaller, more focused modules?**

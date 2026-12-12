@@ -1,11 +1,11 @@
 {
   "0": "EphirumArena",
-  "7": "CombatHarness",
-  "14": "EncryptedCombat",
+  "11": "_arena",
   "26": "createReplayReader",
-  "29": "hit",
-  "31": "PairCombatResult",
-  "36": "fixture",
-  "38": "escrow-security.test.ts",
-  "39": "outcome"
+  "36": "_replayRange",
+  "40": "_stage",
+  "41": "TransactionTracker",
+  "42": "confirmJoin",
+  "43": "Deadline",
+  "44": "engine.test.ts"
 }
