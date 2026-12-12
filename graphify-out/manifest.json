@@ -1,9 +1,9 @@
 {
   "app/package.json": {
-    "mtime": 1797105825.529717,
-    "seen": 1797105941.9396405,
-    "ast_hash": "0e5cb289d75dee38e5aa0ed33b0f79d5",
-    "semantic_hash": "0e5cb289d75dee38e5aa0ed33b0f79d5"
+    "mtime": 1797115536.6861184,
+    "seen": 1797115645.924886,
+    "ast_hash": "2efbae507eeeb9ea5fd621ab49da4912",
+    "semantic_hash": ""
   },
   "app/src/game/character.ts": {
     "mtime": 1797104138.649647,
@@ -121,9 +121,9 @@
     "semantic_hash": ""
   },
   "implement-stage/ASSUMPTIONS.md": {
-    "mtime": 1797111746.1960433,
-    "seen": 1797112569.0664482,
-    "ast_hash": "b01e92b3e1f3e4cab21d426c86839662",
+    "mtime": 1797115494.89904,
+    "seen": 1797115645.925004,
+    "ast_hash": "70312acd463fc2f50d1a77c6ab42ae5b",
     "semantic_hash": ""
   },
   "zama/contracts/EphirumArena.sol": {
@@ -402,6 +402,24 @@
     "mtime": 1797115296.6471884,
     "seen": 1797115316.8741071,
     "ast_hash": "fe15684cf0bacb626f87f09a9cc70a65",
+    "semantic_hash": ""
+  },
+  "app/src/lib/zama/fhe-client.ts": {
+    "mtime": 1797115598.0101807,
+    "seen": 1797115645.924908,
+    "ast_hash": "04a6ff68a0e25b5dcccea5f7420f7e67",
+    "semantic_hash": ""
+  },
+  "app/test/fhe-client.test.ts": {
+    "mtime": 1797115579.9111683,
+    "seen": 1797115645.9249167,
+    "ast_hash": "dc43f70049d88b9b6da2a75ff7a16abd",
+    "semantic_hash": ""
+  },
+  "docs/browser-sdk-evidence.md": {
+    "mtime": 1797115636.945191,
+    "seen": 1797115645.924984,
+    "ast_hash": "12c90f5094cda06bc705a427d08003dc",
     "semantic_hash": ""
   }
 }
