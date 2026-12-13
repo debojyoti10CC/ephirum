@@ -24,9 +24,9 @@
     "semantic_hash": "a8e7947bec1f3438bc59618d188a1f48"
   },
   "app/src/main.ts": {
-    "mtime": 1797119005.6167538,
-    "seen": 1797119129.6631856,
-    "ast_hash": "5aec556d3ba4c8b4fba28a3b0e87f3b6",
+    "mtime": 1797140755.2411008,
+    "seen": 1797140799.4826365,
+    "ast_hash": "7f5147f9975da6664d31bf12a6870f71",
     "semantic_hash": ""
   },
   "app/src/ui/style.css": {
@@ -241,9 +241,9 @@
     "semantic_hash": ""
   },
   "implementation-plan.md": {
-    "mtime": 1797117621.3694313,
-    "seen": 1797117668.5927403,
-    "ast_hash": "c4e39e8fac0f6f8a439f3c99bfaa9401",
+    "mtime": 1797140558.0907044,
+    "seen": 1797140561.4646032,
+    "ast_hash": "efb686af2c78e19d3362fcea40eb0028",
     "semantic_hash": ""
   },
   "zama/test/submission.test.ts": {
@@ -530,9 +530,9 @@
     "semantic_hash": ""
   },
   "docs/acceptance-status.md": {
-    "mtime": 1797117656.9877615,
-    "seen": 1797117668.5927236,
-    "ast_hash": "ee386856653f68f8a384feb781ca16a3",
+    "mtime": 1797140794.9407048,
+    "seen": 1797140799.4827187,
+    "ast_hash": "1fbdc0bbc9243dc4f898868e4742b387",
     "semantic_hash": ""
   },
   "app/src/lib/zama/trusted-deployment.ts": {
@@ -554,27 +554,27 @@
     "semantic_hash": ""
   },
   "app/src/ui/escrow-panel.ts": {
-    "mtime": 1797118992.9079638,
-    "seen": 1797119129.6631873,
-    "ast_hash": "1d8ef85aeadf4d4cdc39ced9d0685a1d",
+    "mtime": 1797140590.9543536,
+    "seen": 1797140631.1628537,
+    "ast_hash": "b03faf264444f2a76b78dbfc2a957bf1",
     "semantic_hash": ""
   },
   "app/src/lib/zama/public-arena.ts": {
-    "mtime": 1797118244.8501012,
-    "seen": 1797118336.6681705,
-    "ast_hash": "dd7e863c135bcb3dbb36f4d8ff327d54",
+    "mtime": 1797140670.6956027,
+    "seen": 1797140712.7142758,
+    "ast_hash": "c7795ba0d07877478c4d5acda79c9a28",
     "semantic_hash": ""
   },
   "app/test/public-arena.test.ts": {
-    "mtime": 1797118316.3977134,
-    "seen": 1797118336.668184,
-    "ast_hash": "3b676daf1ca2a3970fcb1ed51a5b5986",
+    "mtime": 1797140685.7350714,
+    "seen": 1797140712.714292,
+    "ast_hash": "6c160c3c87790005da3749452e42d8d0",
     "semantic_hash": ""
   },
   "app/test/browser/game-lifecycle.test.mjs": {
-    "mtime": 1797119092.8067942,
-    "seen": 1797119129.663193,
-    "ast_hash": "153b15e46ccc516018b1e410313ab93e",
+    "mtime": 1797140779.2742274,
+    "seen": 1797140799.4826458,
+    "ast_hash": "eeca1117166d5cecbb11dda56b799730",
     "semantic_hash": ""
   },
   "app/src/lib/zama/invite.ts": {

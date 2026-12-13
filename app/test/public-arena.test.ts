@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { BaseContract } from "ethers";
-import { readPublicArena } from "../src/lib/zama/public-arena.ts";
+import { describePublicResult, readPublicArena } from "../src/lib/zama/public-arena.ts";
 function fixture() {
   const state={phase:0n,seats:2n,deadline:1000n,players:[`0x${"1".repeat(40)}`,`0x${"2".repeat(40)}`,...Array(4).fill(`0x${"0".repeat(40)}`)],
     funded:[true,false,false,false,false,false],confirmed:[true,false,false,false,false,false],refunded:Array(6).fill(false)};
@@ -30,6 +30,23 @@ test("public phase and result bounds reject malformed/duplicate metadata",async(
     if(kind==="shape")f.planning.submitted=[];
     await assert.rejects(readPublicArena(f.arena,1n));
   }
+});
+test("public terminal outcomes agree with phase and prize status",async()=>{
+  for(const [phase,outcome,claimed] of [[0n,1n,false],[1n,7n,false],[7n,0n,false],[7n,7n,false],[8n,1n,false],[8n,7n,true],[2n,0n,true]]) {
+    const f=fixture();f.state.phase=phase as bigint;f.result.outcome=outcome as bigint;f.result.prizeClaimed=claimed as boolean;
+    await assert.rejects(readPublicArena(f.arena,1n),/Inconsistent/);
+  }
+  for(let winner=1n;winner<=6n;winner++) {
+    const f=fixture();f.state.phase=7n;f.result.outcome=winner;
+    const state=await readPublicArena(f.arena,1n);
+    assert.match(describePublicResult(state),new RegExp(`Winner: seat ${winner-1n}`));
+    assert.match(describePublicResult({...state,prizeClaimed:true}),/already claimed/);
+  }
+  for(const [phase,outcome,description] of [[1n,0n,/Cancelled/],[8n,7n,/Draw/]]) {
+    const f=fixture();f.state.phase=phase as bigint;f.result.outcome=outcome as bigint;
+    assert.match(describePublicResult(await readPublicArena(f.arena,1n)),description as RegExp);
+  }
+  assert.match(describePublicResult(await readPublicArena(fixture().arena,1n)),/No terminal result/);
 });
 test("invalid arena IDs and missing provider fail before RPC",async()=>{
   const f=fixture();await assert.rejects(readPublicArena(f.arena,0n),/ID/);

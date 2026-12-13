@@ -23,6 +23,9 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
       <button type="button" data-action="start">Start funded arena</button>
       <button type="button" data-action="prize">Claim verified prize</button>
       <button type="button" data-action="refund">Claim entitled refund</button>
+      <p>Recovery permanently ends the arena and permits postgame gameplay reveal. The contract enforces expiry/inactivity deadlines; each player must claim their own entitled refund afterward.</p>
+      <button type="button" data-action="cancel">Cancel expired lobby</button>
+      <button type="button" data-action="recover">Recover inactive arena</button>
       <button type="button" data-action="reconcile">Check pending transaction</button>
       <p>Hidden action — one choice per planning round. Bounds stay in place; melee hits all adjacent living opponents after moves.</p>
       <button type="button" data-action="wait">Wait</button>
@@ -61,6 +64,7 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
     mint:c=>c.actions.mint(),authorize:c=>c.actions.authorizeEntry(),revoke:c=>c.actions.revokeEntryAuthorization(),
     create:c=>c.actions.create(),join:(c,id)=>c.actions.join(id),start:(c,id)=>c.actions.start(id),
     prize:(c,id)=>c.actions.claimPrize(id),refund:(c,id)=>c.actions.claimRefund(id),reconcile:c=>c.reconcile(),
+    cancel:(c,id)=>c.actions.cancelExpiredLobby(id),recover:(c,id)=>c.actions.recoverInactive(id),
     confirm:(c,id)=>c.actions.confirmFunding(id,seat()),
     wait:(c,id)=>c.submitChosenAction(id,round(),0),north:(c,id)=>c.submitChosenAction(id,round(),1),
     east:(c,id)=>c.submitChosenAction(id,round(),2),south:(c,id)=>c.submitChosenAction(id,round(),3),
@@ -73,8 +77,8 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
     button.addEventListener("click",async()=>{
       if(busy || !config || !reviewedDeployment || controls.disabled)return;
       const action=button.dataset.action!;
-      if((action==="authorize" || action==="join") && !container.querySelector<HTMLInputElement>("#entry-consent")!.checked) {
-        status.textContent="Read and accept the entry/reveal disclosure before authorizing or depositing.";return;
+      if((action==="authorize" || action==="join" || action==="cancel" || action==="recover") && !container.querySelector<HTMLInputElement>("#entry-consent")!.checked) {
+        status.textContent="Read and accept the entry/reveal disclosure before authorizing, depositing or ending an arena.";return;
       }
       busy=true;const current=generation;refreshState();
       let activeClient: Client | undefined;

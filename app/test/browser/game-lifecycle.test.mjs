@@ -15,18 +15,20 @@ before(async()=>{
   await build({configFile:false,logLevel:"error",plugins:[{
     name:"test-only-reviewed-fixture",
     transform(code,id){
+      if(id.endsWith("/main.ts")) return code.replace("readPublicConfig(import.meta.env)", `readPublicConfig(${JSON.stringify({VITE_SEPOLIA_RPC_URL:"https://unused.invalid",VITE_ARENA_ADDRESS:arena,VITE_TOKEN_ADDRESS:token})})`).replace('import("./lib/zama/public-arena")','import("virtual:test-public-result")');
       if(id.endsWith("/trusted-deployment.ts"))return code.replace(/export const reviewedDeployment[^;]*= null;/,`export const reviewedDeployment = ${JSON.stringify(reviewed)};`);
       if(id.endsWith("/game-client.ts"))return code.replace('from "./fhe-client"','from "virtual:test-fhe-client"').replace('from "./public-arena"','from "virtual:test-public-state"').replace('from "./arena-actions"','from "virtual:test-arena-actions"');
       if(id.endsWith("/escrow-panel.ts"))return code.replace('import("../lib/zama/game-client")','import("virtual:test-game-client")');
     },
     resolveId(id){if(id.startsWith("virtual:test-"))return `\0${id}`;},
     load(id){
+      if(id==="\0virtual:test-public-result")return 'export const PHASE_NAMES=["Lobby"]; export const describePublicResult=()=>"No terminal result"; export const loadPublicArena=()=>globalThis.publicRequest;';
       if(id==="\0virtual:test-game-client")return "export async function openGameClient(){ return globalThis.mockGameClient; }";
       if(id==="\0virtual:test-fhe-client")return "export function createFheClient(){ return globalThis.mockFheClient ?? {dispose(){}}; }";
       if(id==="\0virtual:test-public-state")return "export async function readPublicArena(){ return globalThis.mockReadState(); }";
       if(id==="\0virtual:test-arena-actions")return "export function createArenaActions(){ return globalThis.mockActions ?? {}; }";
     },
-  }],build:{outDir:directory,emptyOutDir:true,lib:{entry:{"game-client":resolve("src/lib/zama/game-client.ts"),"escrow-panel":resolve("src/ui/escrow-panel.ts")},formats:["es"],fileName:(_format,name)=>`${name}.js`}}});
+  }],build:{outDir:directory,emptyOutDir:true,lib:{entry:{"main":resolve("src/main.ts"),"game-client":resolve("src/lib/zama/game-client.ts"),"escrow-panel":resolve("src/ui/escrow-panel.ts")},formats:["es"],fileName:(_format,name)=>`${name}.js`}}});
   server=await preview({configFile:false,build:{outDir:directory},preview:{host:"127.0.0.1",port:0,strictPort:true}});
   base=`http://127.0.0.1:${server.httpServer.address().port}`;browser=await chromium.launch({headless:true});
 });
@@ -130,3 +132,64 @@ test("wallet change during pending join retains unresolved-hash warning",async()
     assert.match(result.message,/Inclusion unresolved/);assert.ok(result.message.includes(result.hash));
   }finally{await page.close();}
 });
+
+for (const action of ["cancel", "recover"]) {
+  test(`${action} recovery requires reveal consent and targets only the selected arena`, async () => {
+    const page = await browser.newPage();
+    try {
+      await page.goto(`${base}/escrow-panel.js`);
+      const result = await page.evaluate(async ({arena, token, action}) => {
+        const {mountEscrowPanel} = await import("/escrow-panel.js");
+        const calls = [];
+        globalThis.mockGameClient = {
+          actions: {
+            cancelExpiredLobby: async id => calls.push(["cancel", String(id)]),
+            recoverInactive: async id => calls.push(["recover", String(id)]),
+          }, tracker: {snapshot: () => null}, dispose() {},
+        };
+        document.body.innerHTML = "<div id='panel'></div>";
+        const panel = mountEscrowPanel(document.querySelector("#panel"),
+          {rpcUrl:"https://unused.invalid", arenaAddress:arena, tokenAddress:token},
+          {on(){}, removeListener(){}}, {snapshot:()=>({chainId:"0xaa36a7"})}, () => 42n);
+        const button = document.querySelector(`[data-action="${action}"]`);
+        button.click();
+        const blocked = document.querySelector("#escrow-status").textContent;
+        const before = calls.length;
+        document.querySelector("#entry-consent").checked = true;
+        button.click();
+        for(let i=0;i<100 && !document.querySelector("#escrow-status").textContent.startsWith("Request confirmed");i++)
+          await new Promise(done => setTimeout(done, 10));
+        const status = document.querySelector("#escrow-status").textContent;
+        panel.dispose();
+        return {before, blocked, calls, status};
+      }, {arena, token, action});
+      assert.equal(result.before, 0);
+      assert.match(result.blocked, /accept.*reveal/);
+      assert.deepEqual(result.calls, [[action, "42"]]);
+      assert.match(result.status, /Request confirmed/);
+    } finally { await page.close(); }
+  });
+}
+
+for(const response of ["success","failure"]) {
+  test(`arena selection discards a late public ${response}`,async()=>{
+    const page=await browser.newPage();
+    try {
+      await page.goto(`${base}/main.js`);
+      await page.evaluate(async()=>{
+        document.body.innerHTML='<div id="app"></div>';
+        globalThis.publicRequest=new Promise((resolve,reject)=>{
+          globalThis.finishPublic=()=>resolve({phase:0,round:0n,block:123,lobbyDeadline:0n,planningDeadline:0n,players:[]});
+          globalThis.failPublic=()=>reject(Error("RPC failed"));
+        });
+        await import("/main.js");
+        document.querySelector("#refresh-public").click();
+      });
+      await page.waitForFunction(()=>document.querySelector("#public-arena").textContent.startsWith("Loading"));
+      await page.locator("#arena-id").fill("2");
+      await page.evaluate(response=>response==="success"?globalThis.finishPublic():globalThis.failPublic(),response);
+      await page.waitForFunction(()=>!document.querySelector("#refresh-public").disabled);
+      assert.equal(await page.locator("#public-arena").textContent(),"No public arena loaded.");
+    } finally {await page.close();}
+  });
+}

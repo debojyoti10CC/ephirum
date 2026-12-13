@@ -24,6 +24,8 @@ export async function readPublicArena(arena: BaseContract, id: bigint): Promise<
   if(typeof state.phase!=="bigint" || state.phase<0n || state.phase>8n || typeof state.seats!=="bigint" || state.seats<0n || state.seats>6n ||
     typeof planning.round!=="bigint" || planning.round<0n || typeof state.deadline!=="bigint" || state.deadline<0n ||
     typeof planning.deadline!=="bigint" || planning.deadline<0n || typeof result.outcome!=="bigint" || result.outcome<0n || result.outcome>7n || typeof result.prizeClaimed!=="boolean") throw new Error("Malformed public arena metadata");
+  if ((state.phase===7n ? result.outcome<1n || result.outcome>6n : state.phase===8n ? result.outcome!==7n : result.outcome!==0n) ||
+    (result.prizeClaimed && state.phase!==7n)) throw new Error("Inconsistent public result");
   for(const array of [state.players,state.funded,state.confirmed,state.refunded,planning.submitted]) {
     if(!array || array.length!==6) throw new Error("Invalid public seat shape");
   }
@@ -37,6 +39,14 @@ export async function readPublicArena(arena: BaseContract, id: bigint): Promise<
   if(new Set(players.map(player=>player.address)).size!==players.length) throw new Error("Duplicate public player");
   return Object.freeze({block,phase:Number(state.phase),round:planning.round,lobbyDeadline:state.deadline,planningDeadline:planning.deadline,
     result:Number(result.outcome),prizeClaimed:result.prizeClaimed,players:Object.freeze(players)});
+}
+
+/** Describes RPC-reported settlement only; this is not a proof/replay verification. */
+export function describePublicResult(state: PublicArena): string {
+  if(state.phase===1) return "Cancelled — participants may claim their actual deposit refunds separately.";
+  if(state.phase===8) return "Draw — participants may claim their actual deposit refunds separately.";
+  if(state.phase===7) return `Winner: seat ${state.result-1}. ${state.prizeClaimed ? "Prize already claimed." : "Only the winning wallet may claim the prize."}`;
+  return "No terminal result — prize/refund eligibility is enforced by the contract.";
 }
 
 export async function loadPublicArena(config: Readonly<PublicConfig>, id: bigint): Promise<PublicArena> {

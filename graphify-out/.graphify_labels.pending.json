@@ -1,7 +1,18 @@
 {
-  "29": "fixture",
-  "34": "mountEscrowPanel",
-  "40": "ref_node_assert",
-  "47": "PendingStorage",
-  "61": "main.ts"
+  "0": "EphirumArena",
+  "2": "EphirumArena.sol",
+  "4": "ActionsHarness",
+  "5": "game-lifecycle.test.mjs",
+  "7": "CombatHarness",
+  "14": "_arena",
+  "26": "EncryptedActions",
+  "29": "ZamaEthereumConfig",
+  "32": "confirmJoin",
+  "38": "Deadline",
+  "42": "PairMoveResult",
+  "44": "VisibilityHarness",
+  "45": "EncryptedVisibility",
+  "48": "_stage",
+  "49": "ActionResult",
+  "61": "ref_node_assert"
 }

@@ -75,29 +75,39 @@ root.querySelector<HTMLButtonElement>("#share-arena")!.addEventListener("click",
     inviteStatus.textContent = "Select and copy this public arena-only link. Both players need the same independently trusted deployment; no live game is promised.";
   } catch { inviteInput.value = ""; inviteStatus.textContent = "Enter a valid arena ID before creating an invite."; }
 });
+let publicVersion = 0;
+const clearPublic = () => {
+  publicVersion++;
+  root.querySelector<HTMLPreElement>("#public-arena")!.textContent = "No public arena loaded.";
+};
 const applyInvite = () => {
+  clearPublic();
   clearView.click();
   try { const invited = arenaIdFromInvite(window.location.hash); if (invited !== null) arenaId.value = invited.toString(); }
   catch { inviteStatus.textContent = "Invalid invite. Only one public arena ID is accepted; RPC, contract and credential fields are rejected."; }
 };
 window.addEventListener("hashchange", applyInvite);
 applyInvite();
-arenaId.addEventListener("change", () => { clearView.click(); inviteInput.value = ""; });
+arenaId.addEventListener("input", () => { clearPublic(); clearView.click(); inviteInput.value = ""; });
 const refreshPublic = root.querySelector<HTMLButtonElement>("#refresh-public")!;
 const publicState = root.querySelector<HTMLPreElement>("#public-arena")!;
 refreshPublic.disabled = !config;
 refreshPublic.addEventListener("click", async () => {
   if (!config || refreshPublic.disabled) return;
   refreshPublic.disabled = true;
+  const version = ++publicVersion;
+  const selection = arenaId.value;
+  publicState.textContent = "Loading public arena…";
   try {
     const id = parseArenaId(arenaId.value);
-    const {loadPublicArena,PHASE_NAMES} = await import("./lib/zama/public-arena");
+    const {loadPublicArena,PHASE_NAMES,describePublicResult} = await import("./lib/zama/public-arena");
     const state = await loadPublicArena(config,id);
+    if (version !== publicVersion || selection !== arenaId.value) return;
     publicState.textContent = [`Arena ${id} — ${PHASE_NAMES[state.phase]} — round ${state.round} — block ${state.block}`,
       `Seats ${state.players.length}/6; lobby expiry ${state.lobbyDeadline}; planning deadline ${state.planningDeadline} (Unix seconds)`,
-      `Public outcome ${state.result}; prize claimed: ${state.prizeClaimed}`,
+      `RPC-reported result (not replay-verified): ${describePublicResult(state)}`,
       ...state.players.map(player => `Seat ${player.seat}: ${player.address} | funded ${player.funded} | confirmed ${player.confirmed} | submitted ${player.submitted} | refunded ${player.refunded}`)].join("\n");
-  } catch { publicState.textContent = "Public arena unavailable. Check configuration, arena ID and RPC; no private fallback is shown."; }
+  } catch { if (version === publicVersion && selection === arenaId.value) publicState.textContent = "Public arena unavailable. Check configuration, arena ID and RPC; no private fallback is shown."; }
   finally {refreshPublic.disabled = !config;}
 });
 const injected = (window as Window & { ethereum?: WalletProvider }).ethereum;

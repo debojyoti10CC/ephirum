@@ -16,16 +16,16 @@ This is an **interim** evidence map, not an exhaustive final audit or approval. 
 | Verified outcome controls ERC-7984 payout | Engine/escrow tests and actual local winner payout | Real proof acceptance and Sepolia payout missing |
 | Insufficient balances cannot fund/drain pool | Token/escrow/operator/security tests | Live financial matrix missing; local security is not an independent audit |
 | Expiry/draw/abandonment refunds | Escrow/engine/replay tests, production recovery paths | Local evidence; real timeout/refund matrix missing |
-| Voxel wallet/funding/join/planning/decrypt/results/payout without console | Wallet controls, experimental read-only viewer, separate action controller/renderer | **Incomplete:** no financial/write UI, end-to-end control/onboarding/results flow |
-| Contract/client checks + real Sepolia report | 89 local contract tests, 33 frontend unit tests, 5 Chromium tests | Local checks pass; real lifecycle report missing |
+| Voxel wallet/funding/join/planning/decrypt/results/payout without console | Wallet controls, experimental read-only viewer, separate action controller/renderer | **Incomplete:** gated lobby/settlement and tactical controls exist, but deposits remain disabled without a reviewed deployment; full live onboarding/results flow is unproven |
+| Contract/client checks + real Sepolia report | 89 local contract tests, 47 frontend unit tests, 21 Chromium tests | Local checks pass; real lifecycle report missing |
 | Addresses, verified source, privacy boundaries, reproduction | Evidence docs, deployment script/journal design, ABI export | No real deployment manifest/addresses or verified-source links |
 | Three-minute demo and X introduction | No claimed artifact | **Incomplete:** recording, hosting/publication access and approval needed |
 
 ## Phase gates and named artifacts
 
 - Phases 0–3: local contracts/escrow/FHE engine/replay exist with bounded evidence under `docs/*-evidence.md`; live latency/protocol proof is not supplied by those tests. Do not reinterpret earlier checked implementation tasks as live acceptance.
-- Phase 4: wallet/session/SDK/view/action/transaction modules exist under `app/src/lib/zama/`. The default page has read-only viewing only. Six real browser wallet contexts completing a match is **not demonstrated**.
-- Phase 5: `app/src/game/arena-view.ts` uses retained `character.ts` and textures. Static authorized rendering is tested, but tactical controls, tutorial/invites, results/replay UX, sound/mobile/accessibility and full state-machine integration remain incomplete. Synthetic WebGL snapshots are not network privacy evidence.
+- Phase 4: wallet/session/SDK/view/action/transaction modules exist under `app/src/lib/zama/`. Gated lobby/settlement controls and encrypted tactical submissions are wired; writes fail closed without a build-reviewed deployment trust anchor. Six real browser wallet contexts completing a match is **not demonstrated**.
+- Phase 5: `app/src/game/arena-view.ts` uses retained `character.ts` and textures. Tactical controls, staged round operations, arena-only invites and opt-in keyboard onboarding exist. Browser tests cover mobile scrolling/touch layout and keyboard safeguards. Results/replay UX, sound, comprehensive accessibility and full live state-machine integration remain incomplete. Synthetic WebGL snapshots are not network privacy evidence.
 - Phase 6: `zama/scripts/deploy.ts` exists and its helper is locally tested. No deployment was performed. Source verification, real-wallet matrix, frontend hosting, video and X publication remain open.
 - Proposed contract paths `zama/contracts/EphirumArena.sol` and `EphirumTestToken.sol` exist. Plan's proposed `arena.test.ts`/`privacy.test.ts` are instead split across named engine, spawn, visibility, submission, escrow and replay suites; this naming difference alone neither proves nor disproves individual requirements.
 - `zama/scripts/export-abi.ts` exists; published ABIs are under `app/src/lib/zama/abi/`. `zama/scripts/sepolia-e2e.ts` and a real `zama/deployments/sepolia.json` **do not exist**. No manifest is fabricated from infrastructure bytecode probes.
@@ -40,17 +40,19 @@ cd zama
 npm test                    # 89 passing local tests
 npm run typecheck           # pass
 cd ../app
-npm test                    # 33 passing isolated unit tests
-npm run test:browser         # production build + 5 Chromium tests pass
+npm test                    # 47 passing isolated unit tests
+npm run test:browser         # production build + 21 Chromium tests pass
 ```
 
-The browser suite checks mock-wallet handling, real WebGL scene cleanup and mocked-RPC viewer rejection. It does **not** exercise an actual extension, funded signer, real user decryption, a live match, financial UI or publication links. The browser SDK dummy-input probe records actual encryption, not contract-side proof acceptance.
+Contract tests/typecheck were rerun successfully against implementation commit `d3c8e2e`. The 47 frontend unit tests, production build and 21 browser tests were rerun after adding consent-gated expiry/inactivity recovery buttons and human-readable public settlement results. The two added recovery tests use mocked actions and do not establish live deadline enforcement. Public results reject phase/outcome/prize-status inconsistencies but remain explicitly labeled RPC-reported, not replay-verified. Arena edits/invites clear stale public results; browser tests verify that late success and failure responses cannot overwrite a changed arena selection. Editing an arena ID also clears the private viewer immediately, without waiting for input blur. The browser build emits SDK browser-externalization and IIFE-name warnings; a successful build is not live SDK compatibility evidence.
+
+The browser suite checks mock-wallet handling, real WebGL scene cleanup, mocked-RPC viewer rejection, identity changes during initialization, encrypted action planning rechecks, pending-write warnings, fail-closed escrow controls, invites, mobile/keyboard onboarding and consent-gated recovery dispatch. Expired-lobby cancellation and whole-arena inactivity recovery are now exposed through the gated panel; contracts enforce eligibility, and refunds remain separate claims. It does **not** exercise an actual extension, funded signer, real user decryption, a live match, financial UI or publication links. The browser SDK dummy-input probe records actual encryption, not contract-side proof acceptance.
 
 Graphify is navigation/state maintenance, not a verifier of any acceptance requirement. Documentation-only updates do not semantically index this prose in the code-only graph.
 
 ## Next blockers and implementation work
 
-1. Finish gated game-write UI/state machine, explicit funding/revocation UX, tactical controls and results/replay integration; test failure/refresh/identity races.
+1. Complete funding and results/replay UX, then expand full state-machine/failure coverage. Preserve the reviewed-deployment gate: existing revocation, lobby/settlement and tactical controls do not authorize enabling deposits against unreviewed addresses.
 2. Obtain owner-approved funded dedicated Sepolia access; deploy, independently verify sources and protocol binding, then validate actual encryption/authorization/proofs across six wallets.
 3. Execute and record the plan's complete live privacy/liveness/escrow/frontend test matrix; audit every unchecked requirement against real artifacts before any completion decision.
 4. Host frontend and produce/publish the requested demo/introduction only with account access and approval.
