@@ -1,7 +1,7 @@
 /** Synthesized sound effects and ambience. No audio files. */
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
-let muted = false;
+let muted = true;
 let ambience: { stop: () => void } | null = null;
 
 const ac = () => {
@@ -101,6 +101,15 @@ export const sfx = {
   toggle: () => {
     muted = !muted;
     if (master) master.gain.value = muted ? 0 : 0.9;
+    return muted;
+  },
+  setMuted: (value: boolean) => {
+    muted = value;
+    if (master) master.gain.value = muted ? 0 : 0.9;
+    if (muted && ambience) {
+      ambience.stop();
+      ambience = null;
+    }
     return muted;
   },
   get muted() {

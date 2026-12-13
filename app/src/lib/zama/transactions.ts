@@ -56,7 +56,8 @@ export class TransactionTracker {
       try { transaction = await submit(); }
       catch (error) {
         // Only an explicit wallet rejection proves there was no broadcast.
-        if (typeof error === "object" && error !== null && "code" in error && error.code === 4001) this.setPending(null);
+        if (typeof error === "object" && error !== null && "code" in error &&
+          (error.code === 4001 || error.code === "ACTION_REJECTED")) this.setPending(null);
         throw error;
       }
       if (!/^0x[0-9a-fA-F]{64}$/.test(transaction.hash)) throw new Error("Wallet returned an invalid transaction hash");

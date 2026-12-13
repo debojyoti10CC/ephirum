@@ -16,7 +16,7 @@ before(async()=>{
     name:"test-only-reviewed-fixture",
     transform(code,id){
       if(id.endsWith("/main.ts")) return code.replace("readPublicConfig(import.meta.env)", `readPublicConfig(${JSON.stringify({VITE_SEPOLIA_RPC_URL:"https://unused.invalid",VITE_ARENA_ADDRESS:arena,VITE_TOKEN_ADDRESS:token})})`).replace('import("./lib/zama/public-arena")','import("virtual:test-public-result")');
-      if(id.endsWith("/trusted-deployment.ts"))return code.replace(/export const reviewedDeployment[^;]*= null;/,`export const reviewedDeployment = ${JSON.stringify(reviewed)};`);
+      if(id.endsWith("/trusted-deployment.ts"))return code.replace(/export const reviewedDeployment[^;]*;/,`export const reviewedDeployment = ${JSON.stringify(reviewed)};`);
       if(id.endsWith("/game-client.ts"))return code.replace('from "./fhe-client"','from "virtual:test-fhe-client"').replace('from "./public-arena"','from "virtual:test-public-state"').replace('from "./arena-actions"','from "virtual:test-arena-actions"');
       if(id.endsWith("/escrow-panel.ts"))return code.replace('import("../lib/zama/game-client")','import("virtual:test-game-client")');
     },
@@ -183,6 +183,8 @@ for(const response of ["success","failure"]) {
           globalThis.failPublic=()=>reject(Error("RPC failed"));
         });
         await import("/main.js");
+        document.querySelector("#open-picker-btn").click();
+        document.querySelector("#enter-multiplayer-btn").click();
         document.querySelector("#refresh-public").click();
       });
       await page.waitForFunction(()=>document.querySelector("#public-arena").textContent.startsWith("Loading"));

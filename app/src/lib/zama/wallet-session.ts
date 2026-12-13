@@ -59,6 +59,14 @@ export class WalletSession {
     return value;
   }
 
+  /** Synchronous dispatch fence; never use a stale client after identity invalidation. */
+  captureIdentityGuard(): () => void {
+    this.assertActive();
+    if (!this.state.account || this.state.chainId !== SEPOLIA_CHAIN_ID) throw new Error("Connect a Sepolia wallet first");
+    const generation = this.generation;
+    return () => this.assertGeneration(generation);
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;

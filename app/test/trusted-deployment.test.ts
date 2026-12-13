@@ -9,8 +9,9 @@ const reviewed:ReviewedDeployment={chainId:11155111,arenaAddress:config.arenaAdd
   arenaSourceUrl:`https://sepolia.etherscan.io/address/${config.arenaAddress}#code`,tokenSourceUrl:`https://sepolia.etherscan.io/address/${config.tokenAddress}#code`};
 const rpc={request:async({method,params}:{method:string;params?:unknown[]})=>method==="eth_chainId"?"0xaa36a7":params?.[0]===config.arenaAddress?"0x6000":"0x6001"};
 
-test("default financial trust anchor remains absent; no RPC request can self-certify it",async()=>{
-  assert.equal(reviewedDeployment,null);
+test("unreviewed configuration cannot self-certify through RPC",async()=>{
+  assert.ok(reviewedDeployment);
+  await assert.rejects(checkReviewedDeployment(config,reviewedDeployment,{request:async()=>{throw Error("must not query");}}),/identity mismatch/);
   await assert.rejects(checkReviewedDeployment(config,null,{request:async()=>{throw Error("must not query");}}),/disabled/);
 });
 test("accepts exact reviewed identity/runtime pair but rejects changed code or chain",async()=>{

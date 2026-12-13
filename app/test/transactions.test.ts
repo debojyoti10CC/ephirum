@@ -69,6 +69,8 @@ test("definite revert clears pending state, rejected prompt propagates",async()=
   const tracker=new TransactionTracker();
   await assert.rejects(tracker.send("join",async()=>({hash,wait:async()=>({status:0})})),/reverted/);
   assert.equal(tracker.snapshot(),null);
-  await assert.rejects(tracker.send("join",async()=>{throw Object.assign(Error("User rejected"), {code:4001});}),/rejected/);
-  assert.equal(tracker.snapshot(),null);
+  for (const code of [4001, "ACTION_REJECTED"]) {
+    await assert.rejects(tracker.send("join",async()=>{throw Object.assign(Error("User rejected"), {code});}),/rejected/);
+    assert.equal(tracker.snapshot(),null);
+  }
 });

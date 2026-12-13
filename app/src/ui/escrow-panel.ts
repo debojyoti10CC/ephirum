@@ -50,6 +50,7 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
   const refreshState=()=>{
     controls.disabled=disposed || busy || !config || !reviewedDeployment || session.snapshot().chainId!=="0xaa36a7";
     if (!reviewedDeployment) status.textContent="Transactions disabled: no independently source-reviewed deployment is configured.";
+    else if (!config) status.textContent="Transactions disabled: public Sepolia configuration is missing.";
   };
   const invalidate=()=>{container.querySelector<HTMLTextAreaElement>("#verified-replay")!.value="";generation++;client?.dispose();client=undefined;container.querySelector<HTMLInputElement>("#entry-consent")!.checked=false;container.querySelector<HTMLInputElement>("#keyboard-planning")!.checked=false;refreshState();};
   ethereum.on("accountsChanged",invalidate);ethereum.on("chainChanged",invalidate);ethereum.on("disconnect",invalidate);

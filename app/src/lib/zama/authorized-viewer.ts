@@ -1,6 +1,7 @@
 import { Contract, JsonRpcProvider } from "ethers";
 import arenaAbi from "./abi/EphirumArena.json";
 import { ArenaView } from "../../game/arena-view";
+import type { ArenaMapId } from "../../game/maps";
 import { createFheClient } from "./fhe-client";
 import { checkDeploymentPresence } from "./config";
 import { readAuthorizedView } from "./view-reader";
@@ -10,7 +11,7 @@ import type { WalletSession } from "./wallet-session";
 type Ethereum = Parameters<typeof createFheClient>[0];
 
 /** Read-only experimental viewer. Build-time config must point to a trusted arena. */
-export async function openAuthorizedViewer(container: HTMLElement, config: Readonly<PublicConfig>, ethereum: Ethereum, session: WalletSession) {
+export async function openAuthorizedViewer(container: HTMLElement, config: Readonly<PublicConfig>, ethereum: Ethereum, session: WalletSession, mapId?: ArenaMapId) {
   const provider = new JsonRpcProvider(config.rpcUrl);
   let renderer: ArenaView | undefined;
   let fhe: ReturnType<typeof createFheClient> | undefined;
@@ -35,7 +36,7 @@ export async function openAuthorizedViewer(container: HTMLElement, config: Reado
       if (typeof token !== "string" || token.toLowerCase() !== config.tokenAddress) throw new Error("Arena token binding mismatch");
     });
     if (disposed) throw new Error("Viewer identity changed");
-    renderer = new ArenaView(container);
+    renderer = new ArenaView(container, mapId ? { mapId } : {});
     fhe = createFheClient(ethereum, config.arenaAddress as `0x${string}`, session);
     const arena = new Contract(config.arenaAddress, arenaAbi, provider);
     return {

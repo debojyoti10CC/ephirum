@@ -1,6 +1,6 @@
 # Ephirum
 
-A six-player, simultaneous-turn fog-of-war game built on Zama FHE and an ERC-7984 test-token pool. **In development — not deployed or playable on Sepolia yet.**
+A six-player, simultaneous-turn fog-of-war game built on Zama FHE and an ERC-7984 test-token pool. The [Sepolia test frontend](https://ephirum.vercel.app) targets the contracts in the [deployment manifest](zama/deployments/sepolia.json). Full live match and settlement acceptance is in progress.
 
 ## Why encryption?
 
@@ -15,10 +15,21 @@ Public coordinates defeat fog of war. Ephirum is designed to execute movement, a
 - Verified six-seat start, protocol-encrypted spawns, masked initial views and whole-arena inactivity recovery (local mocks only).
 - Proof-bound encrypted actions, staged simultaneous movement/combat, verified outcome proofs and winner/draw token settlement (local mocks).
 - Terminal-only bounded replay reveal, contract-checked decryption proofs and deterministic replay verification.
-- Experimental wallet connect/switch, read-only authorized voxel viewer, guarded transaction controllers and local browser checks. No financial/game-write UI is enabled.
-- Explicitly gated deployment tooling with a partial-failure journal; no Sepolia deployment has been performed.
+- Wallet connect/switch, authorized voxel viewer and guarded test-token and gameplay transactions tied to the independently reviewed Sepolia deployment.
+- Sepolia deployments with exact Sourcify creation and runtime matches for both contracts. See the [review record](docs/deployment-review.md).
 
-No Sepolia deployment addresses, verified source links, hosted game, live completed match, video or published introduction are available yet. Local mocks are not Sepolia evidence or a security audit.
+## Run the frontend locally
+
+From the repository root, install the frontend dependencies with `npm --prefix app ci`, then run:
+
+```sh
+export VITE_SEPOLIA_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
+export VITE_ARENA_ADDRESS="$(jq -er '.contracts.EphirumArena.address' zama/deployments/sepolia.json)"
+export VITE_TOKEN_ADDRESS="$(jq -er '.contracts.EphirumTestToken.address' zama/deployments/sepolia.json)"
+npm --prefix app run dev -- --host 127.0.0.1 --port 5173
+```
+
+Open [localhost:5173](http://127.0.0.1:5173). The local browser uses the deployed Sepolia contracts. To set up a match, connect six funded Sepolia wallets, mint test tokens, authorize entry, create an arena, and share its Arena ID. Each player requests a seat and submits a funding proof. Once all six seats are funded, start the arena and prepare each seat's view to enter planning.
 
 ## Development
 

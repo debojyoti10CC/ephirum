@@ -16,6 +16,7 @@ export function createArenaActions(arena: BaseContract, token: BaseContract, ses
   const seatCheck = (seat: number) => { if (!Number.isInteger(seat) || seat < 0 || seat > 5) throw new Error("Invalid seat"); };
   const hexCheck = (value: string) => { if (!/^0x(?:[0-9a-fA-F]{2})+$/.test(value)) throw new Error("Invalid proof bytes"); };
   const write = async (contract: BaseContract, method: string, args: readonly unknown[], confirmed?: (receipt: ContractTransactionReceipt) => void) => {
+    const assertIdentity = session.captureIdentityGuard();
     // Only reads happen inside the identity guard; a submitted transaction cannot be undone.
     await session.runPrivate(async identity => {
       for (const candidate of [arena, token]) {
@@ -34,6 +35,7 @@ export function createArenaActions(arena: BaseContract, token: BaseContract, ses
         },
       });
     });
+    assertIdentity();
     let receipt: ContractTransactionReceipt | null = null;
     await tracker.send(method, async () => {
       const transaction = await contract.getFunction(method)(...args) as ContractTransactionResponse;

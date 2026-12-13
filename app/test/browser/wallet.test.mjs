@@ -44,10 +44,16 @@ async function walletPage(chain = "0xaa36a7") {
   return page;
 }
 
+async function openMultiplayer(page) {
+  await page.locator("#open-picker-btn").click();
+  await page.locator("#enter-multiplayer-btn").click();
+}
+
 test("missing wallet is explained without enabling transactions", async () => {
   const page = await browser.newPage();
   try {
     await page.goto(base);
+    await openMultiplayer(page);
     assert.equal(await page.locator("#connect-wallet").isDisabled(), true);
     assert.match(await page.locator("#wallet-status").textContent(), /No compatible wallet/);
     assert.equal(await page.locator("#load-view").isDisabled(), true);
@@ -59,6 +65,7 @@ test("missing wallet is explained without enabling transactions", async () => {
 test("Sepolia connection clears on identity events and errors never render provider payloads", async () => {
   const page = await walletPage();
   try {
+    await openMultiplayer(page);
     for (const event of ["accountsChanged", "chainChanged", "disconnect"]) {
       await page.locator("#connect-wallet").click();
       await page.waitForFunction(() => document.querySelector("#wallet-status").textContent.includes("Connected 0x"));
@@ -73,13 +80,14 @@ test("Sepolia connection clears on identity events and errors never render provi
     assert.equal(await page.locator("#connect-wallet").isEnabled(), true);
   } finally { await page.close(); }
 });
-test("escrow controls remain fail-closed without reviewed deployment even after wallet connect", async () => {
+test("escrow controls remain fail-closed without public deployment configuration even after wallet connect", async () => {
   const page = await walletPage();
   try {
+    await openMultiplayer(page);
     await page.locator("#connect-wallet").click();
     await page.waitForFunction(() => document.querySelector("#wallet-status").textContent.includes("Connected 0x"));
     assert.equal(await page.locator('[data-action="join"]').isDisabled(), true);
-    assert.match(await page.locator("#escrow-status").textContent(), /no independently source-reviewed deployment/);
+    assert.match(await page.locator("#escrow-status").textContent(), /public Sepolia configuration/);
     assert.match(await page.locator("#escrow-panel").textContent(), /permanent postgame gameplay reveal/);
     const calls = await page.evaluate(() => window.mockWalletRequests.length);
     await page.locator('[data-action="join"]').dispatchEvent("click");
@@ -105,6 +113,7 @@ test("mobile document scrolls, tutorial opens, touch targets fit and disabled sh
   const page=await walletPage();
   try {
     await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:"reduce"});
+    await openMultiplayer(page);
     const layout=await page.evaluate(()=>({overflow:getComputedStyle(document.body).overflowY,scrolls:document.documentElement.scrollHeight>innerHeight,
       fits:document.documentElement.scrollWidth<=innerWidth+1,buttonHeight:document.querySelector('[data-action="join"]').getBoundingClientRect().height}));
     assert.equal(layout.overflow,"auto");assert.equal(layout.scrolls,true);assert.equal(layout.fits,true);assert.ok(layout.buttonHeight>=44);
@@ -120,6 +129,7 @@ test("mobile document scrolls, tutorial opens, touch targets fit and disabled sh
 test("wrong network requires switch then explicit reconnect", async () => {
   const page = await walletPage("0x1");
   try {
+    await openMultiplayer(page);
     await page.locator("#connect-wallet").click();
     await page.waitForFunction(() => document.querySelector("#wallet-status").textContent.includes("Wrong network"));
     await page.locator("#switch-chain").click();

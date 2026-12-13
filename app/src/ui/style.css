@@ -1632,24 +1632,839 @@ details.more[open] summary::before {
 }
 
 /* The tactical client is a scrollable document, not the retained fullscreen shell. */
-body.ephirum-client {
+body.ephirum-shell {
+  margin: 0;
+  min-height: 100%;
+  background: #0e0d11;
+  color: #f6f4ef;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  overflow: hidden;
+  user-select: none;
+}
+
+body.ephirum-shell.ephirum-client {
   height: auto;
   min-height: 100%;
   overflow: auto;
   user-select: text;
 }
+
+[hidden] {
+  display: none !important;
+}
+
+/* ───────────── Full-viewport Hero Voxel Backdrop ───────────── */
+.hero-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: #0e0d11;
+  overflow: hidden;
+}
+
+.hero-stage,
+.hero-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 56% 52% at 50% 48%, rgba(14, 13, 17, 0.14) 0%, rgba(10, 9, 13, 0.72) 100%),
+    linear-gradient(to bottom, rgba(10, 9, 13, 0.42) 0%, transparent 28%, rgba(10, 9, 13, 0.68) 100%);
+}
+
+/* ───────────── Title Screen ───────────── */
+.ep-title-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.ep-mute-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 15;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-family: var(--pixel);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: #e6dfd5;
+  background: rgba(16, 14, 19, 0.82);
+  border: 2px solid #2e2932;
+  cursor: pointer;
+}
+
+.ep-mute-btn:hover,
+.ep-mute-btn:focus-visible {
+  border-color: #ff7a1a;
+  color: #ffffff;
+  outline: none;
+}
+
+.ep-title-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  max-width: 540px;
+  width: 100%;
+  padding: 24px 20px;
+}
+
+.ep-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.brand-mark {
+  flex: none;
+  image-rendering: pixelated;
+  box-shadow: 0 4px 18px rgba(255, 122, 26, 0.35);
+}
+
+.ep-logo-text {
+  margin: 0;
+  font-family: var(--pixel);
+  font-weight: 700;
+  font-size: clamp(34px, 8vw, 72px);
+  line-height: 1;
+  letter-spacing: 3px;
+  color: #ffffff;
+  text-shadow:
+    3px 3px 0 #d95a12,
+    6px 6px 0 #2b1106,
+    0 0 28px rgba(255, 122, 26, 0.38);
+}
+
+.ep-tagline {
+  margin: 0;
+  max-width: 440px;
+  font-size: clamp(15px, 2.2vw, 18px);
+  line-height: 1.45;
+  color: #f0e8df;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.ep-title-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+/* ───────────── Voxel Buttons ───────────── */
+.ep-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 20px;
+  font-family: var(--pixel);
+  font-size: 13px;
+  letter-spacing: 0.6px;
+  border: 2px solid #09080b;
+  cursor: pointer;
+  white-space: normal;
+  text-align: center;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.ep-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.ep-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.ep-btn:focus-visible,
+.ep-link-btn:focus-visible,
+.ep-icon-btn:focus-visible,
+.picker-card:focus-visible,
+.ep-pad-btn:focus-visible {
+  outline: 3px solid #ff9a3d;
+  outline-offset: 2px;
+}
+
+.ep-btn-primary {
+  background: #e56717;
+  color: #ffffff;
+  text-shadow: 1px 2px 0 #5a2104;
+  box-shadow:
+    inset 2px 2px 0 #ffad66,
+    inset -2px -3px 0 #993907,
+    0 6px 24px rgba(229, 103, 23, 0.38);
+}
+
+.ep-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.ep-btn-secondary {
+  background: #27242d;
+  color: #f5f2ec;
+  box-shadow:
+    inset 2px 2px 0 #423d4c,
+    inset -2px -3px 0 #141218;
+}
+
+.ep-btn-secondary:hover:not(:disabled) {
+  background: #332f3b;
+}
+
+.ep-btn-ghost {
+  background: rgba(18, 16, 22, 0.85);
+  color: #dfd8cf;
+  border: 2px solid #35303d;
+}
+
+.ep-btn-ghost:hover:not(:disabled) {
+  border-color: #ff7a1a;
+  color: #ffffff;
+}
+
+.ep-btn-sm {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 11px;
+}
+
+.ep-play-btn {
+  min-width: min(240px, 82vw);
+  min-height: 58px;
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+
+.ep-link-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  background: rgba(14, 13, 17, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f3ece4;
+  font-family: var(--pixel);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+
+.ep-link-btn:hover {
+  border-color: #ff7a1a;
+  color: #ffad66;
+}
+
+/* ───────────── Compact Overlays (Arena Picker & How to Play) ───────────── */
+.ep-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 7, 11, 0.78);
+  overflow-y: auto;
+}
+
+.ep-dialog {
+  width: min(580px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: #141218;
+  border: 2px solid #352e3a;
+  box-shadow:
+    inset 0 0 0 2px #241f29,
+    0 18px 48px rgba(0, 0, 0, 0.7);
+  padding: 18px;
+  color: #f4f1ea;
+}
+
+.ep-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ep-dialog-head h2 {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: 18px;
+  color: #ffffff;
+}
+
+.ep-icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  background: #211e26;
+  border: 2px solid #3b3544;
+  color: #f4f1ea;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ep-icon-btn:hover {
+  border-color: #ff7a1a;
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.picker-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  background: #1b1821;
+  border: 2px solid #302a38;
+  color: #f4f1ea;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.12s ease, transform 0.12s ease;
+}
+
+.picker-card:hover {
+  border-color: #8f6b56;
+}
+
+.picker-card.is-selected {
+  border-color: #ff7a1a;
+  box-shadow: 0 0 0 2px rgba(255, 122, 26, 0.45);
+}
+
+.picker-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #0e0d11;
+  overflow: hidden;
+}
+
+.picker-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.picker-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 7px;
+  font-family: var(--pixel);
+  font-size: 10px;
+  background: #ff7a1a;
+  color: #120c08;
+  font-weight: 700;
+}
+
+.picker-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 12px;
+}
+
+.picker-name {
+  font-family: var(--pixel);
+  font-size: 13px;
+  color: #ffffff;
+}
+
+.picker-diff {
+  font-size: 13px;
+  line-height: 1.35;
+  color: #c8c0b8;
+}
+
+.ep-picker-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ep-howto-steps {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ep-howto-steps li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 10px;
+  background: #1b1821;
+  border: 1px solid #2f2a36;
+}
+
+.ep-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  font-family: var(--pixel);
+  font-size: 13px;
+  background: #ff7a1a;
+  color: #140c06;
+  font-weight: 700;
+}
+
+.ep-howto-steps strong {
+  display: block;
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.ep-howto-steps p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #d6cfc7;
+}
+
+/* ───────────── Practice Match Screen ───────────── */
+.ep-match-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: #0e0d11;
+  color: #f4f1ea;
+  overflow: hidden;
+}
+
+.ep-hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: #151319;
+  border-bottom: 2px solid #2b2632;
+}
+
+.ep-hud-left,
+.ep-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ep-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  font-family: var(--pixel);
+  font-size: 11px;
+  background: #211e27;
+  border: 1px solid #383242;
+  color: #e8e2da;
+}
+
+.ep-pill-accent {
+  border-color: #ff7a1a;
+  color: #ffad66;
+}
+
+.ep-pill-hp {
+  border-color: #c94646;
+  color: #ff9c9c;
+}
+
+.ep-practice-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  gap: 0;
+}
+
+.ep-board-shell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: #0e0d11;
+}
+
+.ep-practice-stage {
+  width: 100%;
+  height: 100%;
+}
+
+.ep-practice-controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  background: #141218;
+  border-left: 2px solid #2b2632;
+  overflow-y: auto;
+}
+
+.ep-status-bar {
+  margin: 0;
+  padding: 10px 12px;
+  background: #1d1a23;
+  border-left: 3px solid #ff7a1a;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #f6f2eb;
+}
+
+.ep-objective-line {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #c9bfb4;
+}
+
+.ep-tactical-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.ep-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 62px);
+  grid-template-rows: repeat(3, 52px);
+  gap: 6px;
+}
+
+.ep-dpad-spacer {
+  display: block;
+}
+
+.ep-pad-btn {
+  min-width: 52px;
+  min-height: 48px;
+  background: #24202b;
+  border: 2px solid #3c3647;
+  color: #ffffff;
+  font-family: var(--pixel);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ep-pad-btn:hover {
+  border-color: #ff7a1a;
+  background: #302834;
+}
+
+.ep-pad-wait {
+  background: #1b1821;
+  color: #d6cfc7;
+}
+
+.ep-action-col {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.ep-melee-btn {
+  flex: 1;
+}
+
+.ep-round-end {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 9, 13, 0.8);
+}
+
+.ep-round-end-card {
+  width: min(440px, 100%);
+  background: #15131a;
+  border: 2px solid #ff7a1a;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+}
+
+.ep-round-end-card h2 {
+  margin: 0 0 8px;
+  font-family: var(--pixel);
+  font-size: 24px;
+  color: #ffffff;
+}
+
+.ep-round-end-card p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: #dfd8cf;
+}
+
+.ep-end-reveal {
+  margin-bottom: 16px;
+  padding: 10px;
+  background: #1d1a24;
+  border: 1px solid #322c3b;
+  text-align: left;
+  font-size: 12px;
+}
+
+.ep-reveal-heading {
+  margin: 0 0 6px !important;
+  font-family: var(--pixel);
+  font-size: 10px !important;
+  color: #ffad66 !important;
+}
+
+.ep-reveal-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+  color: #d8d1c9;
+}
+
+/* ───────────── Existing Sepolia Multiplayer View ───────────── */
+.ep-mp-screen {
+  position: relative;
+  z-index: 20;
+  min-height: 100dvh;
+  background: #0e0d11;
+  color: #f4f1ea;
+}
+
+.ep-mp-main {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ep-mp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ep-mp-intro {
+  padding: 12px 14px;
+  background: #16141b;
+  border: 1px solid #2e2936;
+}
+
+.ep-brand-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.ep-brand-inline h2 {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: 16px;
+  color: #ffffff;
+}
+
+.ep-mp-intro p,
+.ep-muted-copy {
+  margin: 0;
+  font-size: 14px;
+  color: #ccc4bb;
+}
+
+.ep-mp-card {
+  padding: 14px;
+  background: #15131a;
+  border: 1px solid #2e2936;
+}
+
+.ep-mp-card h3,
+.ep-mp-card h2 {
+  margin: 0 0 8px;
+  font-family: var(--pixel);
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.ep-mp-row,
+.ep-mp-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.ep-mp-arena-view {
+  width: 100%;
+  height: 24rem;
+  max-height: 60vh;
+  margin-top: 8px;
+  background: #0b0a0e;
+  border: 1px solid #2e2936;
+}
+
 .ephirum-client button,
 .ephirum-client input:not([type="checkbox"]) {
   min-height: 44px;
   max-width: 100%;
 }
-.ephirum-client button { white-space: normal; }
-.ephirum-client label { display: block; margin-block: 0.5rem; }
-.ephirum-client fieldset { min-width: 0; }
-.ephirum-client :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-.ephirum-client summary { cursor: pointer; min-height: 44px; }
+.ephirum-client input:not([type="checkbox"]),
+.ephirum-client textarea {
+  background: #0c0b10;
+  color: #f4f1ea;
+  border: 1px solid #443d4f;
+  padding: 6px 10px;
+}
+.ephirum-client button {
+  white-space: normal;
+}
+.ephirum-client label {
+  display: block;
+  margin-block: 0.5rem;
+}
+.ephirum-client fieldset {
+  min-width: 0;
+  border: 1px solid #352f40;
+  padding: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ephirum-client fieldset p {
+  flex: 1 1 100%;
+  margin: 6px 0 2px;
+  font-size: 13px;
+  color: #c8c0b8;
+}
+.ephirum-client fieldset button {
+  background: #24202b;
+  border: 1px solid #443d52;
+  color: #f4f1ea;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.ephirum-client :focus-visible {
+  outline: 3px solid #ff9a3d;
+  outline-offset: 3px;
+}
+.ephirum-client summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-family: var(--pixel);
+  font-size: 12px;
+}
+
+@media (max-width: 820px) {
+  .ep-practice-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(260px, 1fr) auto;
+  }
+  .ep-practice-controls {
+    border-left: none;
+    border-top: 2px solid #2b2632;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .ep-tactical-pad {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+  .ep-dpad {
+    grid-template-columns: repeat(3, 52px);
+    grid-template-rows: repeat(3, 44px);
+    gap: 4px;
+  }
+  .ep-pad-btn {
+    min-width: 48px;
+    min-height: 44px;
+    font-size: 10px;
+  }
+  .ep-action-col {
+    flex-direction: column;
+    width: auto;
+    min-width: 112px;
+  }
+}
+
+@media (max-width: 560px) {
+  .picker-grid {
+    grid-template-columns: 1fr;
+  }
+  .ep-picker-actions {
+    grid-template-columns: 1fr;
+  }
+  .ep-brand-lockup {
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 40px;
+    height: 40px;
+  }
+  .ep-hud-bar {
+    padding: 6px 8px;
+  }
+  .ep-pill {
+    font-size: 10px;
+    padding: 4px 7px;
+  }
+  .ep-objective-line {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ephirum-client *, .ephirum-client *::before, .ephirum-client *::after {
+  .ephirum-shell *,
+  .ephirum-shell *::before,
+  .ephirum-shell *::after {
     animation: none !important;
     transition: none !important;
   }

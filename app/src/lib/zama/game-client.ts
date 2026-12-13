@@ -32,7 +32,14 @@ export async function openGameClient(config: Readonly<PublicConfig>, ethereum: P
         throw new Error("Unsupported deployment preflight request");
       }});
       if (disposed) throw new Error("Wallet changed during initialization");
-      provider = new BrowserProvider(ethereum);
+      provider = new BrowserProvider({
+        request(args) {
+          if (args.method === "eth_sendTransaction" && disposed) {
+            return Promise.reject(Object.assign(new Error("Wallet changed before dispatch"), {code: 4001}));
+          }
+          return ethereum.request(args as Parameters<typeof ethereum.request>[0]);
+        },
+      });
       const signer = await provider.getSigner(identity.account!);
       if (disposed) throw new Error("Wallet changed during initialization");
       const arena = new Contract(config.arenaAddress,arenaAbi,signer);

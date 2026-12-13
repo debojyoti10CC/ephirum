@@ -1,4 +1,10 @@
-# Deployment trust review — blocked, not approved
+# Sepolia deployment trust review
+
+The follow-up independent read-only review completed. It inspected the arena's token binding, escrow receipts, operator grants, payout and refund paths, recovery, and the browser transaction boundary. It identified a stale wallet dispatch window and a pending-state issue when ethers reports an explicit denial as `ACTION_REJECTED`. Both were corrected and re-reviewed.
+
+Live Sepolia reads matched both deployment receipts and runtime hashes to the manifest and confirmed the arena's immutable token binding. Sourcify returned exact creation and runtime matches for both addresses. The frontend now pins that pair. Live six-wallet FHE, privacy and escrow acceptance remains open.
+
+## Earlier failed review attempt
 
 The production pair is deployed on Ethereum Sepolia and has exact Sourcify creation/runtime matches (see `zama/deployments/`). Those matches establish correspondence to submitted compiler inputs, not application security or live FHE acceptance.
 
@@ -12,7 +18,3 @@ approval request failed
 ```
 
 It returned no verified file:line findings and no readiness decision. This failed attempt is **not** an independent review, an approval, a clean security result or evidence that no blockers exist. No sandbox bypass was used to obtain an apparent approval.
-
-## Remaining gate
-
-Run a bounded independent review in a functioning read-only reviewer environment, address concrete findings, revalidate deployment source/runtime identity and protocol binding, and then decide whether to populate the frontend trust anchor. Keep `reviewedDeployment = null` until this gate is satisfied. Live six-wallet FHE/privacy/escrow validation remains a separate requirement even after review.
