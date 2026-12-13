@@ -5,6 +5,7 @@ import { checkReviewedDeployment, reviewedDeployment } from "./trusted-deploymen
 import { createArenaActions } from "./arena-actions";
 import { createFheClient } from "./fhe-client";
 import { TransactionTracker } from "./transactions";
+import { createReplayReader, readVerifiedReplay } from "../../../../zama/lib/replay-reader";
 import { readPublicArena } from "./public-arena";
 import type { PublicConfig } from "./config";
 import type { WalletSession } from "./wallet-session";
@@ -57,6 +58,17 @@ export async function openGameClient(config: Readonly<PublicConfig>, ethereum: P
             return encrypted;
           });
           await actions.submitAction(id,round,input.encryptedValues[0],input.inputProof);
+        },
+        async readReplay(id: bigint) {
+          if (disposed) throw new Error("Game client disposed");
+          return session.runPrivate(async () => {
+            const replay = await readVerifiedReplay(createReplayReader(arena), id.toString(), async handles => {
+              if (disposed) throw new Error("Game client disposed");
+              return fhe!.publicDecrypt(handles as `0x${string}`[]);
+            });
+            if (disposed) throw new Error("Game client disposed");
+            return replay;
+          });
         },
         async reconcile() {
           if (disposed) throw new Error("Game client disposed");

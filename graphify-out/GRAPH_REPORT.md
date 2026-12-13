@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 860 nodes · 1494 edges · 53 communities (48 shown, 5 thin omitted)
+- 860 nodes · 1499 edges · 53 communities (48 shown, 5 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 20 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f2e807d2`
+- Built from commit: `2a26e0d4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -81,16 +81,16 @@
 10. `hardhat` - 18 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `openGameClient()` --calls--> `createReplayReader()`  [EXTRACTED]
+  app/src/lib/zama/game-client.ts → zama/lib/replay-reader.ts
+- `openGameClient()` --calls--> `readVerifiedReplay()`  [EXTRACTED]
+  app/src/lib/zama/game-client.ts → zama/lib/replay-reader.ts
 - `openAuthorizedViewer()` --calls--> `ArenaView`  [EXTRACTED]
   app/src/lib/zama/authorized-viewer.ts → app/src/game/arena-view.ts
 - `MockReplayReader` --implements--> `ReplayReader`  [EXTRACTED]
   zama/test/replay-checker.test.ts → zama/lib/replay.ts
 - `openGameClient()` --calls--> `TransactionTracker`  [EXTRACTED]
   app/src/lib/zama/game-client.ts → app/src/lib/zama/transactions.ts
-- `fixture()` --calls--> `WalletSession`  [EXTRACTED]
-  app/test/arena-actions.test.ts → app/src/lib/zama/wallet-session.ts
-- `ArenaEngineHarness` --inherits--> `EphirumArena`  [EXTRACTED]
-  zama/contracts/test/ArenaEngineHarness.sol → zama/contracts/EphirumArena.sol
 
 ## Import Cycles
 - None detected.
@@ -304,7 +304,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `EphirumArena` be split into smaller, more focused modules?**
   _Cohesion score 0.052507836990595615 - nodes in this community are weakly interconnected._
 - **Why does `hardhat` connect `hardhat` to `zama/package.json`, `combat.test.ts`, `deploy.ts`, `createReplayReader`, `actions.test.ts`, `arena-view.test.mjs`, `fixture`, `devDependencies`?**
-  _High betweenness centrality (0.066) - this node is a cross-community bridge._
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
 - **Should `character.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.06972789115646258 - nodes in this community are weakly interconnected._
 - **Why does `chai` connect `hardhat` to `zama/package.json`, `combat.test.ts`, `deploy.ts`, `createReplayReader`, `actions.test.ts`, `arena-view.test.mjs`, `replay-checker.test.ts`, `fixture`, `devDependencies`?**

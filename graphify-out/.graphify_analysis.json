@@ -1076,6 +1076,28 @@
   ],
   "surprises": [
     {
+      "source": "openGameClient()",
+      "target": "createReplayReader()",
+      "source_files": [
+        "app/src/lib/zama/game-client.ts",
+        "zama/lib/replay-reader.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "openGameClient()",
+      "target": "readVerifiedReplay()",
+      "source_files": [
+        "app/src/lib/zama/game-client.ts",
+        "zama/lib/replay-reader.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories; bridges separate communities"
+    },
+    {
       "source": "openAuthorizedViewer()",
       "target": "ArenaView",
       "source_files": [
@@ -1107,28 +1129,6 @@
       "confidence": "EXTRACTED",
       "relation": "calls",
       "why": "bridges separate communities"
-    },
-    {
-      "source": "fixture()",
-      "target": "WalletSession",
-      "source_files": [
-        "app/test/arena-actions.test.ts",
-        "app/src/lib/zama/wallet-session.ts"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "calls",
-      "why": "bridges separate communities"
-    },
-    {
-      "source": "ArenaEngineHarness",
-      "target": "EphirumArena",
-      "source_files": [
-        "zama/contracts/test/ArenaEngineHarness.sol",
-        "zama/contracts/EphirumArena.sol"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "inherits",
-      "why": "bridges separate communities"
     }
   ],
   "questions": [
@@ -1150,7 +1150,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `hardhat` connect `hardhat` to `zama/package.json`, `combat.test.ts`, `deploy.ts`, `createReplayReader`, `actions.test.ts`, `arena-view.test.mjs`, `fixture`, `devDependencies`?",
-      "why": "High betweenness centrality (0.066) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.061) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",

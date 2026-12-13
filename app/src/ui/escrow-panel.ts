@@ -40,7 +40,10 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
       <button type="button" data-action="move">Resolve selected seat move</button>
       <button type="button" data-action="damage">Resolve selected seat damage</button>
       <button type="button" data-action="outcome">Verify round outcome</button>
-    </fieldset><p id="escrow-status" role="status" aria-live="polite"></p>`;
+      <p>Replay collection requires a terminal arena whose gameplay transcripts are already fully revealed. Proof checks execute against the configured contract; RPC trust still applies. No reveal transactions are sent automatically.</p>
+      <button type="button" data-action="replay">Verify and collect revealed replay</button>
+    </fieldset><p id="escrow-status" role="status" aria-live="polite"></p>
+    <label>Verified replay JSON (select and copy) <textarea id="verified-replay" readonly rows="8"></textarea></label>`;
   const controls=container.querySelector<HTMLFieldSetElement>("#escrow-controls")!;
   const status=container.querySelector<HTMLParagraphElement>("#escrow-status")!;
   let client:Client|undefined, busy=false, generation=0, disposed=false;
@@ -48,7 +51,7 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
     controls.disabled=disposed || busy || !config || !reviewedDeployment || session.snapshot().chainId!=="0xaa36a7";
     if (!reviewedDeployment) status.textContent="Transactions disabled: no independently source-reviewed deployment is configured.";
   };
-  const invalidate=()=>{generation++;client?.dispose();client=undefined;container.querySelector<HTMLInputElement>("#entry-consent")!.checked=false;container.querySelector<HTMLInputElement>("#keyboard-planning")!.checked=false;refreshState();};
+  const invalidate=()=>{container.querySelector<HTMLTextAreaElement>("#verified-replay")!.value="";generation++;client?.dispose();client=undefined;container.querySelector<HTMLInputElement>("#entry-consent")!.checked=false;container.querySelector<HTMLInputElement>("#keyboard-planning")!.checked=false;refreshState();};
   ethereum.on("accountsChanged",invalidate);ethereum.on("chainChanged",invalidate);ethereum.on("disconnect",invalidate);
   const round=()=>{
     const value=container.querySelector<HTMLInputElement>("#action-round")!.value;
@@ -71,7 +74,7 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
     west:(c,id)=>c.submitChosenAction(id,round(),4),attack:(c,id)=>c.submitChosenAction(id,round(),5),
     view:(c,id)=>c.actions.prepareView(id,seat()),lock:(c,id)=>c.actions.resolveRound(id,round()),
     move:(c,id)=>c.actions.resolveMove(id,round(),seat()),damage:(c,id)=>c.actions.resolveDamage(id,round(),seat()),
-    outcome:(c,id)=>c.actions.finalizeRound(id,round()),
+    outcome:(c,id)=>c.actions.finalizeRound(id,round()),replay:(c,id)=>c.readReplay(id),
   };
   for(const button of container.querySelectorAll<HTMLButtonElement>("[data-action]")) {
     button.addEventListener("click",async()=>{
@@ -80,6 +83,7 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
       if((action==="authorize" || action==="join" || action==="cancel" || action==="recover") && !container.querySelector<HTMLInputElement>("#entry-consent")!.checked) {
         status.textContent="Read and accept the entry/reveal disclosure before authorizing, depositing or ending an arena.";return;
       }
+      container.querySelector<HTMLTextAreaElement>("#verified-replay")!.value="";
       busy=true;const current=generation;refreshState();
       let activeClient: Client | undefined;
       try {
@@ -89,7 +93,11 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
         if(current!==generation){client.dispose();client=undefined;throw Error("Identity changed");}
         activeClient=client;
         const result = await operations[action](activeClient,id);
-        if(current===generation)status.textContent=action==="create"
+        if(current===generation && action==="replay") {
+          container.querySelector<HTMLTextAreaElement>("#verified-replay")!.value=JSON.stringify(result,(_key,value)=>typeof value==="bigint"?value.toString():value,2);
+          status.textContent=`Arena ${id} replay proofs and rules verified against the configured RPC. Copy the report below. This is not an independent RPC/source audit.`;
+        }
+        else if(current===generation)status.textContent=action==="create"
           ? typeof result === "bigint" ? `Arena ${result} created. Enter this Arena ID above, then refresh public state or create an invite.`
             : "Creation confirmed, but the arena ID could not be read from its receipt. Inspect the confirmed transaction; do not create again blindly."
           : "Request confirmed. Refresh public arena state before the next step.";

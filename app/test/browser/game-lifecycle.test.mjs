@@ -213,3 +213,32 @@ for(const known of [true,false]) {
     } finally {await page.close();}
   });
 }
+
+for(const scenario of ["valid","failure","identity-change"]) {
+  test(`replay panel ${scenario} publishes only a completed guarded result`,async()=>{
+    const page=await browser.newPage();
+    try {
+      await page.goto(`${base}/escrow-panel.js`);
+      const result=await page.evaluate(async({arena,token,scenario})=>{
+        const {mountEscrowPanel}=await import("/escrow-panel.js");
+        const listeners=new Map();let reads=0;
+        const ethereum={on:(event,fn)=>listeners.set(event,fn),removeListener(){}};
+        globalThis.mockGameClient={readReplay:async id=>{
+          reads++;
+          if(scenario==="failure")throw Error("Unrevealed or invalid proof");
+          if(scenario==="identity-change")listeners.get("accountsChanged")();
+          return {document:{arenaId:String(id),records:[]},report:{verified:true}};
+        },tracker:{snapshot:()=>null},dispose(){}};
+        document.body.innerHTML='<div id="panel"></div>';
+        mountEscrowPanel(document.querySelector("#panel"),{rpcUrl:"https://unused.invalid",arenaAddress:arena,tokenAddress:token},
+          ethereum,{snapshot:()=>({chainId:"0xaa36a7"})},()=>42n);
+        document.querySelector('[data-action="replay"]').click();
+        for(let i=0;i<100 && document.querySelector("#escrow-controls").disabled;i++)await new Promise(done=>setTimeout(done,10));
+        return {reads,json:document.querySelector("#verified-replay").value,status:document.querySelector("#escrow-status").textContent};
+      },{arena,token,scenario});
+      assert.equal(result.reads,1);
+      if(scenario==="valid") {assert.equal(JSON.parse(result.json).document.arenaId,"42");assert.match(result.status,/proofs and rules verified/);}
+      else {assert.equal(result.json,"");assert.doesNotMatch(result.status,/proofs and rules verified/);}
+    } finally {await page.close();}
+  });
+}
