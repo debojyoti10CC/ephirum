@@ -241,9 +241,9 @@
     "semantic_hash": ""
   },
   "implementation-plan.md": {
-    "mtime": 1797140558.0907044,
-    "seen": 1797140561.4646032,
-    "ast_hash": "efb686af2c78e19d3362fcea40eb0028",
+    "mtime": 1797141320.9057853,
+    "seen": 1797141343.961739,
+    "ast_hash": "799eeb53ffa13e5544b29eb35cd45733",
     "semantic_hash": ""
   },
   "zama/test/submission.test.ts": {
@@ -524,15 +524,15 @@
     "semantic_hash": ""
   },
   "docs/deployment-tooling.md": {
-    "mtime": 1797117485.3500302,
-    "seen": 1797117545.6272466,
-    "ast_hash": "3c79592750365e4135e9e8e99bb42dc8",
+    "mtime": 1797141315.5300024,
+    "seen": 1797141343.961728,
+    "ast_hash": "ae462f330fbbe0f8b10ccfb53efff749",
     "semantic_hash": ""
   },
   "docs/acceptance-status.md": {
-    "mtime": 1797141068.250695,
-    "seen": 1797141093.061255,
-    "ast_hash": "41deae812a84fa6047ad1ad437982ba5",
+    "mtime": 1797141332.729462,
+    "seen": 1797141343.9617245,
+    "ast_hash": "e56eec3151d6a450053efb77a0b22de3",
     "semantic_hash": ""
   },
   "app/src/lib/zama/trusted-deployment.ts": {
@@ -599,6 +599,24 @@
     "mtime": 1797119033.0064049,
     "seen": 1797119129.663198,
     "ast_hash": "6ae174b5c0bf7104e243d4a585968048",
+    "semantic_hash": ""
+  },
+  "zama/deployments/sepolia.json": {
+    "mtime": 1797141300.493589,
+    "seen": 1797141343.9616997,
+    "ast_hash": "b3b5e76c3f197e881730fc7f1372705b",
+    "semantic_hash": ""
+  },
+  "zama/deployments/verification-EphirumArena.json": {
+    "mtime": 1797141290.8532648,
+    "seen": 1797141343.9617014,
+    "ast_hash": "9a805716f457e025fb254d848ab1ca16",
+    "semantic_hash": ""
+  },
+  "zama/deployments/verification-EphirumTestToken.json": {
+    "mtime": 1797141290.3375854,
+    "seen": 1797141343.961702,
+    "ast_hash": "e319536dced3b0e6f8a7b507fc45c230",
     "semantic_hash": ""
   }
 }

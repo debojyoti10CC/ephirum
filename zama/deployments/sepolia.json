@@ -1,0 +1,31 @@
+{
+  "chainId": 11155111,
+  "sourceCommit": "a78c6b5d01c0665513020bee7c3f060d9f98865e",
+  "signer": "0x9eED122F6BeCad0c9F8dA69a59Fd7a425b30cb48",
+  "status": "deployed",
+  "sourceVerification": "sourcify-exact-match",
+  "liveLifecycle": "unverified",
+  "recordedAt": "2026-12-13T05:52:23.473Z",
+  "contracts": {
+    "EphirumTestToken": {
+      "address": "0xBf34AeADF055C84B823Fefd977f4Adb64a3fC64b",
+      "nonce": 0,
+      "status": "deployed",
+      "transactionHash": "0xd7f36dc6d3dc2f6692f8540b5699e6fd40265d072663be7b73b2a03cf3931a50",
+      "blockNumber": 12327173,
+      "runtimeCodeHash": "0xb21d543643634a478ca9b53036a611ac6d0f2b02e1f457ba1e6832d8000ce1ac",
+      "sourceUrl": "https://repo.sourcify.dev/contracts/full_match/11155111/0xBf34AeADF055C84B823Fefd977f4Adb64a3fC64b/",
+      "verificationId": "b0f7c8b0-07ad-40e3-8bff-00bc46446cd0"
+    },
+    "EphirumArena": {
+      "address": "0x62Ca20Db01ddC82Cb810d2060E5d07d30814c0d9",
+      "nonce": 1,
+      "status": "deployed",
+      "transactionHash": "0x99343ab50fe89a6d2a14fc882bfc9fe3617d67ac858c2ba5ccc738efcfe4303a",
+      "blockNumber": 12327174,
+      "runtimeCodeHash": "0xed7edd10e7376cc630121dd6a03bb0796c553d622b1fe0c44f7c61ecfd60696c",
+      "sourceUrl": "https://repo.sourcify.dev/contracts/full_match/11155111/0x62Ca20Db01ddC82Cb810d2060E5d07d30814c0d9/",
+      "verificationId": "8364f6c9-dc71-43b7-8bb0-f80032281004"
+    }
+  }
+}

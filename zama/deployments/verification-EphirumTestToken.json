@@ -1,0 +1,45 @@
+{
+  "address": "0xBf34AeADF055C84B823Fefd977f4Adb64a3fC64b",
+  "chainId": 11155111,
+  "compilerVersion": "0.8.28+commit.7893614a",
+  "service": "https://sourcify.dev/server",
+  "response": {
+    "verificationId": "b0f7c8b0-07ad-40e3-8bff-00bc46446cd0"
+  },
+  "status": {
+    "isJobCompleted": true,
+    "verificationId": "b0f7c8b0-07ad-40e3-8bff-00bc46446cd0",
+    "jobStartTime": "2026-12-13T05:54:39Z",
+    "jobFinishTime": "2026-12-13T05:54:40Z",
+    "compilationTime": "1268",
+    "externalVerifications": {
+      "etherscan": {
+        "verificationId": "xxzgcucxcjxxafzlb2cwtvezu4j2ns6dji6bsij45zgwmhkw5q",
+        "statusUrl": "https://api.etherscan.io/v2/api?chainid=11155111&module=contract&action=checkverifystatus&guid=xxzgcucxcjxxafzlb2cwtvezu4j2ns6dji6bsij45zgwmhkw5q",
+        "explorerUrl": "https://sepolia.etherscan.io//address/0xBf34AeADF055C84B823Fefd977f4Adb64a3fC64b",
+        "contractApiUrl": "https://api.etherscan.io/v2/api?chainid=11155111&module=contract&action=getabi&address=0xBf34AeADF055C84B823Fefd977f4Adb64a3fC64b"
+      },
+      "routescan": {
+        "verificationId": "fe69b455-b6c6-5bad-8194-d7cd83a7e763",
+        "statusUrl": "https://api.routescan.io/v2/network/testnet/evm/11155111/etherscan/api?module=contract&action=checkverifystatus&chainid=11155111&guid=fe69b455-b6c6-5bad-8194-d7cd83a7e763",
+        "explorerUrl": "https://routescan.io/address/0xBf34AeADF055C84B823Fefd977f4Adb64a3fC64b?chainid=11155111",
+        "contractApiUrl": "https://api.routescan.io/v2/network/testnet/evm/11155111/etherscan/api?module=contract&action=getabi&chainid=11155111&address=0xBf34AeADF055C84B823Fefd977f4Adb64a3fC64b"
+      },
+      "blockscout": {
+        "verificationId": "bf34aeadf055c84b823fefd977f4adb64a3fc64b6b1e3320",
+        "statusUrl": "https://eth-sepolia.blockscout.com/api?module=contract&action=checkverifystatus&chainid=11155111&guid=bf34aeadf055c84b823fefd977f4adb64a3fc64b6b1e3320",
+        "explorerUrl": "https://eth-sepolia.blockscout.com//address/0xBf34AeADF055C84B823Fefd977f4Adb64a3fC64b",
+        "contractApiUrl": "https://eth-sepolia.blockscout.com/api?module=contract&action=getabi&chainid=11155111&address=0xBf34AeADF055C84B823Fefd977f4Adb64a3fC64b"
+      }
+    },
+    "contract": {
+      "match": "exact_match",
+      "creationMatch": "exact_match",
+      "runtimeMatch": "exact_match",
+      "chainId": "11155111",
+      "address": "0xBf34AeADF055C84B823Fefd977f4Adb64a3fC64b",
+      "verifiedAt": "2026-12-13T05:54:40Z",
+      "matchId": "61929922"
+    }
+  }
+}

@@ -14,10 +14,10 @@ The six-player rules below use one encrypted action per seat. Melee damages **ev
 
 Current implementation:
 
-- Ephirum has experimental wallet connect/switch, an authorized voxel viewer, gated lobby/settlement controls, encrypted tactical submissions, arena-only invites and opt-in keyboard onboarding. Deposits remain disabled without a build-reviewed deployment; complete funding/results/replay UX and live deployment remain unavailable. Retained character/texture/sound modules are not evidence that all controls are integrated.
+- Ephirum has experimental wallet connect/switch, an authorized voxel viewer, gated lobby/settlement controls, encrypted tactical submissions, arena-only invites and opt-in keyboard onboarding. Deposits remain disabled without a build-reviewed deployment; complete funding/results/replay UX and validated live gameplay remain unavailable. Retained character/texture/sound modules are not evidence that all controls are integrated.
 - The Zama workspace has pinned dependencies, a passing FHE smoke test, an ERC-7984 test token and transfer tests.
 - `EphirumArena` implements six-seat escrow, encrypted spawns/views/actions, staged movement/damage, proof-finalized outcomes, winner claims, draw refunds and whole-arena inactivity recovery. Local complete-match and proof-bound replay tests pass; browser integration and deployment remain incomplete.
-- Deployment tooling is implemented but has not deployed Ephirum on Sepolia; see `docs/deployment-tooling.md`. Current acceptance gaps and bounded local evidence are mapped in `docs/acceptance-status.md`.
+- Both production contracts are deployed on Sepolia and exactly source-matched by Sourcify; see `docs/deployment-tooling.md` and `zama/deployments/sepolia.json`. This does not establish live gameplay or authorize bypassing the frontend trust review. Current acceptance gaps and bounded local evidence are mapped in `docs/acceptance-status.md`.
 - Graphify is configured; see `docs/graphify.md`.
 - Decisions and evidence are in `implement-stage/ASSUMPTIONS.md` and `docs/zama-phase0.md`.
 
