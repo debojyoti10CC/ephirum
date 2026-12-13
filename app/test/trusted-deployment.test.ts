@@ -18,6 +18,15 @@ test("accepts exact reviewed identity/runtime pair but rejects changed code or c
   await assert.rejects(checkReviewedDeployment(config,reviewed,{request:async({method})=>method==="eth_chainId"?"0xaa36a7":"0x6002"}),/bytecode/);
   await assert.rejects(checkReviewedDeployment(config,reviewed,{request:async()=>"0x1"}),/Sepolia/);
 });
+test("Sourcify source references bind exact full-match chain and contract identity",async()=>{
+  const source=`https://repo.sourcify.dev/contracts/full_match/11155111/${config.arenaAddress}/`;
+  await checkReviewedDeployment(config,{...reviewed,arenaSourceUrl:source},rpc);
+  for(const invalid of [source.replace("11155111","1"),source.replace("full_match","partial_match"),
+    source.replace(config.arenaAddress,config.tokenAddress),source+"?redirect=1",source+"#code",
+    source.replace("repo.sourcify.dev","repo.sourcify.dev.attacker.invalid")]) {
+    await assert.rejects(checkReviewedDeployment(config,{...reviewed,arenaSourceUrl:invalid},rpc),/source/);
+  }
+});
 test("configuration, source-reference and runtime-hash substitutions fail closed",async()=>{
   await assert.rejects(checkReviewedDeployment({...config,arenaAddress:config.tokenAddress},reviewed,rpc),/identity/);
   await assert.rejects(checkReviewedDeployment(config,{...reviewed,arenaSourceUrl:"https://attacker.invalid"},rpc),/source/);

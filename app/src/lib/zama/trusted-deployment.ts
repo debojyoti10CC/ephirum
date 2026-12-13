@@ -27,8 +27,10 @@ export async function checkReviewedDeployment(config: Readonly<Pick<PublicConfig
   ];
   for (const [address, hash, source] of entries) {
     if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) throw new Error("Invalid reviewed runtime hash");
-    // Explorer link format is a review breadcrumb, not cryptographic proof of verification.
-    if (source.toLowerCase() !== `https://sepolia.etherscan.io/address/${address.toLowerCase()}#code`) throw new Error("Invalid reviewed source reference");
+    // Exact identity-bound links are review breadcrumbs, not proof of a security audit.
+    const allowed = [`https://sepolia.etherscan.io/address/${address.toLowerCase()}#code`,
+      `https://repo.sourcify.dev/contracts/full_match/11155111/${address.toLowerCase()}/`];
+    if (!allowed.includes(source.toLowerCase())) throw new Error("Invalid reviewed source reference");
   }
   const chain = await rpc.request({method:"eth_chainId"});
   if (typeof chain !== "string" || !/^0x[0-9a-f]+$/i.test(chain) || BigInt(chain) !== 11155111n) throw new Error("RPC is not Sepolia");
