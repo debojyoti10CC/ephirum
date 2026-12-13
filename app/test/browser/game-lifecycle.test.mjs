@@ -193,3 +193,23 @@ for(const response of ["success","failure"]) {
     } finally {await page.close();}
   });
 }
+
+for(const known of [true,false]) {
+  test(`creation confirmation ${known ? "shows arena ID" : "warns against blind repeat"}`,async()=>{
+    const page=await browser.newPage();
+    try {
+      await page.goto(`${base}/escrow-panel.js`);
+      await page.evaluate(async({arena,token,known})=>{
+        const {mountEscrowPanel}=await import("/escrow-panel.js");
+        globalThis.mockGameClient={actions:{create:async()=>known?42n:null},tracker:{snapshot:()=>null},dispose(){}};
+        document.body.innerHTML='<div id="panel"></div>';
+        mountEscrowPanel(document.querySelector("#panel"),{rpcUrl:"https://unused.invalid",arenaAddress:arena,tokenAddress:token},
+          {on(){},removeListener(){}},{snapshot:()=>({chainId:"0xaa36a7"})},()=>1n);
+        document.querySelector('[data-action="create"]').click();
+      },{arena,token,known});
+      await page.waitForFunction(()=>!document.querySelector("#escrow-controls").disabled);
+      const text=await page.locator("#escrow-status").textContent();
+      assert.match(text,known?/Arena 42 created/:/Creation confirmed.*do not create again blindly/);
+    } finally {await page.close();}
+  });
+}

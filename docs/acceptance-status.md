@@ -17,7 +17,7 @@ This is an **interim** evidence map, not an exhaustive final audit or approval. 
 | Insufficient balances cannot fund/drain pool | Token/escrow/operator/security tests | Live financial matrix missing; local security is not an independent audit |
 | Expiry/draw/abandonment refunds | Escrow/engine/replay tests, production recovery paths | Local evidence; real timeout/refund matrix missing |
 | Voxel wallet/funding/join/planning/decrypt/results/payout without console | Wallet controls, experimental read-only viewer, separate action controller/renderer | **Incomplete:** gated lobby/settlement and tactical controls exist, but deposits remain disabled without a reviewed deployment; full live onboarding/results flow is unproven |
-| Contract/client checks + real Sepolia report | 89 local contract tests, 47 frontend unit tests, 21 Chromium tests | Local checks pass; real lifecycle report missing |
+| Contract/client checks + real Sepolia report | 89 local contract tests, 48 frontend unit tests, 23 Chromium tests | Local checks pass; real lifecycle report missing |
 | Addresses, verified source, privacy boundaries, reproduction | Evidence docs, deployment script/journal design, ABI export | No real deployment manifest/addresses or verified-source links |
 | Three-minute demo and X introduction | No claimed artifact | **Incomplete:** recording, hosting/publication access and approval needed |
 
@@ -40,11 +40,11 @@ cd zama
 npm test                    # 89 passing local tests
 npm run typecheck           # pass
 cd ../app
-npm test                    # 47 passing isolated unit tests
-npm run test:browser         # production build + 21 Chromium tests pass
+npm test                    # 48 passing isolated unit tests
+npm run test:browser         # production build + 23 Chromium tests pass
 ```
 
-Contract tests/typecheck were rerun successfully against implementation commit `d3c8e2e`. The 47 frontend unit tests, production build and 21 browser tests were rerun after adding consent-gated expiry/inactivity recovery buttons and human-readable public settlement results. The two added recovery tests use mocked actions and do not establish live deadline enforcement. Public results reject phase/outcome/prize-status inconsistencies but remain explicitly labeled RPC-reported, not replay-verified. Arena edits/invites clear stale public results; browser tests verify that late success and failure responses cannot overwrite a changed arena selection. Editing an arena ID also clears the private viewer immediately, without waiting for input blur. The browser build emits SDK browser-externalization and IIFE-name warnings; a successful build is not live SDK compatibility evidence.
+Contract tests/typecheck were rerun successfully against implementation commit `d3c8e2e`. The 48 frontend unit tests, production build and 23 browser tests were rerun after adding consent-gated expiry/inactivity recovery buttons and human-readable public settlement results. The two added recovery tests use mocked actions and do not establish live deadline enforcement. Public results reject phase/outcome/prize-status inconsistencies but remain explicitly labeled RPC-reported, not replay-verified. Arena edits/invites clear stale public results; browser tests verify that late success and failure responses cannot overwrite a changed arena selection. Editing an arena ID also clears the private viewer immediately, without waiting for input blur. Creation now displays the unique `ArenaCreated` ID from the confirmed arena-address-bound receipt; absent/ambiguous IDs produce a confirmed-but-unidentified warning, never an automatic retry. Unit tests reject foreign, duplicate and malformed logs; mocked browser tests cover known and missing IDs. This does not cover receipt recovery after refresh or real chain events. The browser build emits SDK browser-externalization and IIFE-name warnings; a successful build is not live SDK compatibility evidence.
 
 The browser suite checks mock-wallet handling, real WebGL scene cleanup, mocked-RPC viewer rejection, identity changes during initialization, encrypted action planning rechecks, pending-write warnings, fail-closed escrow controls, invites, mobile/keyboard onboarding and consent-gated recovery dispatch. Expired-lobby cancellation and whole-arena inactivity recovery are now exposed through the gated panel; contracts enforce eligibility, and refunds remain separate claims. It does **not** exercise an actual extension, funded signer, real user decryption, a live match, financial UI or publication links. The browser SDK dummy-input probe records actual encryption, not contract-side proof acceptance.
 

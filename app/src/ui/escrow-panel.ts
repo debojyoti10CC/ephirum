@@ -60,7 +60,7 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
     if(!/^[0-5]$/.test(value))throw Error("Invalid seat");
     return Number(value);
   };
-  const operations:Record<string,(client:Client,id:bigint)=>Promise<void>>={
+  const operations:Record<string,(client:Client,id:bigint)=>Promise<unknown>>={
     mint:c=>c.actions.mint(),authorize:c=>c.actions.authorizeEntry(),revoke:c=>c.actions.revokeEntryAuthorization(),
     create:c=>c.actions.create(),join:(c,id)=>c.actions.join(id),start:(c,id)=>c.actions.start(id),
     prize:(c,id)=>c.actions.claimPrize(id),refund:(c,id)=>c.actions.claimRefund(id),reconcile:c=>c.reconcile(),
@@ -88,8 +88,11 @@ export function mountEscrowPanel(container: HTMLElement, config: Readonly<Public
         if(!client){const {openGameClient}=await import("../lib/zama/game-client");client=await openGameClient(config,ethereum,session);}
         if(current!==generation){client.dispose();client=undefined;throw Error("Identity changed");}
         activeClient=client;
-        await operations[action](activeClient,id);
-        if(current===generation)status.textContent="Request confirmed. Refresh public arena state before the next step.";
+        const result = await operations[action](activeClient,id);
+        if(current===generation)status.textContent=action==="create"
+          ? typeof result === "bigint" ? `Arena ${result} created. Enter this Arena ID above, then refresh public state or create an invite.`
+            : "Creation confirmed, but the arena ID could not be read from its receipt. Inspect the confirmed transaction; do not create again blindly."
+          : "Request confirmed. Refresh public arena state before the next step.";
       } catch {
         const pending=activeClient?.tracker.snapshot() ?? client?.tracker.snapshot();
         if (!disposed) status.textContent=pending ? `Inclusion unresolved (${pending.hash ?? "hash unavailable"}). Check pending state; never resubmit blindly.`

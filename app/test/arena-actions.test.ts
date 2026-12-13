@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { keccak256 } from "ethers";
+import { Interface, keccak256 } from "ethers";
 import type { BaseContract } from "ethers";
 import { createArenaActions } from "../src/lib/zama/arena-actions.ts";
 import { WalletSession } from "../src/lib/zama/wallet-session.ts";
@@ -12,16 +12,18 @@ async function fixture(trusted = true) {
   await session.connect();
   let bound=tokenAddress,chainId=11155111n,signerAddress=account,success:unknown=true;
   const calls:{method:string;args:unknown[]}[]=[];
+  const iface=new Interface(["event ArenaCreated(uint256 indexed arenaId, uint256 deadline)"]);
+  let logs: {address:string;topics:string[];data:string}[]=[];
   const runner={getAddress:async()=>signerAddress,provider:{getNetwork:async()=>({chainId}),getBlock:async()=>({timestamp:1000}),getCode:async()=>"0x6000"}};
-  const contract=(address:string)=>({runner,getAddress:async()=>address,getFunction:(method:string)=>Object.assign(async(...args:unknown[])=>{
-    calls.push({method,args});return {hash:`0x${"5".repeat(64)}`,wait:async()=>({status:1})};
+  const contract=(address:string)=>({runner,interface:iface,getAddress:async()=>address,getFunction:(method:string)=>Object.assign(async(...args:unknown[])=>{
+    calls.push({method,args});return {hash:`0x${"5".repeat(64)}`,wait:async()=>({status:1,logs})};
   },{staticCall:async()=>method==="token"?bound:handle})}) as unknown as BaseContract;
   const tracker=new TransactionTracker();
   const actions=createArenaActions(contract(arenaAddress),contract(tokenAddress),session,tracker,async handles=>{
     assert.deepEqual(handles,[handle]);return {clearValues:{[handle]:success},decryptionProof:"0x1234"};
   }, trusted ? {chainId:11155111,arenaAddress,tokenAddress,arenaRuntimeCodeHash:keccak256("0x6000"),tokenRuntimeCodeHash:keccak256("0x6000"),
     arenaSourceUrl:`https://sepolia.etherscan.io/address/${arenaAddress}#code`,tokenSourceUrl:`https://sepolia.etherscan.io/address/${tokenAddress}#code`} : null);
-  return {actions,calls,arenaAddress,tracker,setBound:(value:string)=>{bound=value;},setChain:(value:bigint)=>{chainId=value;},
+  return {actions,calls,arenaAddress,tracker,iface,setLogs:(value:typeof logs)=>{logs=value;}, setBound:(value:string)=>{bound=value;},setChain:(value:bigint)=>{chainId=value;},
     setSigner:(value:string)=>{signerAddress=value;},setSuccess:(value:unknown)=>{success=value;}};
 }
 test("missing reviewed deployment prevents every wallet submission",async()=>{
@@ -39,6 +41,17 @@ test("mint, time-limited ERC7984 operator grant, create/join/start and claims ma
   await f.actions.start(1n);await f.actions.claimPrize(1n);await f.actions.claimRefund(1n);
   assert.deepEqual(f.calls.map(call=>call.method),["faucet","setOperator","createArena","requestJoin","startArena","claimPrize","claimRefund"]);
   assert.deepEqual(f.calls[1].args,[f.arenaAddress,4600]);
+});
+test("create returns only a unique arena-address-bound confirmed event ID",async()=>{
+  const f=await fixture();
+  const event=f.iface.encodeEventLog(f.iface.getEvent("ArenaCreated")!,[42n,1000n]);
+  const valid={address:f.arenaAddress,...event};
+  f.setLogs([{...valid,address:`0x${"9".repeat(40)}`}]);
+  assert.equal(await f.actions.create(),null);
+  f.setLogs([valid]);assert.equal(await f.actions.create(),42n);
+  f.setLogs([valid,valid]);assert.equal(await f.actions.create(),null);
+  f.setLogs([{address:f.arenaAddress,topics:[],data:"0x"}]);assert.equal(await f.actions.create(),null);
+  assert.equal(f.tracker.snapshot(),null);
 });
 test("funding confirmation uses exact stored handle and boolean proof; false is not invented success",async()=>{
   const f=await fixture();await f.actions.confirmFunding(1n,2);

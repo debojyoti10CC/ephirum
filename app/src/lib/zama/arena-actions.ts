@@ -1,13 +1,13 @@
 import { checkReviewedDeployment, reviewedDeployment } from "./trusted-deployment.ts";
 import type { ReviewedDeployment } from "./trusted-deployment";
-import type { BaseContract, ContractTransactionResponse, Signer } from "ethers";
+import type { BaseContract, ContractTransactionReceipt, ContractTransactionResponse, Signer } from "ethers";
 import type { WalletSession } from "./wallet-session";
 import type { TransactionTracker } from "./transactions";
 
 type Hex = `0x${string}`;
 interface PublicProof { clearValues: Record<string, unknown>; decryptionProof: Hex }
 
-/** Caller supplies trusted deployment-bound contracts. Not enabled by the landing page. */
+/** Caller supplies deployment-bound contracts; every write rechecks the reviewed trust anchor. */
 export function createArenaActions(arena: BaseContract, token: BaseContract, session: WalletSession,
   tracker: TransactionTracker, publicDecrypt: (handles: readonly Hex[]) => Promise<PublicProof>,
   reviewed: Readonly<ReviewedDeployment> | null = reviewedDeployment) {
@@ -15,7 +15,7 @@ export function createArenaActions(arena: BaseContract, token: BaseContract, ses
   const roundCheck = (round: bigint) => { if (round < 1n || round >= (1n << 256n)) throw new Error("Invalid round"); };
   const seatCheck = (seat: number) => { if (!Number.isInteger(seat) || seat < 0 || seat > 5) throw new Error("Invalid seat"); };
   const hexCheck = (value: string) => { if (!/^0x(?:[0-9a-fA-F]{2})+$/.test(value)) throw new Error("Invalid proof bytes"); };
-  const write = async (contract: BaseContract, method: string, args: readonly unknown[]) => {
+  const write = async (contract: BaseContract, method: string, args: readonly unknown[], confirmed?: (receipt: ContractTransactionReceipt) => void) => {
     // Only reads happen inside the identity guard; a submitted transaction cannot be undone.
     await session.runPrivate(async identity => {
       for (const candidate of [arena, token]) {
@@ -34,7 +34,15 @@ export function createArenaActions(arena: BaseContract, token: BaseContract, ses
         },
       });
     });
-    await tracker.send(method, async () => await contract.getFunction(method)(...args) as ContractTransactionResponse);
+    let receipt: ContractTransactionReceipt | null = null;
+    await tracker.send(method, async () => {
+      const transaction = await contract.getFunction(method)(...args) as ContractTransactionResponse;
+      return {hash: transaction.hash, wait: async () => {
+        receipt = await transaction.wait();
+        return receipt;
+      }};
+    });
+    if (receipt) confirmed?.(receipt);
   };
   return {
     mint: () => write(token, "faucet", []),
@@ -46,7 +54,22 @@ export function createArenaActions(arena: BaseContract, token: BaseContract, ses
       await write(token, "setOperator", [await arena.getAddress(), block.timestamp + 3600]);
     },
     revokeEntryAuthorization: async () => write(token, "setOperator", [await arena.getAddress(), 0]),
-    create: () => write(arena, "createArena", []),
+    async create() {
+      const address = (await arena.getAddress()).toLowerCase();
+      let created: bigint | null = null;
+      await write(arena, "createArena", [], receipt => {
+        const ids: bigint[] = [];
+        for (const log of receipt.logs ?? []) {
+          if (log.address.toLowerCase() !== address) continue;
+          try {
+            const event = arena.interface.parseLog(log);
+            if (event?.name === "ArenaCreated" && typeof event.args.arenaId === "bigint" && event.args.arenaId > 0n) ids.push(event.args.arenaId);
+          } catch { /* Unrelated or malformed logs cannot supply an arena ID. */ }
+        }
+        if (ids.length === 1) created = ids[0];
+      });
+      return created;
+    },
     join(id: bigint) { idCheck(id); return write(arena, "requestJoin", [id]); },
     start(id: bigint) { idCheck(id); return write(arena, "startArena", [id]); },
     prepareView(id: bigint, seat: number) { idCheck(id); seatCheck(seat); return write(arena, "prepareView", [id, seat]); },

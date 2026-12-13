@@ -464,15 +464,15 @@
     "semantic_hash": ""
   },
   "app/src/lib/zama/arena-actions.ts": {
-    "mtime": 1797117836.013662,
-    "seen": 1797117881.81557,
-    "ast_hash": "189b3968f2f6ba2d5a3137ae812108a1",
+    "mtime": 1797140939.3192935,
+    "seen": 1797140951.026819,
+    "ast_hash": "03353a3eb5ee169c2fbbba9967a0b168",
     "semantic_hash": ""
   },
   "app/test/arena-actions.test.ts": {
-    "mtime": 1797117850.8590093,
-    "seen": 1797117881.8155806,
-    "ast_hash": "0f6e3a3eef1e28ead088b3ee5e8f06d2",
+    "mtime": 1797140910.3696294,
+    "seen": 1797140951.0268338,
+    "ast_hash": "583eb1ffa9ac56a3c40270f401bd8292",
     "semantic_hash": ""
   },
   "app/test/browser/wallet.test.mjs": {
@@ -530,9 +530,9 @@
     "semantic_hash": ""
   },
   "docs/acceptance-status.md": {
-    "mtime": 1797140794.9407048,
-    "seen": 1797140799.4827187,
-    "ast_hash": "1fbdc0bbc9243dc4f898868e4742b387",
+    "mtime": 1797140946.0814705,
+    "seen": 1797140951.0268812,
+    "ast_hash": "7c17073b61caf6e97c0d8df87c6a5dfc",
     "semantic_hash": ""
   },
   "app/src/lib/zama/trusted-deployment.ts": {
@@ -554,9 +554,9 @@
     "semantic_hash": ""
   },
   "app/src/ui/escrow-panel.ts": {
-    "mtime": 1797140590.9543536,
-    "seen": 1797140631.1628537,
-    "ast_hash": "b03faf264444f2a76b78dbfc2a957bf1",
+    "mtime": 1797140893.1330721,
+    "seen": 1797140951.0268314,
+    "ast_hash": "61b87011036c1e7675564e8f3955e536",
     "semantic_hash": ""
   },
   "app/src/lib/zama/public-arena.ts": {
@@ -572,9 +572,9 @@
     "semantic_hash": ""
   },
   "app/test/browser/game-lifecycle.test.mjs": {
-    "mtime": 1797140779.2742274,
-    "seen": 1797140799.4826458,
-    "ast_hash": "eeca1117166d5cecbb11dda56b799730",
+    "mtime": 1797140922.6804466,
+    "seen": 1797140951.0268357,
+    "ast_hash": "5d1b6b886ddac95e5ce5e70cb0342af9",
     "semantic_hash": ""
   },
   "app/src/lib/zama/invite.ts": {
