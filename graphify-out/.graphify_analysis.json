@@ -180,6 +180,7 @@
       "app_package_private",
       "app_package_type",
       "app_package_version",
+      "app_src_ui_landing_preview",
       "ref_three",
       "ref_zama_fhe_sdk"
     ],
@@ -614,28 +615,19 @@
     "29": [
       "app_src_game_nightfall_rules_bow_cooldown_slots",
       "app_src_game_nightfall_rules_bow_dmg",
-      "app_src_game_nightfall_rules_bytestreamrng",
-      "app_src_game_nightfall_rules_bytestreamrng_below",
-      "app_src_game_nightfall_rules_bytestreamrng_constructor",
       "app_src_game_nightfall_rules_chest_golden_apple",
       "app_src_game_nightfall_rules_chest_hammer",
       "app_src_game_nightfall_rules_chest_quiver",
       "app_src_game_nightfall_rules_createarena",
       "app_src_game_nightfall_rules_createbroadcast",
-      "app_src_game_nightfall_rules_createseededrng",
-      "app_src_game_nightfall_rules_createvision",
       "app_src_game_nightfall_rules_createworld",
       "app_src_game_nightfall_rules_history",
       "app_src_game_nightfall_rules_map",
       "app_src_game_nightfall_rules_max_chests",
-      "app_src_game_nightfall_rules_offlinearenaengine_constructor",
       "app_src_game_nightfall_rules_power_cloak",
       "app_src_game_nightfall_rules_power_flare",
       "app_src_game_nightfall_rules_power_pearl",
-      "app_src_game_nightfall_rules_seedbytes32",
-      "app_src_game_nightfall_rules_spawn",
       "app_src_game_nightfall_rules_start_arrows",
-      "app_src_game_nightfall_rules_swap",
       "app_src_game_nightfall_rules_sword_cooldown_slots",
       "app_src_game_nightfall_rules_zone_start",
       "app_test_maps_practice_test",
@@ -839,15 +831,8 @@
       "virtual_test_game_client"
     ],
     "40": [
-      "app_src_game_bot_practicebot_clearline",
-      "app_src_game_bot_practicebot_start",
-      "app_src_game_bot_practicebot_start_schedule_b6631cd00c97",
-      "app_src_game_bot_practicebot_step",
-      "app_src_game_bot_practicebot_step_dirto_e0be57e6f540",
-      "app_src_game_bot_practicebot_step_occupied_f36a049f7066",
       "app_src_game_nightfall_rules_arena",
       "app_src_game_nightfall_rules_broadcast",
-      "app_src_game_nightfall_rules_vision",
       "app_src_game_session_coachmark",
       "app_src_game_session_coachseen",
       "app_src_game_session_esc",
@@ -902,12 +887,7 @@
       "app_src_game_session_offlinesession_togglehelp",
       "app_src_game_session_offlinesession_togglemute",
       "app_src_game_session_offlinesession_trymove",
-      "app_src_game_session_offlinesession_usepower",
-      "app_src_game_session_offlinesession_visionstate",
-      "app_src_lib_map_firststeptoward",
-      "app_src_lib_map_inzone",
-      "app_src_lib_map_tileat",
-      "app_src_lib_map_walkable"
+      "app_src_game_session_offlinesession_usepower"
     ],
     "41": [
       "app_src_lib_zama_abi_ephirumarena",
@@ -939,6 +919,35 @@
       "app_test_trusted_deployment_test_rpc",
       "ref_ethers"
     ],
+    "42": [
+      "app_src_game_bot",
+      "app_src_game_bot_bot_names",
+      "app_src_game_bot_practicebot",
+      "app_src_game_bot_practicebot_clearline",
+      "app_src_game_bot_practicebot_constructor",
+      "app_src_game_bot_practicebot_dispose",
+      "app_src_game_bot_practicebot_start",
+      "app_src_game_bot_practicebot_start_schedule_b6631cd00c97",
+      "app_src_game_bot_practicebot_step",
+      "app_src_game_bot_practicebot_step_dirto_e0be57e6f540",
+      "app_src_game_bot_practicebot_step_occupied_f36a049f7066",
+      "app_src_game_bot_practicebotoptions",
+      "app_src_game_nightfall_rules_act_bow",
+      "app_src_game_nightfall_rules_act_move",
+      "app_src_game_nightfall_rules_act_power",
+      "app_src_game_nightfall_rules_act_sword",
+      "app_src_game_nightfall_rules_actresult",
+      "app_src_game_nightfall_rules_matchclock",
+      "app_src_game_nightfall_rules_matchclock_slot",
+      "app_src_game_nightfall_rules_status_live",
+      "app_src_game_nightfall_rules_system_clock",
+      "app_src_game_nightfall_rules_vision",
+      "app_src_game_session_offlinesession_visionstate",
+      "app_src_lib_map_firststeptoward",
+      "app_src_lib_map_inzone",
+      "app_src_lib_map_tileat",
+      "app_src_lib_map_walkable"
+    ],
     "43": [
       "app_src_ui_escrow_panel_mountescrowpanel",
       "app_src_ui_escrow_panel_mountescrowpanel_dispose_0bcdfa5d0579",
@@ -953,6 +962,13 @@
       "app_src_ui_planning_shortcuts_shortcuts",
       "app_test_planning_shortcuts_test",
       "app_test_planning_shortcuts_test_event"
+    ],
+    "44": [
+      "app_src_game_nightfall_rules_bytestreamrng",
+      "app_src_game_nightfall_rules_bytestreamrng_below",
+      "app_src_game_nightfall_rules_bytestreamrng_constructor",
+      "app_src_game_nightfall_rules_spawn",
+      "app_src_game_nightfall_rules_swap"
     ],
     "45": [
       "zama_contracts_test_combatharness_contract_combatharness_struct_paircombatresult_paircombatresult",
@@ -1013,32 +1029,18 @@
       "app_src_game_nightfall_rules_zoneat"
     ],
     "47": [
-      "app_src_game_bot",
-      "app_src_game_bot_bot_names",
-      "app_src_game_bot_practicebot",
-      "app_src_game_bot_practicebot_dispose",
-      "app_src_game_bot_practicebotoptions",
-      "app_src_game_nightfall_rules_act_bow",
-      "app_src_game_nightfall_rules_act_move",
-      "app_src_game_nightfall_rules_act_power",
-      "app_src_game_nightfall_rules_act_sword",
-      "app_src_game_nightfall_rules_actresult",
       "app_src_game_nightfall_rules_cause_border",
       "app_src_game_nightfall_rules_cause_bow",
       "app_src_game_nightfall_rules_chest_loot_names",
       "app_src_game_nightfall_rules_day_flare_r2",
       "app_src_game_nightfall_rules_day_r2",
       "app_src_game_nightfall_rules_flare_r2",
-      "app_src_game_nightfall_rules_matchclock",
-      "app_src_game_nightfall_rules_matchclock_slot",
       "app_src_game_nightfall_rules_max_hp",
       "app_src_game_nightfall_rules_mode_day",
       "app_src_game_nightfall_rules_none",
       "app_src_game_nightfall_rules_power_info",
       "app_src_game_nightfall_rules_spawn_safe_secs",
       "app_src_game_nightfall_rules_status_ended",
-      "app_src_game_nightfall_rules_status_live",
-      "app_src_game_nightfall_rules_system_clock",
       "app_src_game_nightfall_rules_vision_r2",
       "app_src_game_nightfall_rules_weapon_info",
       "app_src_game_nightfall_rules_zone_grace_secs",
@@ -1046,13 +1048,10 @@
       "app_src_game_nightfall_rules_zone_shrink_secs",
       "app_src_game_session",
       "app_src_game_session_octant_names",
-      "app_src_game_session_offlinesessionoptions",
       "app_src_game_session_powericon",
       "app_src_game_session_streaks",
       "app_src_game_session_swing_ms",
-      "app_src_game_session_weaponicon",
-      "app_src_lib_map_dx",
-      "app_src_lib_map_dy"
+      "app_src_game_session_weaponicon"
     ],
     "48": [
       "zama_contracts_encryptedcombat_library_encryptedcombat_function_outcome_1_euint8_6",
@@ -1094,14 +1093,16 @@
       "zama_contracts_encryptedactions_library_encryptedactions_state_variable_min_coord_min_coord"
     ],
     "51": [
-      "app_src_game_bot_practicebot_constructor",
       "app_src_game_nightfall_rules_broadcast_b58ccb7871e0",
       "app_src_game_nightfall_rules_clonearena",
       "app_src_game_nightfall_rules_clonebroadcast",
       "app_src_game_nightfall_rules_clonevision",
+      "app_src_game_nightfall_rules_createseededrng",
+      "app_src_game_nightfall_rules_createvision",
       "app_src_game_nightfall_rules_matchclock_nowms",
       "app_src_game_nightfall_rules_offlinearenaengine",
       "app_src_game_nightfall_rules_offlinearenaengine_act",
+      "app_src_game_nightfall_rules_offlinearenaengine_constructor",
       "app_src_game_nightfall_rules_offlinearenaengine_currentslot",
       "app_src_game_nightfall_rules_offlinearenaengine_getarena",
       "app_src_game_nightfall_rules_offlinearenaengine_getbroadcast",
@@ -1113,6 +1114,7 @@
       "app_src_game_nightfall_rules_offlinearenaengine_revealworld",
       "app_src_game_nightfall_rules_offlinearenaengine_subscribe",
       "app_src_game_nightfall_rules_offlinearenaengine_tick",
+      "app_src_game_nightfall_rules_seedbytes32",
       "app_test_maps_practice_test_runbotmatch"
     ],
     "52": [
@@ -1240,13 +1242,13 @@
     "65": [
       "app_src_game_scene",
       "app_src_game_scene_arenascene_setviewer",
-      "app_src_game_scene_buildsky",
-      "app_src_game_scene_buildsky_rand_1121c314b33c",
       "app_src_game_scene_fallbackpracticescene_setviewer",
       "app_src_game_scene_particle",
       "app_src_lib_map",
       "app_src_lib_map_chest_spots",
       "app_src_lib_map_default_practice_map_id",
+      "app_src_lib_map_dx",
+      "app_src_lib_map_dy",
       "app_src_lib_map_encodechar",
       "app_src_lib_map_ispracticemapslug",
       "app_src_lib_map_lineofsight",
@@ -1380,30 +1382,54 @@
       "app_src_game_scene_practicescenehandle_settorch",
       "app_src_game_scene_practicescenehandle_setviewer",
       "app_src_game_scene_practicescenehandle_shakecamera",
-      "app_src_game_scene_practicescenehandle_spectatorlight"
+      "app_src_game_scene_practicescenehandle_spectatorlight",
+      "app_src_game_session_offlinesessionoptions"
     ],
     "72": [
       "app_src_game_scene_arenascene",
       "app_src_game_scene_arenascene_applylighting",
       "app_src_game_scene_arenascene_arrow",
+      "app_src_game_scene_arenascene_burst",
       "app_src_game_scene_arenascene_campfire",
+      "app_src_game_scene_arenascene_capturedataurl",
       "app_src_game_scene_arenascene_clearfog",
       "app_src_game_scene_arenascene_clearprops",
+      "app_src_game_scene_arenascene_constructor",
       "app_src_game_scene_arenascene_dispose",
+      "app_src_game_scene_arenascene_dust",
       "app_src_game_scene_arenascene_floattext",
       "app_src_game_scene_arenascene_fogalphaat",
+      "app_src_game_scene_arenascene_frame",
       "app_src_game_scene_arenascene_hitstop",
+      "app_src_game_scene_arenascene_layoutborder",
       "app_src_game_scene_arenascene_lurker",
+      "app_src_game_scene_arenascene_onframe",
       "app_src_game_scene_arenascene_picktile",
+      "app_src_game_scene_arenascene_rendernow",
       "app_src_game_scene_arenascene_resetmemory",
+      "app_src_game_scene_arenascene_resize",
       "app_src_game_scene_arenascene_setcanvasmeta",
+      "app_src_game_scene_arenascene_setchests",
       "app_src_game_scene_arenascene_setdaylight",
       "app_src_game_scene_arenascene_setguide",
       "app_src_game_scene_arenascene_setheard",
+      "app_src_game_scene_arenascene_setmap",
       "app_src_game_scene_arenascene_settorch",
       "app_src_game_scene_arenascene_shakecamera",
       "app_src_game_scene_arenascene_spectatorlight",
-      "app_src_game_scene_arenascene_stagehero"
+      "app_src_game_scene_arenascene_stagehero",
+      "app_src_game_scene_arenascene_updatecamera",
+      "app_src_game_scene_buildsky",
+      "app_src_game_scene_buildsky_rand_1121c314b33c",
+      "app_src_game_scene_buildterrain",
+      "app_src_game_scene_buildterrain_instanced_453e749a0a7b",
+      "app_src_game_scene_mat",
+      "app_src_ui_landing_preview_landingpreview",
+      "app_src_ui_landing_preview_landingpreview_capturedataurl",
+      "app_src_ui_landing_preview_landingpreview_constructor",
+      "app_src_ui_landing_preview_landingpreview_dispose",
+      "app_src_ui_landing_preview_landingpreview_positionpreview",
+      "app_src_ui_landing_preview_landingpreview_stagehero"
     ],
     "74": [
       "app_package_devdependencies",
@@ -1414,25 +1440,6 @@
       "app_package_json_ref_typescript",
       "ref_types_node",
       "ref_types_three"
-    ],
-    "75": [
-      "app_src_game_scene_arenascene_capturedataurl",
-      "app_src_game_scene_arenascene_constructor",
-      "app_src_game_scene_arenascene_frame",
-      "app_src_game_scene_arenascene_layoutborder",
-      "app_src_game_scene_arenascene_onframe",
-      "app_src_game_scene_arenascene_rendernow",
-      "app_src_game_scene_arenascene_resize",
-      "app_src_game_scene_arenascene_updatecamera"
-    ],
-    "76": [
-      "app_src_game_scene_arenascene_burst",
-      "app_src_game_scene_arenascene_dust",
-      "app_src_game_scene_arenascene_setchests",
-      "app_src_game_scene_arenascene_setmap",
-      "app_src_game_scene_buildterrain",
-      "app_src_game_scene_buildterrain_instanced_453e749a0a7b",
-      "app_src_game_scene_mat"
     ],
     "78": [
       "collections",
@@ -1447,7 +1454,7 @@
     "2": 0.1341991341991342,
     "3": 0.10822510822510822,
     "4": 0.2727272727272727,
-    "5": 0.17582417582417584,
+    "5": 0.1619047619047619,
     "6": 0.08695652173913043,
     "7": 0.14035087719298245,
     "8": 0.05266106442577031,
@@ -1471,7 +1478,7 @@
     "26": 0.37777777777777777,
     "27": 0.11375661375661375,
     "28": 0.4,
-    "29": 0.08387096774193549,
+    "29": 0.09956709956709957,
     "30": 0.09957325746799431,
     "31": 0.11695906432748537,
     "32": 0.28888888888888886,
@@ -1482,16 +1489,18 @@
     "37": 0.18382352941176472,
     "38": 0.2857142857142857,
     "39": 0.2,
-    "40": 0.0792838874680307,
+    "40": 0.10275689223057644,
     "41": 0.14814814814814814,
+    "42": 0.11965811965811966,
     "43": 0.20512820512820512,
+    "44": 0.5,
     "45": 0.4,
     "46": 0.06377551020408163,
-    "47": 0.06923076923076923,
+    "47": 0.08695652173913043,
     "48": 0.6666666666666666,
     "49": 0.14736842105263157,
     "50": 0.2,
-    "51": 0.18421052631578946,
+    "51": 0.16600790513833993,
     "52": 0.2857142857142857,
     "53": 0.2,
     "54": 0.2222222222222222,
@@ -1509,11 +1518,9 @@
     "68": 0.25,
     "69": 0.2857142857142857,
     "70": 0.08831908831908832,
-    "71": 0.052564102564102565,
-    "72": 0.1380952380952381,
+    "71": 0.05121951219512195,
+    "72": 0.080338266384778,
     "74": 0.25,
-    "75": 0.32142857142857145,
-    "76": 0.2857142857142857,
     "78": 0.5
   },
   "gods": [
@@ -1530,7 +1537,7 @@
     {
       "id": "app_src_game_scene_arenascene",
       "label": "ArenaScene",
-      "degree": 40
+      "degree": 41
     },
     {
       "id": "app_src_game_arena_view_arenaview",
@@ -1603,6 +1610,17 @@
       "why": "bridges separate communities"
     },
     {
+      "source": "OfflineSession",
+      "target": "Vision",
+      "source_files": [
+        "app/src/game/session.ts",
+        "app/src/game/nightfall-rules.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "bridges separate communities"
+    },
+    {
       "source": "startPractice()",
       "target": "OfflineSession",
       "source_files": [
@@ -1612,24 +1630,13 @@
       "confidence": "EXTRACTED",
       "relation": "calls",
       "why": "bridges separate communities"
-    },
-    {
-      "source": "OfflineSessionOptions",
-      "target": "OfflineArenaEngine",
-      "source_files": [
-        "app/src/game/session.ts",
-        "app/src/game/nightfall-rules.ts"
-      ],
-      "confidence": "EXTRACTED",
-      "relation": "references",
-      "why": "bridges separate communities"
     }
   ],
   "questions": [
     {
       "type": "bridge_node",
       "question": "Why does `hardhat` connect `hardhat` to `zama/package.json`, `ref_node_fs`, `combat.test.ts`, `createReplayReader`, `actions.test.ts`, `deploy.ts`, `fixture`, `devDependencies`?",
-      "why": "High betweenness centrality (0.062) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.059) - this node is a cross-community bridge."
     },
     {
       "type": "isolated_nodes",
@@ -1643,8 +1650,8 @@
     },
     {
       "type": "bridge_node",
-      "question": "Why does `ArenaScene` connect `ArenaScene` to `map.ts`, `character.ts`, `main.ts`, `PracticeSceneHandle`, `.constructor`, `.setMap`?",
-      "why": "High betweenness centrality (0.046) - this node is a cross-community bridge."
+      "question": "Why does `EphirumArena` connect `EphirumArena` to `EphirumArena.sol`, `confirmJoin`, `Deadline`, `Arena`, `Phase`, `_arena`, `Transcript`, `ZamaEthereumConfig`, `Seat`, `View`, `_stage`?",
+      "why": "High betweenness centrality (0.043) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
@@ -1654,7 +1661,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `chai` connect `hardhat` to `zama/package.json`, `ref_node_fs`, `combat.test.ts`, `createReplayReader`, `actions.test.ts`, `deploy.ts`, `replay-checker.test.ts`, `fixture`, `devDependencies`?",
-      "why": "High betweenness centrality (0.041) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.039) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",

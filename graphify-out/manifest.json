@@ -24,9 +24,9 @@
     "semantic_hash": "a8e7947bec1f3438bc59618d188a1f48"
   },
   "app/src/main.ts": {
-    "mtime": 1797259080.3243527,
-    "seen": 1797259146.807132,
-    "ast_hash": "d81112e85113c78ed1b48b8d9ea6ad00",
+    "mtime": 1797259806.346507,
+    "seen": 1797259841.121034,
+    "ast_hash": "9294af107ed3f25c20ff6eb7289aa697",
     "semantic_hash": ""
   },
   "app/src/ui/style.css": {
@@ -488,9 +488,9 @@
     "semantic_hash": ""
   },
   "app/test/browser/arena-view.test.mjs": {
-    "mtime": 1797259029.838897,
-    "seen": 1797259146.8071449,
-    "ast_hash": "3af0be75f356fa65a913e70b7a74961c",
+    "mtime": 1797259838.8460846,
+    "seen": 1797259841.1210468,
+    "ast_hash": "daa93afe3ad5adf963bada3da60e93e7",
     "semantic_hash": ""
   },
   "docs/renderer-evidence.md": {
@@ -815,6 +815,12 @@
     "mtime": 1797259080.3243527,
     "seen": 1797259146.8071349,
     "ast_hash": "058b75cf1c675cef83bbffa880f64b72",
+    "semantic_hash": ""
+  },
+  "app/src/ui/landing-preview.ts": {
+    "mtime": 1797259951.187615,
+    "seen": 1797259953.3799586,
+    "ast_hash": "9fc71fad39f4f3954e1f952a0a67ab32",
     "semantic_hash": ""
   }
 }

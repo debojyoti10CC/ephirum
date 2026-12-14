@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 1294 nodes · 2548 edges · 73 communities (60 shown, 13 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 39 edges (avg confidence: 0.85)
+- 1301 nodes · 2566 edges · 73 communities (64 shown, 9 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `da8e0c6f`
+- Built from commit: `b83d36a5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -56,7 +56,9 @@
 - game-lifecycle.test.mjs
 - OfflineSession
 - arena-actions.ts
+- bot.ts
 - mountEscrowPanel
+- spawn
 - PairCombatResult
 - nightfall-rules.ts
 - session.ts
@@ -83,12 +85,11 @@
 - PracticeSceneHandle
 - ArenaScene
 - devDependencies
-- .setMap
 
 ## God Nodes (most connected - your core abstractions)
 1. `EphirumArena` - 95 edges
 2. `OfflineSession` - 56 edges
-3. `ArenaScene` - 40 edges
+3. `ArenaScene` - 41 edges
 4. `ArenaView` - 30 edges
 5. `CombatHarness` - 30 edges
 6. `FallbackPracticeScene` - 29 edges
@@ -104,15 +105,15 @@
   app/src/lib/zama/game-client.ts → zama/lib/replay-reader.ts
 - `OfflineSession` --references--> `Character`  [EXTRACTED]
   app/src/game/session.ts → app/src/game/character.ts
+- `OfflineSession` --references--> `Vision`  [EXTRACTED]
+  app/src/game/session.ts → app/src/game/nightfall-rules.ts
 - `startPractice()` --calls--> `OfflineSession`  [EXTRACTED]
   app/src/main.ts → app/src/game/session.ts
-- `OfflineSessionOptions` --references--> `OfflineArenaEngine`  [EXTRACTED]
-  app/src/game/session.ts → app/src/game/nightfall-rules.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (73 total, 13 thin omitted)
+## Communities (73 total, 9 thin omitted)
 
 ### Community 0 - "EphirumArena"
 Cohesion: 0.09
@@ -131,7 +132,7 @@ Cohesion: 0.27
 Nodes (9): move(), normalize(), _stepAxis(), ActionsHarness, evaluateAction(), evaluatePairMove(), _grantDerived(), pairResults (+1 more)
 
 ### Community 5 - "app/package.json"
-Cohesion: 0.18
+Cohesion: 0.16
 Nodes (13): dependencies, ethers@6.17.0, three@0.186.1, @zama-fhe/sdk@3.9.2, ethers, name, overrides, ws (+5 more)
 
 ### Community 6 - "Arena"
@@ -219,8 +220,8 @@ Cohesion: 0.40
 Nodes (4): buildCommand, framework, outputDirectory, rewrites
 
 ### Community 29 - "maps-practice.test.ts"
-Cohesion: 0.08
-Nodes (26): BOW_COOLDOWN_SLOTS, BOW_DMG, ByteStreamRng, CHEST_GOLDEN_APPLE, CHEST_HAMMER, CHEST_QUIVER, createArena(), createBroadcast() (+18 more)
+Cohesion: 0.10
+Nodes (20): BOW_COOLDOWN_SLOTS, BOW_DMG, CHEST_GOLDEN_APPLE, CHEST_HAMMER, CHEST_QUIVER, createArena(), createBroadcast(), createWorld() (+12 more)
 
 ### Community 30 - "replay.ts"
 Cohesion: 0.10
@@ -255,16 +256,24 @@ Cohesion: 0.29
 Nodes (8): _canAttack(), hit(), _decodeFour(), evaluateApplyDamage(), evaluateHit(), evaluatePairCombat(), _grantDerived(), _incomingForTarget()
 
 ### Community 40 - "OfflineSession"
-Cohesion: 0.08
-Nodes (15): schedule(), Arena, Broadcast, Vision, coachMark(), coachSeen(), esc(), h() (+7 more)
+Cohesion: 0.10
+Nodes (9): Arena, Broadcast, coachMark(), coachSeen(), esc(), h(), key(), OfflineSession (+1 more)
 
 ### Community 41 - "arena-actions.ts"
 Cohesion: 0.15
 Nodes (16): Hex, PublicProof, PublicConfig, openGameClient(), describePublicResult(), loadPublicArena(), PHASE_NAMES, PublicArena (+8 more)
 
+### Community 42 - "bot.ts"
+Cohesion: 0.12
+Nodes (17): BOT_NAMES, PracticeBot, schedule(), PracticeBotOptions, ACT_BOW, ACT_MOVE, ACT_POWER, ACT_SWORD (+9 more)
+
 ### Community 43 - "mountEscrowPanel"
 Cohesion: 0.21
 Nodes (8): mountEscrowPanel(), invalidate(), refreshState(), bindPlanningShortcuts(), listener(), planningShortcut(), shortcuts, event
+
+### Community 44 - "spawn"
+Cohesion: 0.50
+Nodes (3): ByteStreamRng, spawn(), swap()
 
 ### Community 45 - "PairCombatResult"
 Cohesion: 0.40
@@ -275,8 +284,8 @@ Cohesion: 0.06
 Nodes (48): act(), ActError, aliveCount(), APPLE_HEAL, BLINK_RANGE, blocksSight(), BOW_RANGE, CAUSE_SWORD (+40 more)
 
 ### Community 47 - "session.ts"
-Cohesion: 0.07
-Nodes (36): BOT_NAMES, PracticeBot, PracticeBotOptions, ACT_BOW, ACT_MOVE, ACT_POWER, ACT_SWORD, ActResult (+28 more)
+Cohesion: 0.09
+Nodes (22): CAUSE_BORDER, CAUSE_BOW, CHEST_LOOT_NAMES, DAY_FLARE_R2, DAY_R2, FLARE_R2, MAX_HP, MODE_DAY (+14 more)
 
 ### Community 48 - "outcome"
 Cohesion: 0.67
@@ -291,8 +300,8 @@ Cohesion: 0.20
 Nodes (10): EncryptedActions, ACTION_ATTACK, ACTION_EAST, ACTION_NORTH, ACTION_SOUTH, ACTION_WAIT, ACTION_WEST, MAX_COORD (+2 more)
 
 ### Community 51 - "OfflineArenaEngine"
-Cohesion: 0.18
-Nodes (6): broadcast(), cloneArena(), cloneBroadcast(), cloneVision(), OfflineArenaEngine, runBotMatch()
+Cohesion: 0.17
+Nodes (9): broadcast(), cloneArena(), cloneBroadcast(), cloneVision(), createSeededRng(), createVision(), OfflineArenaEngine, seedBytes32() (+1 more)
 
 ### Community 52 - "scripts"
 Cohesion: 0.29
@@ -336,7 +345,7 @@ Nodes (4): ActionResult, normalizedAction, nx, ny
 
 ### Community 65 - "map.ts"
 Cohesion: 0.09
-Nodes (22): buildSky(), Particle, CHEST_SPOTS, DEFAULT_PRACTICE_MAP_ID, encodeChar(), isPracticeMapSlug(), lineOfSight(), MAP_COUNT (+14 more)
+Nodes (23): Particle, CHEST_SPOTS, DEFAULT_PRACTICE_MAP_ID, DX, DY, encodeChar(), isPracticeMapSlug(), lineOfSight() (+15 more)
 
 ### Community 67 - "ref_node_assert"
 Cohesion: 0.17
@@ -350,29 +359,37 @@ Nodes (8): AlreadyConfirmed, AlreadyJoined, InvalidSeat, JoinConfirmed, JoinRequ
 Cohesion: 0.29
 Nodes (8): Deadline, NotFunded, ArenaCancelled, SpawnsGenerated, cancelExpiredLobby(), _captureCancellation(), recoverInactiveArena(), startArena()
 
+### Community 71 - "PracticeSceneHandle"
+Cohesion: 0.05
+Nodes (3): Character, PracticeSceneHandle, OfflineSessionOptions
+
+### Community 72 - "ArenaScene"
+Cohesion: 0.08
+Nodes (5): ArenaScene, buildSky(), buildTerrain(), mat(), LandingPreview
+
 ### Community 74 - "devDependencies"
 Cohesion: 0.25
 Nodes (8): devDependencies, @types/node@26.6.5, @types/three@0.186.0, typescript@5.9.3, vite@8.3.4, typescript, @types/node, @types/three
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `AwaitingOutcome`, `Cancelled`, `Draw`, `Finished`, `Lobby` (+4 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 517 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 516 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `hardhat` connect `hardhat` to `zama/package.json`, `ref_node_fs`, `combat.test.ts`, `createReplayReader`, `actions.test.ts`, `deploy.ts`, `fixture`, `devDependencies`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
 - **What connects `AwaitingOutcome`, `Cancelled`, `Draw` to the rest of the system?**
   _9 weakly-connected nodes found - possible missing edges._
 - **Should `EphirumArena` be split into smaller, more focused modules?**
   _Cohesion score 0.0858974358974359 - nodes in this community are weakly interconnected._
-- **Why does `ArenaScene` connect `ArenaScene` to `map.ts`, `character.ts`, `main.ts`, `PracticeSceneHandle`, `.constructor`, `.setMap`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+- **Why does `EphirumArena` connect `EphirumArena` to `EphirumArena.sol`, `confirmJoin`, `Deadline`, `Arena`, `Phase`, `_arena`, `Transcript`, `ZamaEthereumConfig`, `Seat`, `View`, `_stage`?**
+  _High betweenness centrality (0.043) - this node is a cross-community bridge._
 - **Should `character.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.05658381808566896 - nodes in this community are weakly interconnected._
 - **Why does `chai` connect `hardhat` to `zama/package.json`, `ref_node_fs`, `combat.test.ts`, `createReplayReader`, `actions.test.ts`, `deploy.ts`, `replay-checker.test.ts`, `fixture`, `devDependencies`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **Should `EphirumArena.sol` be split into smaller, more focused modules?**
   _Cohesion score 0.1341991341991342 - nodes in this community are weakly interconnected._

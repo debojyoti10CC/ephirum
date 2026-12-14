@@ -1,4 +1,5 @@
 import "./ui/style.css";
+import { LandingPreview } from "./ui/landing-preview";
 import { mountAppearancePicker } from "./ui/appearance-picker";
 import { readAppearance } from "./game/appearance";
 import { arenaIdFromInvite, createArenaInvite, parseArenaId } from "./lib/zama/invite";
@@ -22,7 +23,7 @@ import {
   practiceMapFromSearch,
   type PracticeMapSlug,
 } from "./lib/map";
-import { ArenaScene, createPracticeScene, type PracticeSceneHandle } from "./game/scene";
+import { createPracticeScene, type PracticeSceneHandle } from "./game/scene";
 import { OfflineArenaEngine, createSeededRng } from "./game/nightfall-rules";
 import { BOT_NAMES, PracticeBot } from "./game/bot";
 import { OfflineSession } from "./game/session";
@@ -293,7 +294,7 @@ const refreshPublic = root.querySelector<HTMLButtonElement>("#refresh-public")!;
 const publicState = root.querySelector<HTMLPreElement>("#public-arena")!;
 
 // ───────────── Hero scene + fallback management ─────────────
-let heroScene: ArenaScene | null = null;
+let heroScene: LandingPreview | null = null;
 let heroFade = 0;
 
 function shouldUseHeroFallback(): boolean {
@@ -355,7 +356,7 @@ function mountHeroScene(): void {
 
   heroStage.hidden = false;
   try {
-    heroScene = new ArenaScene(heroStage, { initialMap: map.index });
+    heroScene = new LandingPreview(heroStage, { initialMap: map.index });
     heroScene.stageHero(map.index, selectedSkin, playerName);
     fadeHeroPoster();
     heroBackdrop.dataset.mode = "webgl";

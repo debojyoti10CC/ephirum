@@ -11,7 +11,7 @@ before(async () => {
   directory = await mkdtemp(join(tmpdir(), "ephirum-renderer-test-"));
   await build({ configFile: false, logLevel: "error", build: {
     outDir: directory, emptyOutDir: true,
-    lib: { entry: { "arena-view": resolve("src/game/arena-view.ts"), "authorized-viewer": resolve("src/lib/zama/authorized-viewer.ts") },
+    lib: { entry: { "arena-view": resolve("src/game/arena-view.ts"), "authorized-viewer": resolve("src/lib/zama/authorized-viewer.ts"), "landing-preview": resolve("src/ui/landing-preview.ts") },
       formats: ["es"], fileName: (_format, name) => `${name}.js` },
   } });
   server = await preview({ configFile: false, build: { outDir: directory }, preview: { host: "127.0.0.1", port: 0, strictPort: true } });
@@ -90,4 +90,48 @@ test("real WebGL scene removes hidden opponents, clears private character state 
     assert.equal(evidence.rejected,true); assert.equal(evidence.invalidCleared,true);
     assert.match(evidence.label,/8 by 8/); assert.equal(evidence.canvasCount,0);
   } finally { await page.close(); }
+});
+
+
+test("landing preview circles every map through a full turn with the selected hero above terrain", async () => {
+  const page = await browser.newPage({viewport:{width:1280,height:800}});
+  try {
+    await page.goto(`${base}/landing-preview.js`);
+    const evidence = await page.evaluate(async () => {
+      const {LandingPreview} = await import("/landing-preview.js");
+      let now = 0;
+      Object.defineProperty(performance,"now",{value:()=>now,configurable:true});
+      localStorage.setItem("ephirum.appearance.v1",JSON.stringify({hat:4,tone:5}));
+      document.body.innerHTML = '<div id="preview" style="width:1280px;height:800px"></div>';
+      const preview = new LandingPreview(document.querySelector("#preview"),{initialMap:0});
+      const results=[];
+      for (const map of [0,1,2]) {
+        preview.stageHero(map,2,"Orbit Hero");
+        const positions=[];
+        for (const milliseconds of [0,12000,24000,36000,48000]) {
+          now=milliseconds;
+          preview.view.renderNow();
+          positions.push(preview.view.camera.position.toArray());
+        }
+        const hero=preview.view.characters.get(150);
+        const projected=hero.root.position.clone().project(preview.view.camera);
+        results.push({map:preview.view.theme,positions,skin:hero.skin,height:hero.root.position.y,scale:hero.root.scale.x,projected:projected.toArray(),name:preview.view.domElement.dataset.name});
+      }
+      preview.dispose();
+      return {results,canvases:document.querySelectorAll("canvas").length};
+    });
+    for(const result of evidence.results) {
+      assert.equal(result.skin,26);
+      assert.equal(result.name,"Orbit Hero");
+      assert.ok(result.height>3.1);
+      assert.equal(result.scale,2.4);
+      assert.ok(result.projected.every(value=>Math.abs(value)<1));
+      const [start,quarter,half,threeQuarter,full]=result.positions;
+      assert.ok(start[0]>11.5 && Math.abs(start[2]-11.5)<0.001);
+      assert.ok(quarter[2]>11.5 && Math.abs(quarter[0]-11.5)<0.001);
+      assert.ok(half[0]<11.5 && threeQuarter[2]<11.5);
+      assert.ok(start.every((value,i)=>Math.abs(value-full[i])<0.001));
+    }
+    assert.equal(evidence.canvases,0);
+  } finally {await page.close();}
 });
