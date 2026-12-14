@@ -93,7 +93,7 @@ test("real WebGL scene removes hidden opponents, clears private character state 
 });
 
 
-test("landing preview circles every map through a full turn with the selected hero above terrain", async () => {
+test("landing preview orbits each map around the selected hero on a full-page voxel summit", async () => {
   const page = await browser.newPage({viewport:{width:1280,height:800}});
   try {
     await page.goto(`${base}/landing-preview.js`);
@@ -115,7 +115,7 @@ test("landing preview circles every map through a full turn with the selected he
         }
         const hero=preview.view.characters.get(150);
         const projected=hero.root.position.clone().project(preview.view.camera);
-        results.push({map:preview.view.theme,positions,skin:hero.skin,height:hero.root.position.y,scale:hero.root.scale.x,projected:projected.toArray(),name:preview.view.domElement.dataset.name});
+        results.push({map:preview.view.theme,positions,skin:hero.skin,height:hero.root.position.y,scale:hero.root.scale.x,projected:projected.toArray(),name:preview.view.domElement.dataset.name,mountainTiers:preview.mountain.children.length,groundTextured:Boolean(preview.ground.material.map)});
       }
       preview.dispose();
       return {results,canvases:document.querySelectorAll("canvas").length};
@@ -123,9 +123,11 @@ test("landing preview circles every map through a full turn with the selected he
     for(const result of evidence.results) {
       assert.equal(result.skin,26);
       assert.equal(result.name,"Orbit Hero");
-      assert.ok(result.height>3.1);
+      assert.equal(result.height,5);
       assert.equal(result.scale,2.4);
       assert.ok(result.projected.every(value=>Math.abs(value)<1));
+      assert.equal(result.mountainTiers,5);
+      assert.equal(result.groundTextured,true);
       const [start,quarter,half,threeQuarter,full]=result.positions;
       assert.ok(start[0]>11.5 && Math.abs(start[2]-11.5)<0.001);
       assert.ok(quarter[2]>11.5 && Math.abs(quarter[0]-11.5)<0.001);

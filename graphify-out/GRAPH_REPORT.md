@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 1301 nodes · 2566 edges · 73 communities (64 shown, 9 thin omitted)
+- 1301 nodes · 2569 edges · 72 communities (63 shown, 9 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b83d36a5`
+- Built from commit: `ae764802`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -84,7 +84,6 @@
 - FallbackPracticeScene
 - PracticeSceneHandle
 - ArenaScene
-- devDependencies
 
 ## God Nodes (most connected - your core abstractions)
 1. `EphirumArena` - 95 edges
@@ -113,7 +112,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (73 total, 9 thin omitted)
+## Communities (72 total, 9 thin omitted)
 
 ### Community 0 - "EphirumArena"
 Cohesion: 0.09
@@ -121,7 +120,7 @@ Nodes (39): EphirumArena, constructor(), AlreadyPrepared, AlreadyRevealed, Inval
 
 ### Community 1 - "character.ts"
 Cohesion: 0.06
-Nodes (53): APPEARANCE_KEY, HAT_STYLES, PlayerAppearance, readAppearance(), saveAppearance(), SKIN_TONES, AXE_ROWS, CAPES (+45 more)
+Nodes (54): APPEARANCE_KEY, HAT_STYLES, PlayerAppearance, readAppearance(), saveAppearance(), SKIN_TONES, AXE_ROWS, CAPES (+46 more)
 
 ### Community 3 - "zama/package.json"
 Cohesion: 0.11
@@ -132,8 +131,8 @@ Cohesion: 0.27
 Nodes (9): move(), normalize(), _stepAxis(), ActionsHarness, evaluateAction(), evaluatePairMove(), _grantDerived(), pairResults (+1 more)
 
 ### Community 5 - "app/package.json"
-Cohesion: 0.16
-Nodes (13): dependencies, ethers@6.17.0, three@0.186.1, @zama-fhe/sdk@3.9.2, ethers, name, overrides, ws (+5 more)
+Cohesion: 0.12
+Nodes (20): dependencies, ethers@6.17.0, three@0.186.1, @zama-fhe/sdk@3.9.2, devDependencies, @types/node@26.6.5, @types/three@0.186.0, typescript@5.9.3 (+12 more)
 
 ### Community 6 - "Arena"
 Cohesion: 0.09
@@ -367,10 +366,6 @@ Nodes (3): Character, PracticeSceneHandle, OfflineSessionOptions
 Cohesion: 0.08
 Nodes (5): ArenaScene, buildSky(), buildTerrain(), mat(), LandingPreview
 
-### Community 74 - "devDependencies"
-Cohesion: 0.25
-Nodes (8): devDependencies, @types/node@26.6.5, @types/three@0.186.0, typescript@5.9.3, vite@8.3.4, typescript, @types/node, @types/three
-
 ## Knowledge Gaps
 - **9 isolated node(s):** `AwaitingOutcome`, `Cancelled`, `Draw`, `Finished`, `Lobby` (+4 more)
   These have ≤1 connection - possible missing edges. (Counts symbols only; 516 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
@@ -380,16 +375,16 @@ Nodes (8): devDependencies, @types/node@26.6.5, @types/three@0.186.0, typescript
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `hardhat` connect `hardhat` to `zama/package.json`, `ref_node_fs`, `combat.test.ts`, `createReplayReader`, `actions.test.ts`, `deploy.ts`, `fixture`, `devDependencies`?**
-  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **What connects `AwaitingOutcome`, `Cancelled`, `Draw` to the rest of the system?**
   _9 weakly-connected nodes found - possible missing edges._
 - **Should `EphirumArena` be split into smaller, more focused modules?**
   _Cohesion score 0.0858974358974359 - nodes in this community are weakly interconnected._
 - **Why does `EphirumArena` connect `EphirumArena` to `EphirumArena.sol`, `confirmJoin`, `Deadline`, `Arena`, `Phase`, `_arena`, `Transcript`, `ZamaEthereumConfig`, `Seat`, `View`, `_stage`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
 - **Should `character.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.05658381808566896 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05555555555555555 - nodes in this community are weakly interconnected._
 - **Why does `chai` connect `hardhat` to `zama/package.json`, `ref_node_fs`, `combat.test.ts`, `createReplayReader`, `actions.test.ts`, `deploy.ts`, `replay-checker.test.ts`, `fixture`, `devDependencies`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Should `EphirumArena.sol` be split into smaller, more focused modules?**
   _Cohesion score 0.1341991341991342 - nodes in this community are weakly interconnected._

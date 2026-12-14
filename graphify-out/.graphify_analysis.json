@@ -104,7 +104,9 @@
       "app_src_ui_appearance_picker_mountappearancepicker",
       "app_src_ui_appearance_picker_mountappearancepicker_commit_921cce07229c",
       "app_src_ui_appearance_picker_mountappearancepicker_render_3958bc98d4b9",
-      "app_src_ui_appearance_picker_mountappearancepicker_row_934e5374231a"
+      "app_src_ui_appearance_picker_mountappearancepicker_row_934e5374231a",
+      "app_src_ui_landing_preview",
+      "ref_three"
     ],
     "2": [
       "home_ahir_projects_ephirum_zama_contracts_fhevm_solidity_config_zamaconfig_sol",
@@ -173,15 +175,21 @@
       "app_package_dependencies_ethers",
       "app_package_dependencies_three",
       "app_package_dependencies_zama_fhe_sdk",
+      "app_package_devdependencies",
+      "app_package_devdependencies_types_node",
+      "app_package_devdependencies_types_three",
+      "app_package_devdependencies_typescript",
+      "app_package_devdependencies_vite",
       "app_package_json_ref_ethers",
+      "app_package_json_ref_typescript",
       "app_package_name",
       "app_package_overrides",
       "app_package_overrides_ws",
       "app_package_private",
       "app_package_type",
       "app_package_version",
-      "app_src_ui_landing_preview",
-      "ref_three",
+      "ref_types_node",
+      "ref_types_three",
       "ref_zama_fhe_sdk"
     ],
     "6": [
@@ -1431,16 +1439,6 @@
       "app_src_ui_landing_preview_landingpreview_positionpreview",
       "app_src_ui_landing_preview_landingpreview_stagehero"
     ],
-    "74": [
-      "app_package_devdependencies",
-      "app_package_devdependencies_types_node",
-      "app_package_devdependencies_types_three",
-      "app_package_devdependencies_typescript",
-      "app_package_devdependencies_vite",
-      "app_package_json_ref_typescript",
-      "ref_types_node",
-      "ref_types_three"
-    ],
     "78": [
       "collections",
       "json",
@@ -1450,11 +1448,11 @@
   },
   "cohesion": {
     "0": 0.0858974358974359,
-    "1": 0.05658381808566896,
+    "1": 0.05555555555555555,
     "2": 0.1341991341991342,
     "3": 0.10822510822510822,
     "4": 0.2727272727272727,
-    "5": 0.1619047619047619,
+    "5": 0.11904761904761904,
     "6": 0.08695652173913043,
     "7": 0.14035087719298245,
     "8": 0.05266106442577031,
@@ -1520,7 +1518,6 @@
     "70": 0.08831908831908832,
     "71": 0.05121951219512195,
     "72": 0.080338266384778,
-    "74": 0.25,
     "78": 0.5
   },
   "gods": [
@@ -1636,7 +1633,7 @@
     {
       "type": "bridge_node",
       "question": "Why does `hardhat` connect `hardhat` to `zama/package.json`, `ref_node_fs`, `combat.test.ts`, `createReplayReader`, `actions.test.ts`, `deploy.ts`, `fixture`, `devDependencies`?",
-      "why": "High betweenness centrality (0.059) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.056) - this node is a cross-community bridge."
     },
     {
       "type": "isolated_nodes",
@@ -1651,17 +1648,17 @@
     {
       "type": "bridge_node",
       "question": "Why does `EphirumArena` connect `EphirumArena` to `EphirumArena.sol`, `confirmJoin`, `Deadline`, `Arena`, `Phase`, `_arena`, `Transcript`, `ZamaEthereumConfig`, `Seat`, `View`, `_stage`?",
-      "why": "High betweenness centrality (0.043) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.044) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",
       "question": "Should `character.ts` be split into smaller, more focused modules?",
-      "why": "Cohesion score 0.05658381808566896 - nodes in this community are weakly interconnected."
+      "why": "Cohesion score 0.05555555555555555 - nodes in this community are weakly interconnected."
     },
     {
       "type": "bridge_node",
       "question": "Why does `chai` connect `hardhat` to `zama/package.json`, `ref_node_fs`, `combat.test.ts`, `createReplayReader`, `actions.test.ts`, `deploy.ts`, `replay-checker.test.ts`, `fixture`, `devDependencies`?",
-      "why": "High betweenness centrality (0.039) - this node is a cross-community bridge."
+      "why": "High betweenness centrality (0.037) - this node is a cross-community bridge."
     },
     {
       "type": "low_cohesion",

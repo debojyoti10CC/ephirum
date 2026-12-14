@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "app/src/ui/style.css": {
-    "mtime": 1797259080.3253527,
-    "seen": 1797259146.8071413,
-    "ast_hash": "b10a30b58fb58414ffbf32604df0b576",
+    "mtime": 1797260541.2938275,
+    "seen": 1797260625.3601387,
+    "ast_hash": "e4b7b38156a332391386085ba8bbd225",
     "semantic_hash": ""
   },
   "app/tsconfig.json": {
@@ -488,9 +488,9 @@
     "semantic_hash": ""
   },
   "app/test/browser/arena-view.test.mjs": {
-    "mtime": 1797259838.8460846,
-    "seen": 1797259841.1210468,
-    "ast_hash": "daa93afe3ad5adf963bada3da60e93e7",
+    "mtime": 1797260582.8038208,
+    "seen": 1797260625.3601418,
+    "ast_hash": "645a1551fc5a3fbcceebc66b4abd5442",
     "semantic_hash": ""
   },
   "docs/renderer-evidence.md": {
@@ -818,9 +818,9 @@
     "semantic_hash": ""
   },
   "app/src/ui/landing-preview.ts": {
-    "mtime": 1797259951.187615,
-    "seen": 1797259953.3799586,
-    "ast_hash": "9fc71fad39f4f3954e1f952a0a67ab32",
+    "mtime": 1797260527.562167,
+    "seen": 1797260625.360135,
+    "ast_hash": "ee335af63d1f0b00ffd4b598a1bce6cb",
     "semantic_hash": ""
   }
 }
