@@ -2059,16 +2059,134 @@ body.ephirum-shell.ephirum-client {
   color: #d6cfc7;
 }
 
-/* ───────────── Practice Match Screen ───────────── */
+/* ───────────── Full-Screen Offline Practice Match Screen ───────────── */
+body.ephirum-shell.ephirum-practice {
+  height: 100%;
+  overflow: hidden !important;
+}
+
 .ep-match-screen {
   position: fixed;
   inset: 0;
   z-index: 20;
-  display: flex;
-  flex-direction: column;
-  background: #0e0d11;
+  background: #05070f;
   color: #f4f1ea;
   overflow: hidden;
+}
+
+.ep-practice-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ep-practice-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ep-practice-ui > .hud {
+  pointer-events: none;
+}
+
+.ep-title-subactions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.hud .pill {
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.hud .chat div,
+.hud .feed div {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.hud .keys {
+  font-size: 11px;
+}
+
+.hud .coach {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.hud .help {
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.hud .dead-screen p,
+.hud .dead-screen .res {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+  .hud .touch {
+    display: flex;
+    bottom: 92px;
+    padding: 0 10px;
+  }
+  .hud .touch .pad {
+    grid-template-columns: repeat(3, 48px);
+    grid-template-rows: repeat(3, 48px);
+    gap: 4px;
+  }
+  .hud .touch .pad button {
+    width: 48px;
+    height: 48px;
+    font-size: 14px;
+  }
+  .hud .touch .acts {
+    gap: 6px;
+  }
+  .hud .touch .acts button {
+    width: 58px;
+    height: 58px;
+    font-size: 9px;
+    padding: 0;
+  }
+  .hud .chat {
+    bottom: 292px;
+    max-width: calc(100vw - 24px);
+  }
+  .hud .hide-touch {
+    display: none !important;
+  }
+  .hud .minimap {
+    width: 84px;
+    height: 84px;
+  }
+  .hud .top-left,
+  .hud .top-right {
+    top: 8px;
+    gap: 4px;
+  }
+  .hud .top-left {
+    left: 8px;
+    max-width: calc(100vw - 180px);
+  }
+  .hud .top-right {
+    right: 8px;
+  }
+  .hud .pill {
+    font-size: 9px;
+    padding: 4px 6px;
+    white-space: normal;
+  }
+  .hud .btn.small {
+    min-height: 36px;
+    padding: 4px 8px;
+    font-size: 10px;
+  }
 }
 
 .ep-hud-bar {
@@ -2532,7 +2650,8 @@ body.ephirum-shell.ephirum-client {
  #inline-maps .picker-diff { display:block; font-size:11px; line-height:1.35; margin-top:5px; }
 }
 @media(max-width:640px) {
- #inline-maps { display:grid; grid-template-columns:repeat(2,155px); }
+ #inline-maps { display:grid; grid-template-columns:repeat(2,155px); justify-content:center; }
+ #inline-maps .picker-card:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; }
  .ep-title-screen { min-height:100svh; height:auto; overflow:visible; padding-bottom:24px; }
  .ep-title-center { min-height:100svh; }
 }

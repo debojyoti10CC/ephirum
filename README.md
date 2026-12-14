@@ -17,6 +17,11 @@ Public coordinates defeat fog of war. Ephirum is designed to execute movement, a
 - Terminal-only bounded replay reveal, contract-checked decryption proofs and deterministic replay verification.
 - Wallet connect/switch, authorized voxel viewer and guarded test-token and gameplay transactions tied to the independently reviewed Sepolia deployment.
 - Sepolia deployments with exact Sourcify creation and runtime matches for both contracts. See the [review record](docs/deployment-review.md).
+- **Offline Practice** mode: 24×24 voxel arenas (*Moonlit Woods*, *Frostpeak Ruins*, *Ember Keep*), fog-of-war line of sight, remembered terrain, directional footstep hearing, weapons, bow, loot powers, shrinking border, and vision-isolated bots. Offline Practice runs locally in the browser and does not execute or prove live Zama FHE.
+
+## Credits & License
+
+Voxel character rigs, procedural block textures, synthesized audio, 24×24 arena layouts (`shared/map.json`, `scripts/gen-map.py`), and Offline Practice match rules are ported from [codeswithroh/nightfall](https://github.com/codeswithroh/nightfall) (`197957e935a3d89bf1b1428987a1e725dfc73462`) under the [MIT License](LICENSE) (`Copyright (c) 2026 codeswithroh`).
 
 ## Run the frontend locally
 
