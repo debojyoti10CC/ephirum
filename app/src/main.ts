@@ -29,15 +29,7 @@ if (!root) throw new Error("Missing application root");
 let selectedMapId: ArenaMapId = mapIdFromSearch(window.location.search) ?? DEFAULT_MAP_ID;
 let activeScreen: AppScreen = "title";
 
-const LOGO_SVG = `
-<svg class="brand-mark" width="52" height="52" viewBox="0 0 16 16" aria-hidden="true">
-  <rect x="0" y="0" width="16" height="16" fill="#171419"/>
-  <rect x="1" y="1" width="14" height="14" fill="none" stroke="#ff7a1a" stroke-width="1"/>
-  <rect x="3" y="3" width="10" height="2.6" fill="#ff7a1a"/>
-  <rect x="3" y="6.7" width="7.5" height="2.6" fill="#ffffff"/>
-  <rect x="3" y="10.4" width="10" height="2.6" fill="#ff7a1a"/>
-  <rect x="11.5" y="6.7" width="1.5" height="2.6" fill="#ff7a1a"/>
-</svg>`;
+const LOGO_MARK = `<img class="brand-mark" src="/ephirum-logo.png" width="52" height="52" alt="" />`;
 
 function renderArenaCards(): string {
   return ARENA_MAPS.map((m) => {
@@ -91,7 +83,7 @@ root.innerHTML = `
 
     <div class="ep-title-center">
       <div class="ep-brand-lockup">
-        ${LOGO_SVG}
+        ${LOGO_MARK}
         <h1 class="ep-logo-text">EPHIRUM</h1>
       </div>
       <p class="ep-tagline">Outmaneuver five rivals in simultaneous hidden-move voxel combat.</p>
@@ -227,7 +219,7 @@ root.innerHTML = `
 
       <div class="ep-mp-intro">
         <div class="ep-brand-inline">
-          ${LOGO_SVG}
+          ${LOGO_MARK}
           <h2>Ephirum — Sepolia Multiplayer</h2>
         </div>
         <p>Six-player simultaneous-turn fog-of-war arena on Ethereum Sepolia using Zama FHE encryption and ERC-7984 test tokens.</p>
@@ -409,9 +401,9 @@ function setSelectedMap(mapId: ArenaMapId): void {
   selectedMapId = getArenaMap(mapId).id;
   const map = getArenaMap(selectedMapId);
   heroBackdrop.dataset.mapId = map.id;
-  practiceStage.dataset.mapId = map.id;
+  if (activeScreen !== "practice") practiceStage.dataset.mapId = map.id;
   arenaContainer.dataset.mapId = map.id;
-  practiceMapBadge.textContent = map.name;
+  if (activeScreen !== "practice") practiceMapBadge.textContent = map.name;
   mpMapBadge.textContent = map.name;
 
   for (const card of pickerGrid.querySelectorAll<HTMLButtonElement>(".picker-card")) {
@@ -490,6 +482,7 @@ function disposePractice(): void {
   practiceRenderer = null;
   practiceMatch = null;
   practiceRoundEnd.hidden = true;
+  practiceEndReveal.replaceChildren();
 }
 
 function renderPracticeHud(
@@ -499,7 +492,7 @@ function renderPracticeHud(
   hp: number,
   message: string,
 ): void {
-  const map = getArenaMap(selectedMapId);
+  const map = practiceMatch?.map ?? getArenaMap(selectedMapId);
   const obj = map.practiceEntry.objective;
   practiceMapBadge.textContent = map.name;
   practicePosPill.textContent = `Pos (${x},${y})`;
@@ -639,9 +632,10 @@ root.querySelector<HTMLButtonElement>("#rematch-btn")!.addEventListener("click",
     return;
   }
   practiceRoundEnd.hidden = true;
+  practiceEndReveal.replaceChildren();
   const initialView = practiceMatch.reset();
   practiceRenderer.render(initialView, { ownFacing: practiceMatch.currentFacing });
-  const map = getArenaMap(selectedMapId);
+  const map = practiceMatch.map;
   renderPracticeHud(
     1,
     initialView.own.x,

@@ -612,11 +612,18 @@ export class ArenaView implements ArenaRendererHandle {
     // keep boardTile obstacle blocks individually toggleable for contract-mode safety.
     const staticGroups = new Map<VoxelKind, { x: number; y: number; z: number }[]>();
     for (const block of this.map.voxels) {
+      // Practice cutaway keeps walkable lanes readable beneath the ruined bridge.
+      // Hero and live authorized-view rendering retain their original geometry.
+      const practiceCutaway = this.mode === "tactical" && this.objectiveCoord !== null;
+      const overLane = block.x >= 0 && block.x < GRID_SIZE && block.z >= 0 && block.z < GRID_SIZE;
+      if (practiceCutaway && overLane && !block.boardTile && block.y >= 1) continue;
       if (block.boardTile) {
         const geo = block.kind === "bridge" ? bridgeGeo : blockGeo;
         const mesh = new THREE.Mesh(geo, getMaterial(block.kind));
         const yPos = block.kind === "bridge" ? block.y + 0.35 : block.y + 0.49;
-        mesh.position.set(block.x, yPos, block.z);
+        const heightScale = practiceCutaway ? 0.32 : 1;
+        mesh.scale.y = heightScale;
+        mesh.position.set(block.x, yPos * heightScale, block.z);
         this.mapGroup.add(mesh);
         const tileKey = `${block.boardTile.x},${block.boardTile.y}`;
         const list = this.boardObstacleMeshes.get(tileKey) ?? [];
@@ -650,23 +657,27 @@ export class ArenaView implements ArenaRendererHandle {
     this.arenaMaterials.push(postMat);
 
     this.map.torches.forEach((spec, idx) => {
+      const onBoard = spec.x >= 0 && spec.x < GRID_SIZE && spec.z >= 0 && spec.z < GRID_SIZE;
+      const heightScale = this.mode === "tactical" && this.objectiveCoord !== null && onBoard ? 0.32 : 1;
+      const flameY = spec.y * heightScale;
       const post = new THREE.Mesh(postGeo, postMat);
-      post.position.set(spec.x, spec.y - 0.34, spec.z);
+      post.scale.y = heightScale;
+      post.position.set(spec.x, (spec.y - 0.34) * heightScale, spec.z);
       this.mapGroup.add(post);
 
       const flameMat = new THREE.MeshBasicMaterial({ color: spec.color });
       this.arenaMaterials.push(flameMat);
       const flame = new THREE.Mesh(flameGeo, flameMat);
-      flame.position.set(spec.x, spec.y, spec.z);
+      flame.position.set(spec.x, flameY, spec.z);
       this.mapGroup.add(flame);
 
       const light = new THREE.PointLight(spec.color, spec.intensity, 10.5, 1.5);
-      light.position.set(spec.x, spec.y + 0.25, spec.z);
+      light.position.set(spec.x, flameY + 0.25, spec.z);
       this.mapGroup.add(light);
 
       const phase = idx * 1.37;
       this.torchLights.push({ light, baseIntensity: spec.intensity, phase });
-      this.torchFlames.push({ mesh: flame, baseY: spec.y, phase });
+      this.torchFlames.push({ mesh: flame, baseY: flameY, phase });
     });
 
     this.syncObjectiveBeacon();

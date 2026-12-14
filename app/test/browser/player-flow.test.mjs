@@ -241,3 +241,52 @@ test("WebGL-disabled environment falls back cleanly on title screen and stays pl
     await page.close();
   }
 });
+
+for (const mobile of [false, true]) {
+  for (const mapId of ['ember-quarry', 'frost-shaft']) {
+    test(`${mobile ? 'touch' : 'desktop'} ${mapId}: win beacon, rematch, lose, switch and cancel`, async () => {
+      const page = await browser.newPage({ viewport: mobile ? {width:390,height:844} : {width:1280,height:800}, hasTouch:mobile, isMobile:mobile });
+      const errors=[];
+      page.on('pageerror', error => errors.push(error.message));
+      const press = async action => mobile
+        ? page.locator(`[data-practice-action="${action}"]`).tap()
+        : page.keyboard.press(['Space','ArrowUp','ArrowRight','ArrowDown','ArrowLeft','f'][action]);
+      try {
+        await page.goto(base);
+        await page.locator('#open-picker-btn').click();
+        await page.locator(`[data-map-id="${mapId}"].picker-card`).click();
+        await page.locator('#start-practice-btn').click();
+        assert.equal(await page.locator('#practice-stage').getAttribute('data-renderer'), 'webgl');
+        assert.equal(await page.locator('#practice-objective-line').isVisible(), true);
+        const route = mapId === 'ember-quarry' ? [1,1,1,1,2,2,2,2] : [2,2,2,1,1,1,1];
+        for (const action of route) await press(action);
+        assert.equal(await page.locator('#practice-end-title').textContent(), 'Victory');
+        assert.match(await page.locator('#practice-end-summary').textContent(), /Secured/);
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), true);
+        await page.locator('#rematch-btn').click();
+        assert.equal(await page.locator('#practice-end-reveal').textContent(), '');
+        assert.equal(await page.locator('#practice-round-pill').textContent(), 'Round 1');
+        // Change the proposed arena then cancel; the current match must keep its map.
+        await page.locator('#practice-howto-btn').click();
+        await page.locator('#howto-play-btn').click();
+        const other = mapId === 'ember-quarry' ? 'frost-shaft' : 'ember-quarry';
+        await page.locator(`[data-map-id="${other}"].picker-card`).click();
+        await page.locator('#close-picker-btn').click();
+        assert.equal(await page.locator('#practice-stage').getAttribute('data-map-id'), mapId);
+        for(let turn=0;turn<12 && !await page.locator('#practice-round-end').isVisible();turn++) {
+          // A focused rematch button consumes Space, so exercise the visible Wait control.
+          await page.locator('[data-practice-action="0"]').click();
+        }
+        assert.equal(await page.locator('#practice-round-end').isVisible(), true);
+        assert.match(await page.locator('#practice-end-title').textContent(), /Draw|Defeated/);
+        assert.match(await page.locator('#practice-map-badge').textContent(), mapId==='ember-quarry'?/Ember Quarry/:/Frost Shaft/);
+        await page.locator('#switch-arena-btn').click();
+        await page.locator(`[data-map-id="${other}"].picker-card`).click();
+        await page.locator('#start-practice-btn').click();
+        assert.equal(await page.locator('#practice-stage').getAttribute('data-map-id'), other);
+        assert.equal(await page.locator('#practice-end-reveal').textContent(), '');
+        assert.deepEqual(errors, []);
+      } finally { await page.close(); }
+    });
+  }
+}

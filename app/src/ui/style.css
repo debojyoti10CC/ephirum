@@ -1735,6 +1735,7 @@ body.ephirum-shell.ephirum-client {
 }
 
 .brand-mark {
+  object-fit: contain;
   flex: none;
   image-rendering: pixelated;
   box-shadow: 0 4px 18px rgba(255, 122, 26, 0.35);
@@ -2220,6 +2221,8 @@ body.ephirum-shell.ephirum-client {
 }
 
 .ep-round-end-card {
+  max-height: 100%;
+  overflow-y: auto;
   width: min(440px, 100%);
   background: #15131a;
   border: 2px solid #ff7a1a;
@@ -2457,7 +2460,7 @@ body.ephirum-shell.ephirum-client {
     padding: 4px 7px;
   }
   .ep-objective-line {
-    display: none;
+    font-size: 12px;
   }
 }
 

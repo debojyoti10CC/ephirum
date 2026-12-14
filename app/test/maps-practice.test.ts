@@ -134,7 +134,8 @@ test("PracticeMatch completes a round when reaching the objective and reveals te
       assert.equal(last.terminalReveal, null);
       last = match.step(route[i]);
     }
-    assert.notEqual(last.outcome, "ongoing");
+    assert.equal(last.outcome, "victory-objective", `Beacon must be winnable on ${map.id}`);
+    assert.deepEqual({x: last.view.own.x, y: last.view.own.y}, {x: goal.x, y: goal.y});
     assert.ok(last.terminalReveal !== null && last.terminalReveal.length === 6);
   }
 });
@@ -168,4 +169,38 @@ test("PracticeMatch updates directional facing, separates sudden-death drain, an
       assert.match(last.message, /Sudden death drained 1 HP/i);
     }
   }
+});
+
+test('each arena has connected ground, visible collision blocks and a beacon reachable before sudden death', () => {
+  for (const map of ARENA_MAPS) {
+    const start = map.practiceEntry.playerSpawn;
+    const queue = [{...start, distance: 0}];
+    const seen = new Set([`${start.x},${start.y}`]);
+    for (let i=0; i<queue.length; i++) {
+      const tile=queue[i];
+      for (const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+        const x=tile.x+dx, y=tile.y+dy, key=`${x},${y}`;
+        if(x<0||x>=8||y<0||y>=8||seen.has(key)||isBlockedTile(map,x,y)) continue;
+        seen.add(key); queue.push({x,y,distance:tile.distance+1});
+      }
+    }
+    assert.equal(seen.size, 64-map.blockedTiles.length, `${map.id} must have no isolated walkable tiles`);
+    const goal=map.practiceEntry.objective;
+    const distance=queue.find(t=>t.x===goal.x&&t.y===goal.y)?.distance;
+    assert.ok(distance !== undefined && distance <= 8, `${map.id} must allow an objective route with time for combat`);
+    for (const tile of map.blockedTiles) assert.ok(map.voxels.some(v=>v.boardTile?.x===tile.x&&v.boardTile?.y===tile.y&&v.y===0));
+  }
+});
+
+test('movement stops at the visible timber and ice obstacles', () => {
+  const ember = new PracticeMatch('ember-quarry');
+  ember.step(1); // (0,5), west of the timber at (1,5)
+  const timber = ember.step(2);
+  assert.equal(timber.hitWall, true);
+  assert.deepEqual([timber.view.own.x, timber.view.own.y], [0,5]);
+  const frost = new PracticeMatch('frost-shaft');
+  frost.step(2); frost.step(2); // (3,7), south of ice at (3,6)
+  const ice = frost.step(1);
+  assert.equal(ice.hitWall, true);
+  assert.deepEqual([ice.view.own.x, ice.view.own.y], [3,7]);
 });

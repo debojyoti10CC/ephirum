@@ -321,7 +321,7 @@ export const EMBER_QUARRY_MAP: ArenaMapDefinition = Object.freeze({
   spawns: PUBLIC_SPAWN_REGIONS,
   practiceEntry: Object.freeze({
     playerSpawn: Object.freeze({ x: 0, y: 6 }),
-    objective: Object.freeze({ x: 6, y: 1, label: "Ember Beacon" }),
+    objective: Object.freeze({ x: 4, y: 2, label: "Ember Beacon" }),
   }),
   previewCamera: Object.freeze({
     position: Object.freeze([10.4, 7.6, 11.2] as const),
@@ -391,7 +391,7 @@ export const FROST_SHAFT_MAP: ArenaMapDefinition = Object.freeze({
   spawns: PUBLIC_SPAWN_REGIONS,
   practiceEntry: Object.freeze({
     playerSpawn: Object.freeze({ x: 1, y: 7 }),
-    objective: Object.freeze({ x: 6, y: 0, label: "Frost Lift" }),
+    objective: Object.freeze({ x: 4, y: 3, label: "Frost Lift" }),
   }),
   previewCamera: Object.freeze({
     position: Object.freeze([10.8, 7.8, 10.8] as const),
