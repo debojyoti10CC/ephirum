@@ -1,4 +1,4 @@
-# Graph Report - ephirum-voxel-playability  (2026-12-14)
+# Graph Report - ephirum  (2026-12-14)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
