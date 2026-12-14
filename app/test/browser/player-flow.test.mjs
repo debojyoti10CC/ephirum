@@ -29,7 +29,7 @@ async function selectOutfit(page, index) {
   assert.fail("Outfit selection did not reach the requested character");
 }
 
-const PRACTICE_MAPS = ["moonlit-woods", "frostpeak-ruins", "ember-keep"];
+const PRACTICE_MAPS = ["christmas-village", "winter-ridge", "frostpeak-ruins", "ember-keep"];
 
 for (const width of [1280, 390]) {
   for (const mapId of PRACTICE_MAPS) {
@@ -189,11 +189,12 @@ test("rapid picks and reduced motion preserve the latest selection", async () =>
       const m = PRACTICE_MAPS[i % PRACTICE_MAPS.length];
       await page.locator(`#inline-maps [data-practice-map-id="${m}"]`).click();
     }
+    const expectedMap = PRACTICE_MAPS[8 % PRACTICE_MAPS.length];
     await selectOutfit(page, 2);
     assert.equal(await page.locator("#hero-backdrop").getAttribute("data-mode"), "fallback");
-    assert.match(await page.locator("#hero-fallback").getAttribute("src"), /ember-keep/);
+    assert.match(await page.locator("#hero-fallback").getAttribute("src"), new RegExp(expectedMap));
     await page.locator("#open-picker-btn").click();
-    assert.equal(await page.locator("#practice-stage").getAttribute("data-map-id"), "ember-keep");
+    assert.equal(await page.locator("#practice-stage").getAttribute("data-map-id"), expectedMap);
     assert.equal(await page.locator("#practice-stage").getAttribute("data-skin"), "2");
   } finally {
     await page.close();
@@ -311,7 +312,8 @@ for (const width of [1440, 390]) {
         assert.ok(rects.character.bottom <= rects.maps.top);
         assert.ok(rects.maps.bottom <= rects.play.top);
       }
-      assert.equal(await page.locator("#inline-maps .picker-card").count(), 3);
+      assert.equal(await page.locator("#inline-maps .picker-card").count(), 4);
+      assert.equal(await page.locator('#inline-maps [data-practice-map-id="moonlit-woods"]').count(), 0);
       await page.locator("#inline-maps img").evaluateAll(async (images) =>
         Promise.all(images.map((img) => img.decode())),
       );
@@ -322,31 +324,73 @@ for (const width of [1440, 390]) {
 }
 
 
-test("saved cosmetics reach the hero and player without changing engine skin IDs or rival looks", async () => {
-  const page = await browser.newPage({viewport:{width:1440,height:900}});
+test("first-visit Christmas Village & Santa hat defaults, hat toggle, Moonlit Woods retention, and reload persistence", async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
   try {
+    // 1. First visit: Christmas Village backdrop + default Ember hero wearing removable red voxel Santa hat
     await page.goto(`${base}/?seed=4242`);
-    await page.locator("#player-name").fill("Pixel");
-    await page.getByRole("button", {name:"Next Hat",exact:true}).click();
-    await page.getByRole("button", {name:"Next Cape",exact:true}).click();
-    await page.getByRole("button", {name:"Ebony",exact:true}).click();
-    await page.screenshot({path:"/tmp/ephirum-merged-landing.png"});
+    assert.equal(await page.locator("#hero-backdrop").getAttribute("data-map-id"), "christmas-village");
+    assert.equal(await page.locator("#look-base").textContent(), "Ember");
+    assert.equal(await page.locator("#look-hat").textContent(), "Santa Hat");
+    assert.equal(await page.locator("#santa-hat-toggle").getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("#santa-hat-toggle").textContent(), "Santa Hat: On");
+    assert.equal(await page.locator('#inline-maps [data-practice-map-id="moonlit-woods"]').count(), 0);
+
+    // 2. Toggle off the Santa hat and verify instant preview update
+    await page.locator("#santa-hat-toggle").click();
+    assert.equal(await page.locator("#look-hat").textContent(), "No hat");
+    assert.equal(await page.locator("#santa-hat-toggle").getAttribute("aria-pressed"), "false");
+    assert.equal(await page.locator("#santa-hat-toggle").textContent(), "Santa Hat: Off");
+    assert.equal(await page.locator("#hero-backdrop").getAttribute("data-hat"), "0");
+
+    // 3. Toggle Santa hat back on, switch map to Winter Ridge, choose cape & skin tone, and verify reload persistence
+    await page.locator("#santa-hat-toggle").click();
+    assert.equal(await page.locator("#look-hat").textContent(), "Santa Hat");
+    await page.locator('#inline-maps [data-practice-map-id="winter-ridge"]').click();
+    await page.getByRole("button", { name: "Next Cape", exact: true }).click();
+    await page.getByRole("button", { name: "Ebony", exact: true }).click();
+
     await page.reload();
-    assert.equal(await page.locator("#player-name").inputValue(),"Pixel");
-    assert.equal(await page.locator("#look-hat").textContent(),"Crown");
-    assert.equal(await page.locator("#look-cape").textContent(),"Crimson cape");
+    assert.equal(await page.locator("#hero-backdrop").getAttribute("data-map-id"), "winter-ridge");
+    assert.equal(await page.locator('#inline-maps [data-practice-map-id="winter-ridge"]').getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("#look-hat").textContent(), "Santa Hat");
+    assert.equal(await page.locator("#santa-hat-toggle").getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("#look-cape").textContent(), "Crimson cape");
+
+    // 4. Launch into Bot Mode and verify voxel Santa hat mesh is attached without altering engine skin IDs or rival looks
     await page.locator("#open-picker-btn").click();
     const evidence = await page.evaluate(() => {
-      const {engine,scene} = window.__ephirumPractice;
+      const { engine, scene } = window.__ephirumPractice;
       const own = scene.characters.get(0);
+      const rival = [...scene.characters.entries()].find(([slot]) => slot !== 0)?.[1] ?? null;
       const image = own.head.material[4].map.image;
-      const pixel = [...image.getContext("2d").getImageData(3,7,1,1).data];
-      return {engineSkin:engine.getArena().skins[0],renderSkin:own.skin,pixel,slots:engine.getArena().playerCount};
+      const pixel = [...image.getContext("2d").getImageData(3, 7, 1, 1).data];
+      return {
+        mapId: engine.getArena().mapId,
+        engineSkin: engine.getArena().skins[0],
+        renderSkin: own.skin,
+        hasSantaHat: Boolean(own.root.getObjectByName("santa-hat")),
+        rivalHasSantaHat: rival ? Boolean(rival.root.getObjectByName("santa-hat")) : false,
+        pixel,
+        slots: engine.getArena().playerCount,
+      };
     });
-    assert.equal(evidence.engineSkin,0);
-    assert.equal(evidence.renderSkin,36);
-    assert.equal(evidence.slots,4);
-    assert.ok(evidence.pixel[0]<100 && evidence.pixel[1]<70 && evidence.pixel[2]<60);
-    await page.screenshot({path:"/tmp/ephirum-merged-game.png"});
-  } finally {await page.close();}
+    assert.equal(evidence.mapId, 3);
+    assert.equal(evidence.engineSkin, 0);
+    assert.equal(evidence.renderSkin, 66); // base 0 + 6*5 (Santa Hat) + 36*1 (Crimson cape)
+    assert.equal(evidence.hasSantaHat, true);
+    assert.equal(evidence.rivalHasSantaHat, false);
+    assert.equal(evidence.slots, 4);
+    assert.ok(evidence.pixel[0] < 100 && evidence.pixel[1] < 70 && evidence.pixel[2] < 60);
+
+    // 5. Retained Moonlit Woods ID still loads via ?map=moonlit-woods for existing links/replays
+    await page.goto(`${base}/?map=moonlit-woods&seed=4242`);
+    assert.equal(await page.locator("#hero-backdrop").getAttribute("data-map-id"), "moonlit-woods");
+    await page.locator("#open-picker-btn").click();
+    assert.equal(await page.locator("#practice-stage").getAttribute("data-map-id"), "moonlit-woods");
+    assert.equal(await page.evaluate(() => window.__ephirumPractice.engine.getArena().mapId), 0);
+  } finally {
+    await context.close();
+  }
 });

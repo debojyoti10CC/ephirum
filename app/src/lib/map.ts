@@ -6,7 +6,7 @@ import mapJson from "../../../shared/map.json" with { type: "json" };
 
 export const MAP_W = 24;
 export const MAP_H = 24;
-export const MAP_COUNT = 3;
+export const UPSTREAM_MAP_COUNT = 3;
 
 export interface MapInfo {
   name: string;
@@ -18,13 +18,72 @@ export interface MapInfo {
 export interface MapDef {
   readonly name: string;
   readonly rows: readonly string[];
-  /** 0 floor, 1 solid (tree / wall), 2 tall grass (blocks sight), 3 water/lava (blocks movement) */
+  /** 0 floor, 1 solid (tree / wall), 2 tall grass / snowdrift (blocks sight), 3 water/ice/lava (blocks movement) */
   readonly tiles: Uint8Array;
   readonly spawns: readonly (readonly [number, number])[];
   readonly chests: readonly (readonly [number, number])[];
 }
 
-export const MAPS: MapInfo[] = mapJson.maps as unknown as MapInfo[];
+function buildMapFromRows(name: string, rows: readonly string[]): MapInfo {
+  const spawns: [number, number][] = [];
+  const chests: [number, number][] = [];
+  for (let y = 0; y < MAP_H; y++) {
+    const row = rows[y];
+    for (let x = 0; x < MAP_W; x++) {
+      if (row[x] === "S") spawns.push([x, y]);
+      else if (row[x] === "C") chests.push([x, y]);
+    }
+  }
+  return { name, rows: [...rows], spawns, chests };
+}
+
+const WINTER_RIDGE_TOP: readonly string[] = [
+  "TTTTTTTTTTTTTTTTTTTTTTTT",
+  'TS...T..""....#...C...ST',
+  'T..#....""..T.#..~~~...T',
+  "T..#C..T......#..~~~.#.T",
+  "T..##.....~~.........#.T",
+  'T.""....T.~~..##..""...T',
+  'T."".#........#C.."".T.T',
+  'T.S..#..T.."".....#....T',
+  'T....#...C.""..T..#..S.T',
+  "T..T....~~...##......T.T",
+  "T...C.T.~~.......~~....T",
+  'T.""....C.....""..~~...T',
+];
+
+const WINTER_RIDGE_ROWS: readonly string[] = [
+  ...WINTER_RIDGE_TOP,
+  ...[...WINTER_RIDGE_TOP].reverse().map((row) => [...row].reverse().join("")),
+];
+
+const CHRISTMAS_VILLAGE_TOP: readonly string[] = [
+  "TTTTTTTTTTTTTTTTTTTTTTTT",
+  'TS..T....""..""....T..ST',
+  "T..###.#........#.###..T",
+  "T..#C..#...TT...#..C#..T",
+  "T..#.###........###.#..T",
+  'T.""..~~........~~.."".T',
+  "T.S...~~..C..C..~~...S.T",
+  'T...##..""....""..##...T',
+  "T..#......T..T......#..T",
+  'T.....""T......T"".....T',
+  "T.##.....C....C.....##.T",
+  'T.#....""......""....#.T',
+];
+
+const CHRISTMAS_VILLAGE_ROWS: readonly string[] = [
+  ...CHRISTMAS_VILLAGE_TOP,
+  ...[...CHRISTMAS_VILLAGE_TOP].reverse(),
+];
+
+export const MAPS: MapInfo[] = [
+  ...(mapJson.maps as unknown as MapInfo[]),
+  buildMapFromRows("Winter Ridge", WINTER_RIDGE_ROWS),
+  buildMapFromRows("Christmas Village", CHRISTMAS_VILLAGE_ROWS),
+];
+
+export const MAP_COUNT = MAPS.length;
 
 function encodeChar(c: string): number {
   return c === "T" || c === "#" ? 1 : c === '"' ? 2 : c === "~" ? 3 : 0;
@@ -49,7 +108,12 @@ export const MAP_DEFS: readonly MapDef[] = Object.freeze(
   }),
 );
 
-export type PracticeMapSlug = "moonlit-woods" | "frostpeak-ruins" | "ember-keep";
+export type PracticeMapSlug =
+  | "moonlit-woods"
+  | "frostpeak-ruins"
+  | "ember-keep"
+  | "winter-ridge"
+  | "christmas-village";
 
 export interface PracticeMapCardInfo {
   readonly id: PracticeMapSlug;
@@ -57,15 +121,23 @@ export interface PracticeMapCardInfo {
   readonly name: string;
   readonly blurb: string;
   readonly fallbackImage: string;
+  readonly hiddenFromPicker?: boolean;
 }
 
-export const PRACTICE_MAPS: readonly PracticeMapCardInfo[] = Object.freeze([
+export const ALL_PRACTICE_MAPS: readonly PracticeMapCardInfo[] = Object.freeze([
   Object.freeze({
-    id: "moonlit-woods",
-    index: 0,
-    name: "Moonlit Woods",
-    blurb: "Classic forest. Tall grass to hide in, ponds to break sightlines.",
-    fallbackImage: "/arenas/moonlit-woods.png",
+    id: "christmas-village",
+    index: 4,
+    name: "Christmas Village",
+    blurb: "Decorated tree plaza, warm lanterns, snowy cabins, and gift crates.",
+    fallbackImage: "/arenas/christmas-village.png",
+  }),
+  Object.freeze({
+    id: "winter-ridge",
+    index: 3,
+    name: "Winter Ridge",
+    blurb: "Winding switchback trails through snowdrifts, blue ice, and frozen pines.",
+    fallbackImage: "/arenas/winter-ridge.png",
   }),
   Object.freeze({
     id: "frostpeak-ruins",
@@ -81,20 +153,61 @@ export const PRACTICE_MAPS: readonly PracticeMapCardInfo[] = Object.freeze([
     blurb: "A burning maze of corridors and lava. Close quarters, sudden ambushes.",
     fallbackImage: "/arenas/ember-keep.png",
   }),
+  Object.freeze({
+    id: "moonlit-woods",
+    index: 0,
+    name: "Moonlit Woods",
+    blurb: "Classic forest. Tall grass to hide in, ponds to break sightlines.",
+    fallbackImage: "/arenas/moonlit-woods.png",
+    hiddenFromPicker: true,
+  }),
 ]);
 
-export const DEFAULT_PRACTICE_MAP_ID: PracticeMapSlug = "moonlit-woods";
+export const PRACTICE_MAPS: readonly PracticeMapCardInfo[] = Object.freeze(
+  ALL_PRACTICE_MAPS.filter((m) => !m.hiddenFromPicker),
+);
+
+export const DEFAULT_PRACTICE_MAP_ID: PracticeMapSlug = "christmas-village";
+export const PRACTICE_MAP_STORAGE_KEY = "ephirum.practiceMap.v1";
+
+let sessionPracticeMapId: PracticeMapSlug | null = null;
 
 export function isPracticeMapSlug(value: unknown): value is PracticeMapSlug {
+  return ALL_PRACTICE_MAPS.some((m) => m.id === value);
+}
+
+export function isPickerPracticeMapSlug(value: unknown): value is PracticeMapSlug {
   return PRACTICE_MAPS.some((m) => m.id === value);
 }
 
 export function getPracticeMap(id?: string | number | null): PracticeMapCardInfo {
   if (typeof id === "number") {
-    const idx = ((id % PRACTICE_MAPS.length) + PRACTICE_MAPS.length) % PRACTICE_MAPS.length;
-    return PRACTICE_MAPS[idx];
+    const idx = ((id % MAP_COUNT) + MAP_COUNT) % MAP_COUNT;
+    return ALL_PRACTICE_MAPS.find((m) => m.index === idx) ?? PRACTICE_MAPS[0];
   }
-  return PRACTICE_MAPS.find((m) => m.id === id) ?? PRACTICE_MAPS[0];
+  return ALL_PRACTICE_MAPS.find((m) => m.id === id) ?? PRACTICE_MAPS[0];
+}
+
+export function readSavedPracticeMap(): PracticeMapSlug | null {
+  if (sessionPracticeMapId) return sessionPracticeMapId;
+  try {
+    const raw = typeof localStorage !== "undefined" ? localStorage.getItem(PRACTICE_MAP_STORAGE_KEY) : null;
+    if (isPickerPracticeMapSlug(raw)) return raw;
+  } catch {
+    /* Storage may be unavailable. */
+  }
+  return null;
+}
+
+export function savePracticeMap(id: PracticeMapSlug): boolean {
+  if (!isPickerPracticeMapSlug(id)) return false;
+  sessionPracticeMapId = id;
+  try {
+    localStorage.setItem(PRACTICE_MAP_STORAGE_KEY, id);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function practiceMapFromSearch(search: string): PracticeMapSlug | null {

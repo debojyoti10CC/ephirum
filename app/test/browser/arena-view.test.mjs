@@ -105,7 +105,7 @@ test("landing preview orbits each map around the selected hero on a full-page vo
       document.body.innerHTML = '<div id="preview" style="width:1280px;height:800px"></div>';
       const preview = new LandingPreview(document.querySelector("#preview"),{initialMap:0});
       const results=[];
-      for (const map of [0,1,2]) {
+      for (const map of [0,1,2,3,4]) {
         preview.stageHero(map,2,"Orbit Hero");
         const positions=[];
         for (const milliseconds of [0,12000,24000,36000,48000]) {

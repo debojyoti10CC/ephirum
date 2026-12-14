@@ -18,6 +18,8 @@ function buildTerrain(theme: number) {
   const group = new THREE.Group();
   const t = themeTextures(theme);
   const glow = THEMES[theme].liquidGlow;
+  const isWinterRidge = theme === 3;
+  const isChristmasVillage = theme === 4;
   const box = new THREE.BoxGeometry(1, 1, 1);
   const grass = [t.side, t.side, t.top, t.dirt, t.side, t.side].map((x) => mat(x));
   const cobble = mat(t.wall);
@@ -25,7 +27,11 @@ function buildTerrain(theme: number) {
   const leaves = mat(t.leaves, { alphaTest: 0.5, side: THREE.DoubleSide });
   const water = glow
     ? new THREE.MeshBasicMaterial({ map: t.liquid })
-    : new THREE.MeshLambertMaterial({ map: t.liquid, transparent: true, opacity: 0.85 });
+    : new THREE.MeshLambertMaterial({
+        map: t.liquid,
+        transparent: true,
+        opacity: isWinterRidge ? 0.92 : isChristmasVillage ? 0.9 : 0.85,
+      });
   const dirt = mat(t.dirt);
 
   const cells = {
@@ -37,6 +43,9 @@ function buildTerrain(theme: number) {
     dirt: [] as THREE.Vector3[],
   };
   const tall: THREE.Vector3[] = [];
+  const pineTrees: { x: number; z: number; edge: boolean }[] = [];
+  const wallTops: { x: number; z: number }[] = [];
+
   for (let y = 0; y < MAP_H; y++) {
     for (let x = 0; x < MAP_W; x++) {
       const c = charAt(x, y, theme);
@@ -48,11 +57,14 @@ function buildTerrain(theme: number) {
       }
       if (c === "#") {
         cells.cobble.push(new THREE.Vector3(x, 0.5, y), new THREE.Vector3(x, 1.5, y));
+        if (isWinterRidge || isChristmasVillage) wallTops.push({ x, z: y });
       } else if (c === "T") {
-        // Edge trees are short bushes so they frame the arena without hiding the players.
         const edge = x === 0 || y === 0 || x === MAP_W - 1 || y === MAP_H - 1;
-        if (edge) cells.leaves.push(new THREE.Vector3(x, 0.55, y));
-        else {
+        if (isWinterRidge || isChristmasVillage) {
+          pineTrees.push({ x, z: y, edge });
+        } else if (edge) {
+          cells.leaves.push(new THREE.Vector3(x, 0.55, y));
+        } else {
           cells.log.push(new THREE.Vector3(x, 0.5, y), new THREE.Vector3(x, 1.5, y));
           cells.leaves.push(new THREE.Vector3(x, 2.5, y));
         }
@@ -78,14 +90,213 @@ function buildTerrain(theme: number) {
     group.add(mesh);
     return mesh;
   };
+
+  const instancedBoxes = (
+    list: { pos: THREE.Vector3; scale: THREE.Vector3; color?: number }[],
+    material: THREE.Material,
+    shadows = true,
+  ) => {
+    if (!list.length) return null;
+    const mesh = new THREE.InstancedMesh(box, material, list.length);
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    list.forEach((entry, idx) => {
+      mesh.setMatrixAt(idx, m.compose(entry.pos, q, entry.scale));
+      if (entry.color !== undefined) mesh.setColorAt(idx, new THREE.Color(entry.color));
+    });
+    mesh.castShadow = shadows;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    return mesh;
+  };
+
   instanced(cells.grass, grass, 1, false);
   instanced(cells.dirt, dirt, 1, false);
   instanced(cells.water, water, 1, false);
   instanced(cells.cobble, cobble);
-  instanced(cells.log, log);
-  instanced(cells.leaves, leaves, 1.1);
+  if (cells.log.length) instanced(cells.log, log);
+  if (cells.leaves.length) instanced(cells.leaves, leaves, 1.1);
 
-  // Tall grass: two crossed quads per tile.
+  if (isWinterRidge || isChristmasVillage) {
+    // Tiered voxel pines (frozen pines on Winter Ridge; decorated holiday pines on Christmas Village).
+    const pineTrunks: { pos: THREE.Vector3; scale: THREE.Vector3 }[] = [];
+    const pineTiers: { pos: THREE.Vector3; scale: THREE.Vector3 }[] = [];
+    const snowCaps: { pos: THREE.Vector3; scale: THREE.Vector3 }[] = [];
+    const ornaments: { pos: THREE.Vector3; scale: THREE.Vector3; color: number }[] = [];
+    const starToppers: { pos: THREE.Vector3; scale: THREE.Vector3 }[] = [];
+    const giftBoxes: { pos: THREE.Vector3; scale: THREE.Vector3; color: number }[] = [];
+    const giftRibbons: { pos: THREE.Vector3; scale: THREE.Vector3 }[] = [];
+
+    const ornamentPalette = [0xff3b3b, 0xffd23f, 0x4be3ff, 0xff7ad9];
+    const giftPalette = [0xd6242c, 0x237a3e, 0x2958b8];
+
+    for (const p of pineTrees) {
+      if (p.edge) {
+        pineTiers.push(
+          { pos: new THREE.Vector3(p.x, 0.52, p.z), scale: new THREE.Vector3(0.98, 0.72, 0.98) },
+          { pos: new THREE.Vector3(p.x, 1.1, p.z), scale: new THREE.Vector3(0.66, 0.56, 0.66) },
+        );
+        snowCaps.push({ pos: new THREE.Vector3(p.x, 1.44, p.z), scale: new THREE.Vector3(0.42, 0.16, 0.42) });
+      } else {
+        pineTrunks.push({ pos: new THREE.Vector3(p.x, 0.7, p.z), scale: new THREE.Vector3(0.44, 1.4, 0.44) });
+        pineTiers.push(
+          { pos: new THREE.Vector3(p.x, 1.42, p.z), scale: new THREE.Vector3(1.22, 0.68, 1.22) },
+          { pos: new THREE.Vector3(p.x, 2.12, p.z), scale: new THREE.Vector3(0.92, 0.66, 0.92) },
+          { pos: new THREE.Vector3(p.x, 2.76, p.z), scale: new THREE.Vector3(0.58, 0.6, 0.58) },
+        );
+        snowCaps.push({ pos: new THREE.Vector3(p.x, 3.14, p.z), scale: new THREE.Vector3(0.38, 0.18, 0.38) });
+
+        if (isChristmasVillage) {
+          starToppers.push({ pos: new THREE.Vector3(p.x, 3.38, p.z), scale: new THREE.Vector3(0.3, 0.3, 0.3) });
+          const offsets: [number, number, number][] = [
+            [0.58, 1.38, 0.26],
+            [-0.58, 1.44, -0.24],
+            [0.24, 1.36, -0.58],
+            [-0.26, 1.48, 0.58],
+            [0.42, 2.1, 0.22],
+            [-0.42, 2.16, -0.2],
+            [0.2, 2.72, 0.26],
+            [-0.22, 2.74, -0.24],
+          ];
+          offsets.forEach(([ox, oy, oz], idx) => {
+            ornaments.push({
+              pos: new THREE.Vector3(p.x + ox, oy, p.z + oz),
+              scale: new THREE.Vector3(0.16, 0.16, 0.16),
+              color: ornamentPalette[(p.x + p.z + idx) % ornamentPalette.length],
+            });
+          });
+          // Decorative wrapped gift crates tucked visibly around the base of each Christmas pine.
+          for (const [gx, gz, idx] of [
+            [-0.34, 0.34, 0],
+            [0.35, -0.32, 1],
+            [0.32, 0.34, 2],
+          ] as const) {
+            giftBoxes.push({
+              pos: new THREE.Vector3(p.x + gx, 0.21, p.z + gz),
+              scale: new THREE.Vector3(0.4, 0.42, 0.4),
+              color: giftPalette[(p.x + p.z + idx) % giftPalette.length],
+            });
+            giftRibbons.push(
+              { pos: new THREE.Vector3(p.x + gx, 0.22, p.z + gz), scale: new THREE.Vector3(0.42, 0.44, 0.09) },
+              { pos: new THREE.Vector3(p.x + gx, 0.22, p.z + gz), scale: new THREE.Vector3(0.09, 0.44, 0.42) },
+            );
+          }
+        }
+      }
+    }
+
+    if (pineTrunks.length) {
+      const trunkMesh = new THREE.InstancedMesh(box, log, pineTrunks.length);
+      const tm = new THREE.Matrix4();
+      const tq = new THREE.Quaternion();
+      pineTrunks.forEach((entry, idx) => trunkMesh.setMatrixAt(idx, tm.compose(entry.pos, tq, entry.scale)));
+      trunkMesh.castShadow = true;
+      trunkMesh.receiveShadow = true;
+      group.add(trunkMesh);
+    }
+    instancedBoxes(pineTiers, leaves);
+    instancedBoxes(
+      snowCaps,
+      new THREE.MeshLambertMaterial({ color: isWinterRidge ? 0xe5f4ff : 0xf7faff }),
+      false,
+    );
+
+    // Snow-capped ridge ledges on Winter Ridge; pitched snowy cabin roofs & warm glowing windows on Christmas Village.
+    const roofSlabs: { pos: THREE.Vector3; scale: THREE.Vector3 }[] = [];
+    const cabinWindows: { pos: THREE.Vector3; scale: THREE.Vector3 }[] = [];
+    for (const w of wallTops) {
+      if (isChristmasVillage) {
+        roofSlabs.push(
+          { pos: new THREE.Vector3(w.x, 2.13, w.z), scale: new THREE.Vector3(1.12, 0.24, 1.12) },
+          { pos: new THREE.Vector3(w.x, 2.34, w.z), scale: new THREE.Vector3(0.76, 0.2, 0.76) },
+        );
+        if ((w.x + w.z) % 2 === 0) {
+          if (charAt(w.x, w.z + 1, theme) === ".") {
+            cabinWindows.push({ pos: new THREE.Vector3(w.x, 1.25, w.z + 0.52), scale: new THREE.Vector3(0.36, 0.36, 0.05) });
+          } else if (charAt(w.x, w.z - 1, theme) === ".") {
+            cabinWindows.push({ pos: new THREE.Vector3(w.x, 1.25, w.z - 0.52), scale: new THREE.Vector3(0.36, 0.36, 0.05) });
+          }
+        }
+      } else {
+        roofSlabs.push({ pos: new THREE.Vector3(w.x, 2.1, w.z), scale: new THREE.Vector3(1.04, 0.2, 1.04) });
+      }
+    }
+    instancedBoxes(
+      roofSlabs,
+      new THREE.MeshLambertMaterial({ color: isWinterRidge ? 0xe3f2ff : 0xf6f9ff }),
+      false,
+    );
+
+    if (isWinterRidge) {
+      // Sculpted mounded voxel snowdrifts on '"' cover tiles plus blue-ice crystal glints.
+      const drifts: { pos: THREE.Vector3; scale: THREE.Vector3 }[] = [];
+      for (const p of tall) {
+        drifts.push(
+          { pos: new THREE.Vector3(p.x, 0.13, p.z), scale: new THREE.Vector3(0.9, 0.24, 0.9) },
+          { pos: new THREE.Vector3(p.x + 0.12, 0.27, p.z - 0.08), scale: new THREE.Vector3(0.58, 0.18, 0.62) },
+        );
+      }
+      instancedBoxes(drifts, new THREE.MeshLambertMaterial({ color: 0xeaf5ff }), false);
+      const icePools = [
+        [18, 2.5],
+        [8.5, 9.5],
+        [15.5, 13.5],
+        [5, 20.5],
+      ] as const;
+      for (const [ix, iz] of icePools) {
+        const iceGlow = new THREE.PointLight(0x58ccff, 4.5, 6, 1.5);
+        iceGlow.position.set(ix, 0.65, iz);
+        group.add(iceGlow);
+      }
+    }
+
+    if (isChristmasVillage) {
+      instancedBoxes(ornaments, new THREE.MeshBasicMaterial({ color: 0xffffff }), false);
+      instancedBoxes(starToppers, new THREE.MeshBasicMaterial({ color: 0xffe066 }), false);
+      instancedBoxes(cabinWindows, new THREE.MeshBasicMaterial({ color: 0xffcf6e }), false);
+      instancedBoxes(giftBoxes, new THREE.MeshLambertMaterial({ color: 0xffffff }));
+      instancedBoxes(giftRibbons, new THREE.MeshBasicMaterial({ color: 0xffdf5e }), false);
+
+      // Mounded snowy hedges along village lanes.
+      const snowBanks: { pos: THREE.Vector3; scale: THREE.Vector3 }[] = [];
+      for (const p of tall) {
+        snowBanks.push({ pos: new THREE.Vector3(p.x, 0.14, p.z), scale: new THREE.Vector3(0.86, 0.26, 0.86) });
+      }
+      instancedBoxes(snowBanks, new THREE.MeshLambertMaterial({ color: 0xf1f6fc }), false);
+
+      // Warm voxel street & cabin lanterns around the Decorated Tree Plaza and cabin eaves (mounted on solid # wall corners).
+      const lanternSpots: [number, number, number][] = [
+        [5, 2.6, 7],
+        [18, 2.6, 7],
+        [5, 2.6, 16],
+        [18, 2.6, 16],
+        [3, 2.6, 10],
+        [20, 2.6, 10],
+        [3, 2.6, 13],
+        [20, 2.6, 13],
+        [5, 2.6, 2],
+        [18, 2.6, 2],
+        [5, 2.6, 21],
+        [18, 2.6, 21],
+      ];
+      const lanternPosts: { pos: THREE.Vector3; scale: THREE.Vector3 }[] = [];
+      const lanternCores: { pos: THREE.Vector3; scale: THREE.Vector3 }[] = [];
+      for (const [lx, ly, lz] of lanternSpots) {
+        lanternPosts.push(
+          { pos: new THREE.Vector3(lx, ly + 0.22, lz), scale: new THREE.Vector3(0.34, 0.08, 0.34) },
+          { pos: new THREE.Vector3(lx, ly - 0.18, lz), scale: new THREE.Vector3(0.26, 0.08, 0.26) },
+        );
+        lanternCores.push({ pos: new THREE.Vector3(lx, ly + 0.02, lz), scale: new THREE.Vector3(0.24, 0.3, 0.24) });
+        const light = new THREE.PointLight(0xffb84d, 7.5, 7.5, 1.4);
+        light.position.set(lx, ly + 0.05, lz);
+        group.add(light);
+      }
+      instancedBoxes(lanternPosts, new THREE.MeshLambertMaterial({ color: 0x26232c }), false);
+      instancedBoxes(lanternCores, new THREE.MeshBasicMaterial({ color: 0xffd27a }), false);
+    }
+  }
+
+  // Tall grass / frosted brush: two crossed quads per tile.
   const quad = new THREE.PlaneGeometry(1, 1);
   const grassMat = new THREE.MeshLambertMaterial({ map: t.plant, alphaTest: 0.4, side: THREE.DoubleSide });
   const tallMesh = new THREE.InstancedMesh(quad, grassMat, tall.length * 4);
@@ -443,7 +654,7 @@ export class ArenaScene implements PracticeSceneHandle {
     const fog = this.scene.fog as THREE.Fog;
     if (this.sky) this.sky.stars.visible = this.sky.moon.visible = !this.day;
     if (this.day) {
-      const sky = [0x8cc8ff, 0xcfe6f7, 0xc0705a][this.theme] ?? 0x8cc8ff;
+      const sky = [0x8cc8ff, 0xcfe6f7, 0xc0705a, 0xbfe2ff, 0xd8ecff][this.theme] ?? 0x8cc8ff;
       (this.scene.background as THREE.Color).setHex(sky);
       fog.color.setHex(sky);
       fog.near = 22;
@@ -551,18 +762,37 @@ export class ArenaScene implements PracticeSceneHandle {
       const k = `${c.x},${c.y}`;
       if (this.chests.has(k)) continue;
       const g = new THREE.Group();
-      const side = mat(TEX.chestSide());
-      const chest = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 0.8), [
-        side,
-        side,
-        side,
-        side,
-        mat(TEX.chestFront()),
-        side,
-      ]);
-      chest.position.y = 0.35;
-      chest.castShadow = true;
-      g.add(chest);
+      if (this.theme === 4) {
+        // Festive voxel gift crate for Christmas Village loot spots.
+        const crate = new THREE.Group();
+        const wrapColors = [0xd6242c, 0x227a3e, 0x2856b8];
+        const wrapMat = new THREE.MeshLambertMaterial({ color: wrapColors[(c.x + c.y) % wrapColors.length] });
+        const ribbonMat = new THREE.MeshBasicMaterial({ color: 0xffdf5e });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.7, 0.76), wrapMat);
+        body.castShadow = true;
+        const ribA = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.72, 0.15), ribbonMat);
+        const ribB = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.72, 0.8), ribbonMat);
+        const bowL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.16), ribbonMat);
+        bowL.position.set(-0.12, 0.41, 0);
+        const bowR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.16), ribbonMat);
+        bowR.position.set(0.12, 0.41, 0);
+        crate.add(body, ribA, ribB, bowL, bowR);
+        crate.position.y = 0.35;
+        g.add(crate);
+      } else {
+        const side = mat(TEX.chestSide());
+        const chest = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 0.8), [
+          side,
+          side,
+          side,
+          side,
+          mat(TEX.chestFront()),
+          side,
+        ]);
+        chest.position.y = 0.35;
+        chest.castShadow = true;
+        g.add(chest);
+      }
       // Colour hints the loot: cyan weapons, gold apples, white arrows, purple powers.
       const tint = c.kind === 2 ? 0xffd040 : c.kind === 3 ? 0xffffff : c.kind >= 7 ? 0xb070ff : 0x40fff0;
       const glow = new THREE.PointLight(tint, 3, 2.5);

@@ -7,9 +7,8 @@ import { chromium } from "playwright";
 const APP_DIR = resolve(import.meta.dirname, "..");
 const OUT_DIR = resolve(APP_DIR, "public/arenas");
 const PRACTICE_MAPS = [
-  { id: "moonlit-woods", index: 0 },
-  { id: "frostpeak-ruins", index: 1 },
-  { id: "ember-keep", index: 2 },
+  { id: "winter-ridge", index: 3 },
+  { id: "christmas-village", index: 4 },
 ];
 
 async function main() {
@@ -56,6 +55,18 @@ async function main() {
         const scene = new ArenaScene(container, { initialMap: index, reducedMotion: true });
         scene.clearFog();
         scene.cameraMode = "overview";
+        if (index === 4) {
+          scene.setChests([
+            { x: 9, y: 10, kind: 1 },
+            { x: 14, y: 10, kind: 2 },
+            { x: 9, y: 13, kind: 3 },
+            { x: 14, y: 13, kind: 7 },
+            { x: 10, y: 6, kind: 1 },
+            { x: 13, y: 6, kind: 2 },
+            { x: 10, y: 17, kind: 3 },
+            { x: 13, y: 17, kind: 7 },
+          ]);
+        }
         scene.setTorch(11.5, 12, true);
         scene.spectatorLight();
         const url = scene.captureDataUrl();

@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { readAppearance, SKIN_TONES } from "./appearance";
-import { px, rng } from "./textures";
+import { readAppearance, SKIN_TONES } from "./appearance.ts";
+import { px, rng } from "./textures.ts";
 
 export interface Skin {
   name: string;
@@ -26,8 +26,8 @@ export const SKINS: Skin[] = [
   { name: "Rose", tone: "#f2b896", hair: "#6a3a1e", eyes: "#4a2a5a", shirt: "#e87aa8", accent: "#ffffff", pants: "#6a3a7a", shoes: "#3a1a3a" },
 ];
 
-/** Cosmetics are packed into the onchain skin byte: base + 6·hat + 30·cape (max 209). */
-export const HATS = ["No hat", "Crown", "Horns", "Halo", "Wizard Hat"];
+/** Cosmetics are packed into the onchain skin byte: base + 6·hat + (6·HATS.length)·cape (max 251). */
+export const HATS = ["No hat", "Crown", "Horns", "Halo", "Wizard Hat", "Santa Hat"];
 export const CAPES: { name: string; color: string | null }[] = [
   { name: "No cape", color: null },
   { name: "Crimson cape", color: "#b02a2a" },
@@ -37,8 +37,14 @@ export const CAPES: { name: string; color: string | null }[] = [
   { name: "Void cape", color: "#5a2a90" },
   { name: "Shadow cape", color: "#1a1a22" },
 ];
-export const packLook = (base: number, hat: number, cape: number) => (base % 6) + 6 * (hat % HATS.length) + 30 * (cape % CAPES.length);
-export const unpackLook = (skin: number) => ({ base: skin % 6, hat: Math.floor(skin / 6) % HATS.length, cape: Math.floor(skin / 30) % CAPES.length });
+const CAPE_STRIDE = 6 * HATS.length;
+export const packLook = (base: number, hat: number, cape: number) =>
+  (base % 6) + 6 * (hat % HATS.length) + CAPE_STRIDE * (cape % CAPES.length);
+export const unpackLook = (skin: number) => ({
+  base: skin % 6,
+  hat: Math.floor(skin / 6) % HATS.length,
+  cape: Math.floor(skin / CAPE_STRIDE) % CAPES.length,
+});
 
 type Face = "px" | "nx" | "py" | "ny" | "pz" | "nz";
 const FACES: Face[] = ["px", "nx", "py", "ny", "pz", "nz"];
@@ -223,6 +229,7 @@ export class Character {
   private weapons: THREE.Group[] = [];
   private bow: THREE.Group;
   private tag: THREE.Sprite | null = null;
+  private tagBaseY = 1.65;
   private walkPhase = 0;
   private swingT = 1;
   private bowT = 1;
@@ -279,7 +286,9 @@ export class Character {
       this.armR.add(w);
     }
     this.weapons[1].visible = true;
-    this.addCosmetics(unpackLook(skin));
+    const unpacked = unpackLook(skin);
+    this.tagBaseY = unpacked.hat === 4 || unpacked.hat === 5 ? 1.9 : unpacked.hat > 0 ? 1.76 : 1.65;
+    this.addCosmetics(unpacked);
     this.bow = makeBow();
     this.bow.position.set(0, -12 * U, 2 * U);
     this.bow.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
@@ -292,7 +301,7 @@ export class Character {
     this.body.scale.setScalar(1.3);
     if (name) {
       this.tag = nameTag(name, tagColor);
-      this.tag.position.y = 1.65;
+      this.tag.position.y = this.tagBaseY;
       this.root.add(this.tag);
     }
   }
@@ -310,7 +319,7 @@ export class Character {
 
   setTagScale(k: number) {
     this.tag?.scale.set(1.2 * k, 0.3 * k, 1);
-    if (this.tag) this.tag.position.y = 1.65 + 0.3 * (k - 1);
+    if (this.tag) this.tag.position.y = this.tagBaseY + 0.3 * (k - 1);
   }
 
   setWeapon(weapon: number) {
@@ -372,6 +381,25 @@ export class Character {
       const star = box(1.5, 1.5, 0.5, "#ffe060", 0x403000);
       star.position.set(0, top + 3 * U, 3.6 * U);
       this.body.add(brim, cone1, cone2, star);
+    } else if (hat === 5) {
+      // Red voxel Santa hat mounted to head top so hair/back-of-head/ponytail remain unobstructed.
+      const santaHat = new THREE.Group();
+      santaHat.name = "santa-hat";
+      const headTop = 4 * U;
+      const trim = box(9.2, 1.8, 9.2, "#f7f9fc");
+      trim.position.set(0, headTop + 0.7 * U, 0);
+      const tier1 = box(7.4, 2.4, 7.4, "#d6242c");
+      tier1.position.set(0.3 * U, headTop + 2.6 * U, -0.15 * U);
+      const tier2 = box(5.4, 2.2, 5.4, "#c61d25");
+      tier2.position.set(1.3 * U, headTop + 4.6 * U, -0.35 * U);
+      const tier3 = box(3.4, 1.8, 3.4, "#b3161e");
+      tier3.position.set(2.9 * U, headTop + 5.5 * U, -0.55 * U);
+      const tip = box(2.4, 1.6, 2.4, "#a3131a");
+      tip.position.set(4.2 * U, headTop + 4.6 * U, -0.7 * U);
+      const pom = box(2.6, 2.6, 2.6, "#ffffff");
+      pom.position.set(5.2 * U, headTop + 3.2 * U, -0.8 * U);
+      santaHat.add(trim, tier1, tier2, tier3, tip, pom);
+      this.head.add(santaHat);
     }
     const capeColor = CAPES[cape]?.color;
     if (capeColor) {

@@ -6,11 +6,20 @@ const CENTER = 11.5;
 const SUMMIT_HEIGHT = 5;
 const ORBIT_SECONDS = 48;
 
+const SUMMIT_PALETTES: readonly (readonly [number, number, number, number, number])[] = [
+  [0x353238, 0x4d4948, 0x625849, 0x746650, 0x638b3d], // 0: Moonlit Woods
+  [0x324052, 0x4b6078, 0x6d89a8, 0x9ec0de, 0xe9f0f7], // 1: Frostpeak Ruins
+  [0x241012, 0x38171a, 0x522022, 0x742b24, 0x9c3b22], // 2: Ember Keep
+  [0x26384d, 0x3a5572, 0x5682ad, 0x84bee8, 0xe8f4ff], // 3: Winter Ridge
+  [0x4d3324, 0x6c4632, 0x8b5a3e, 0xd8e4f2, 0xf6f9ff], // 4: Christmas Village
+];
+
 /** Landing-only camera and display stand; gameplay always uses ArenaScene directly. */
 export class LandingPreview {
   private readonly view: ArenaScene;
   private readonly keyLight = new THREE.DirectionalLight(0xffefd8, 1.6);
   private readonly mountain = new THREE.Group();
+  private readonly tierMeshes: { mesh: THREE.InstancedMesh; width: number }[] = [];
   private readonly ground = new THREE.Mesh(
     new THREE.PlaneGeometry(240, 240),
     new THREE.MeshLambertMaterial(),
@@ -52,6 +61,7 @@ export class LandingPreview {
       blocks.castShadow = true;
       blocks.receiveShadow = true;
       this.mountain.add(blocks);
+      this.tierMeshes.push({ mesh: blocks, width: tier.width });
     }
     this.ground.rotation.x = -Math.PI / 2;
     this.ground.position.y = -1.01;
@@ -63,6 +73,17 @@ export class LandingPreview {
 
   stageHero(mapIndex: number, skin: number, name: string): void {
     this.view.stageHero(mapIndex, skin, name);
+    const palette = SUMMIT_PALETTES[((mapIndex % SUMMIT_PALETTES.length) + SUMMIT_PALETTES.length) % SUMMIT_PALETTES.length];
+    this.tierMeshes.forEach(({ mesh, width }, tierIdx) => {
+      let index = 0;
+      for (let x = 0; x < width; x++) {
+        for (let z = 0; z < width; z++) {
+          const variation = 0.78 + ((x * 17 + z * 31 + width * 7) % 10) * 0.032;
+          mesh.setColorAt(index++, new THREE.Color(palette[tierIdx]).multiplyScalar(variation));
+        }
+      }
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    });
     const grass = themeTextures(mapIndex).top.clone();
     grass.wrapS = THREE.RepeatWrapping;
     grass.wrapT = THREE.RepeatWrapping;

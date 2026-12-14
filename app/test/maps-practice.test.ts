@@ -15,6 +15,7 @@ import {
   mapIdFromSearch,
 } from "../src/game/maps.ts";
 import {
+  ALL_PRACTICE_MAPS,
   DEFAULT_PRACTICE_MAP_ID,
   MAPS,
   MAP_COUNT,
@@ -22,16 +23,26 @@ import {
   MAP_H,
   MAP_W,
   PRACTICE_MAPS,
+  UPSTREAM_MAP_COUNT,
   charAt,
   firstStepToward,
   getPracticeMap,
   inZone as mapInZone,
+  isPickerPracticeMapSlug,
+  isPracticeMapSlug,
   lineOfSight as mapLineOfSight,
   practiceMapFromSearch,
   setMap,
   tileAt,
   walkable,
 } from "../src/lib/map.ts";
+import {
+  DEFAULT_HAT_INDEX,
+  HAT_STYLES,
+  SANTA_HAT_INDEX,
+  readAppearance,
+} from "../src/game/appearance.ts";
+import { HATS, packLook, unpackLook } from "../src/game/character.ts";
 import {
   ACT_BOW,
   ACT_MOVE,
@@ -186,16 +197,31 @@ test("shared/map.json is byte-for-byte unchanged and every tile, spawn and chest
 
   assert.equal(MAP_W, 24);
   assert.equal(MAP_H, 24);
-  assert.equal(MAP_COUNT, 3);
-  assert.equal(MAPS.length, 3);
-  assert.equal(PRACTICE_MAPS.length, 3);
-  assert.equal(DEFAULT_PRACTICE_MAP_ID, "moonlit-woods");
+  assert.equal(UPSTREAM_MAP_COUNT, 3);
+  assert.equal(MAP_COUNT, 5);
+  assert.equal(MAPS.length, 5);
+  assert.equal(ALL_PRACTICE_MAPS.length, 5);
+  assert.equal(PRACTICE_MAPS.length, 4);
+  assert.deepEqual(
+    PRACTICE_MAPS.map((m) => m.id),
+    ["christmas-village", "winter-ridge", "frostpeak-ruins", "ember-keep"],
+  );
+  assert.equal(isPickerPracticeMapSlug("moonlit-woods"), false);
+  assert.equal(isPracticeMapSlug("moonlit-woods"), true);
+  assert.equal(getPracticeMap("moonlit-woods").index, 0);
+  assert.equal(getPracticeMap("moonlit-woods").fallbackImage, "/arenas/moonlit-woods.png");
+  assert.equal(DEFAULT_PRACTICE_MAP_ID, "christmas-village");
   assert.equal(getPracticeMap("frostpeak-ruins").index, 1);
   assert.equal(getPracticeMap("ember-keep").index, 2);
+  assert.equal(getPracticeMap("winter-ridge").index, 3);
+  assert.equal(getPracticeMap("christmas-village").index, 4);
   assert.equal(practiceMapFromSearch("?map=ember-keep"), "ember-keep");
+  assert.equal(practiceMapFromSearch("?map=moonlit-woods"), "moonlit-woods");
+  assert.equal(practiceMapFromSearch("?map=winter-ridge"), "winter-ridge");
+  assert.equal(practiceMapFromSearch("?map=christmas-village"), "christmas-village");
   assert.equal(practiceMapFromSearch("?map=invalid"), null);
 
-  for (let id = 0; id < MAP_COUNT; id++) {
+  for (let id = 0; id < UPSTREAM_MAP_COUNT; id++) {
     const upstream = UPSTREAM_HALVES[id];
     const top = upstream.half.map((row) => row + [...row].reverse().join(""));
     const expectedRows = [...top, ...[...top].reverse()];
@@ -273,6 +299,99 @@ test("shared/map.json is byte-for-byte unchanged and every tile, spawn and chest
     assert.equal(visited.size, walkableCount, `Map ${id} has unreachable walkable tiles`);
   }
   setMap(0);
+});
+
+test("Winter Ridge and Christmas Village have original 24x24 layouts, connected spawns/chests, and Santa hat cosmetic bijection", () => {
+  for (const [slug, expectedIdx, expectedName] of [
+    ["winter-ridge", 3, "Winter Ridge"],
+    ["christmas-village", 4, "Christmas Village"],
+  ] as const) {
+    const info = getPracticeMap(slug);
+    assert.equal(info.index, expectedIdx);
+    assert.equal(info.name, expectedName);
+    const m = map(expectedIdx);
+    setMap(expectedIdx);
+    assert.equal(m.name, expectedName);
+    assert.equal(MAPS[expectedIdx].rows.length, 24);
+
+    for (let y = 0; y < MAP_H; y++) {
+      assert.equal(MAPS[expectedIdx].rows[y].length, 24);
+      for (let x = 0; x < MAP_W; x++) {
+        const ch = MAPS[expectedIdx].rows[y][x];
+        if (x === 0 || y === 0 || x === MAP_W - 1 || y === MAP_H - 1) {
+          assert.equal(ch, "T", `${expectedName} border (${x},${y}) must be T`);
+        }
+        assert.equal(tile(m, x, y), TILE_CODE[ch]);
+      }
+    }
+
+    assert.equal(m.spawns.length, 8);
+    assert.equal(m.chests.length, 12);
+
+    // Final shrinking circle [10..13]x[10..13] is completely walkable.
+    for (let cy = 10; cy <= 13; cy++) {
+      for (let cx = 10; cx <= 13; cx++) {
+        assert.equal(walkableTile(m, cx, cy), true, `${expectedName} zone tile (${cx},${cy}) blocked`);
+      }
+    }
+
+    // Every walkable tile on the 24x24 grid belongs to a single connected BFS component from spawns[0].
+    const start = m.spawns[0];
+    const visited = new Set<string>([`${start[0]},${start[1]}`]);
+    const queue: [number, number][] = [[start[0], start[1]]];
+    while (queue.length) {
+      const [qx, qy] = queue.shift()!;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const nx = qx + dx;
+        const ny = qy + dy;
+        const k = `${nx},${ny}`;
+        if (walkableTile(m, nx, ny) && !visited.has(k)) {
+          visited.add(k);
+          queue.push([nx, ny]);
+        }
+      }
+    }
+    let walkableCount = 0;
+    for (let y = 0; y < MAP_H; y++) {
+      for (let x = 0; x < MAP_W; x++) {
+        if (walkableTile(m, x, y)) walkableCount++;
+      }
+    }
+    assert.equal(visited.size, walkableCount, `${expectedName} has unreachable walkable tiles`);
+
+    // Must be genuinely original layouts (not Frostpeak/Frost Shaft reskins).
+    for (let other = 0; other < MAP_COUNT; other++) {
+      if (other === expectedIdx) continue;
+      let diff = 0;
+      for (let y = 0; y < MAP_H; y++) {
+        for (let x = 0; x < MAP_W; x++) {
+          if (MAPS[expectedIdx].rows[y][x] !== MAPS[other].rows[y][x]) diff++;
+        }
+      }
+      assert.ok(diff >= 200, `${expectedName} must differ significantly from ${MAPS[other].name} (diff=${diff})`);
+    }
+  }
+  setMap(0);
+
+  // First-visit Santa hat default & lossless cosmetic byte packing.
+  assert.equal(HAT_STYLES[SANTA_HAT_INDEX], "Santa Hat");
+  assert.equal(HATS[SANTA_HAT_INDEX], "Santa Hat");
+  assert.equal(DEFAULT_HAT_INDEX, SANTA_HAT_INDEX);
+  assert.equal(readAppearance().hat, SANTA_HAT_INDEX);
+  for (let base = 0; base < 6; base++) {
+    for (let hat = 0; hat < HATS.length; hat++) {
+      for (let cape = 0; cape < 7; cape++) {
+        const packed = packLook(base, hat, cape);
+        assert.ok(packed >= 0 && packed <= 255);
+        assert.deepEqual(unpackLook(packed), { base, hat, cape });
+      }
+    }
+  }
 });
 
 // ───────────── Ported upstream logic.rs #[cfg(test)] suite ─────────────

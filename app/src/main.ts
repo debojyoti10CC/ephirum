@@ -21,6 +21,8 @@ import {
   PRACTICE_MAPS,
   getPracticeMap,
   practiceMapFromSearch,
+  readSavedPracticeMap,
+  savePracticeMap,
   type PracticeMapSlug,
 } from "./lib/map";
 import { createPracticeScene, type PracticeSceneHandle } from "./game/scene";
@@ -37,9 +39,12 @@ const root = document.querySelector<HTMLDivElement>("#app");
 if (!root) throw new Error("Missing application root");
 
 let selectedPracticeMapId: PracticeMapSlug =
-  practiceMapFromSearch(window.location.search) ?? DEFAULT_PRACTICE_MAP_ID;
+  practiceMapFromSearch(window.location.search) ??
+  readSavedPracticeMap() ??
+  DEFAULT_PRACTICE_MAP_ID;
 let selectedSepoliaMapId: ArenaMapId = mapIdFromSearch(window.location.search) ?? DEFAULT_MAP_ID;
 let selectedSkin = readAppearance().base ?? 0;
+let selectedHat = readAppearance().hat;
 let playerName = readAppearance().name ?? "YOU";
 let activeScreen: AppScreen = "title";
 
@@ -327,6 +332,7 @@ function fadeHeroPoster(): void {
 function mountHeroScene(): void {
   const map = getPracticeMap(selectedPracticeMapId);
   heroBackdrop.dataset.mapId = map.id;
+  heroBackdrop.dataset.hat = String(selectedHat);
   heroFallback.src = map.fallbackImage;
   heroFallback.alt = `${map.name} voxel arena scene`;
 
@@ -394,9 +400,10 @@ soundToggle.addEventListener("click", toggleSound);
 syncSoundButtons();
 
 // ───────────── Map Selection & Screen Switching ─────────────
-function setSelectedPracticeMap(mapId: PracticeMapSlug): void {
+function setSelectedPracticeMap(mapId: PracticeMapSlug, persist = false): void {
   const map = getPracticeMap(mapId);
   selectedPracticeMapId = map.id;
+  if (persist) savePracticeMap(map.id);
   heroBackdrop.dataset.mapId = map.id;
   practiceStage.dataset.mapId = map.id;
 
@@ -491,7 +498,7 @@ howtoOverlay.addEventListener("click", (e) => {
 root.addEventListener("click", (e) => {
   const practiceCard = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-practice-map-id]");
   if (practiceCard?.dataset.practiceMapId) {
-    setSelectedPracticeMap(practiceCard.dataset.practiceMapId as PracticeMapSlug);
+    setSelectedPracticeMap(practiceCard.dataset.practiceMapId as PracticeMapSlug, true);
     if (!sfx.muted) sfx.click();
     return;
   }
@@ -505,6 +512,7 @@ root.addEventListener("click", (e) => {
 mountAppearancePicker(root, () => {
   const look = readAppearance();
   selectedSkin = look.base ?? 0;
+  selectedHat = look.hat;
   playerName = look.name ?? "YOU";
   mountHeroScene();
 });
@@ -548,6 +556,7 @@ function startPractice(mapId: PracticeMapSlug): void {
   const map = getPracticeMap(selectedPracticeMapId);
   practiceStage.dataset.mapId = map.id;
   practiceStage.dataset.skin = String(selectedSkin);
+  practiceStage.dataset.hat = String(selectedHat);
   practiceStage.dataset.name = playerName;
 
   practiceScene = createPracticeScene(practiceStage, map.index);

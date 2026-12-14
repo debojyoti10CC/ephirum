@@ -325,6 +325,20 @@ export const THEMES: Theme[] = [
     leaves: "#9a1c26", plant: "#c03040", liquid: "#ff7a1a", liquidGlow: true,
     sky: 0x120406, fog: 0x1a0606, ambient: [0xa06050, 0.38], moon: [0xff9070, 0.35], accent: "#ff8a3a",
   },
+  {
+    name: "Winter Ridge",
+    blurb: "Winding switchback trails through snowdrifts, blue ice, and frozen pines.",
+    top: "#dcebf8", dirt: "#4a5f78", wall: "#648cb4", wallStyle: "cobble", log: "#2b3848", logStyle: "bark",
+    leaves: "#1c4a52", leafSpeck: "#e8f7ff", plant: "#eef7ff", liquid: "#4ec2ff", liquidGlow: false,
+    sky: 0x061322, fog: 0x0b1e33, ambient: [0x7eb4e8, 0.46], moon: [0xbbe4ff, 0.58], accent: "#5cd0ff",
+  },
+  {
+    name: "Christmas Village",
+    blurb: "Decorated tree plaza, warm lanterns, snowy cabins, and gift crates.",
+    top: "#f3f6fb", dirt: "#6e4e38", wall: "#8c4f32", wallStyle: "bricks", log: "#4d2f1c", logStyle: "bark",
+    leaves: "#1e5c30", leafSpeck: "#ffd84a", plant: "#dceee2", liquid: "#8bd4f8", liquidGlow: false,
+    sky: 0x0a1020, fog: 0x11192d, ambient: [0x9aa8d0, 0.48], moon: [0xffe8c2, 0.55], accent: "#ff5252",
+  },
 ];
 
 const bricks = (c: CanvasRenderingContext2D, r: () => number, s: number, base: string) => {
