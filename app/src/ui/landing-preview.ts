@@ -1,6 +1,7 @@
 import * as THREE from "three";
+import { readAppearance } from "../game/appearance";
 import { ArenaScene } from "../game/scene";
-import { themeTextures } from "../game/textures";
+import { THEMES, themeTextures } from "../game/textures";
 
 const CENTER = 11.5;
 const SUMMIT_HEIGHT = 5;
@@ -25,6 +26,9 @@ export class LandingPreview {
     new THREE.MeshLambertMaterial(),
   );
   private groundTexture: THREE.Texture | null = null;
+  private stagedMapIndex = -1;
+  private stagedLookKey = "";
+  private stagedName = "";
 
   constructor(container: HTMLElement, options: { initialMap: number }) {
     this.view = new ArenaScene(container, options);
@@ -72,8 +76,32 @@ export class LandingPreview {
   }
 
   stageHero(mapIndex: number, skin: number, name: string): void {
-    this.view.stageHero(mapIndex, skin, name);
-    const palette = SUMMIT_PALETTES[((mapIndex % SUMMIT_PALETTES.length) + SUMMIT_PALETTES.length) % SUMMIT_PALETTES.length];
+    const normalizedMap = ((mapIndex % THEMES.length) + THEMES.length) % THEMES.length;
+    const label = name.trim().slice(0, 24) || "YOU";
+    const look = readAppearance();
+    const lookKey = `${skin}:${look.hat}:${look.cape ?? 0}:${look.tone}`;
+
+    if (normalizedMap === this.stagedMapIndex && this.view.characters.has(150)) {
+      if (lookKey === this.stagedLookKey) {
+        if (label !== this.stagedName) {
+          this.view.updateHeroName(skin, label);
+          this.stagedName = label;
+        }
+        return;
+      }
+      if (this.view.updateHeroCharacter(skin, label)) {
+        this.stagedLookKey = lookKey;
+        this.stagedName = label;
+        this.positionPreview();
+        return;
+      }
+    }
+
+    this.stagedMapIndex = normalizedMap;
+    this.stagedLookKey = lookKey;
+    this.stagedName = label;
+    this.view.stageHero(normalizedMap, skin, label);
+    const palette = SUMMIT_PALETTES[((normalizedMap % SUMMIT_PALETTES.length) + SUMMIT_PALETTES.length) % SUMMIT_PALETTES.length];
     this.tierMeshes.forEach(({ mesh, width }, tierIdx) => {
       let index = 0;
       for (let x = 0; x < width; x++) {
@@ -84,7 +112,7 @@ export class LandingPreview {
       }
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     });
-    const grass = themeTextures(mapIndex).top.clone();
+    const grass = themeTextures(normalizedMap).top.clone();
     grass.wrapS = THREE.RepeatWrapping;
     grass.wrapT = THREE.RepeatWrapping;
     grass.repeat.set(120, 120);

@@ -639,6 +639,30 @@ export class ArenaScene implements PracticeSceneHandle {
     this.renderNow();
   }
 
+  /** Fast in-place nameplate update so typing never rebuilds the character or stalls the orbit loop. */
+  updateHeroName(skin: number, name: string): boolean {
+    if (!this.heroChar) return false;
+    const label = name.trim().slice(0, 24) || "YOU";
+    this.setCanvasMeta(skin, label);
+    this.heroChar.setName(label, "#ffff80");
+    return true;
+  }
+
+  /** Swap only the hero avatar when cosmetics change on the currently loaded map. */
+  updateHeroCharacter(skin: number, name: string): boolean {
+    if (!this.terrain) return false;
+    const label = name.trim().slice(0, 24) || "YOU";
+    this.setCanvasMeta(skin, label);
+    const prevRotY = this.heroChar?.root.rotation.y ?? 0;
+    this.heroChar?.dispose();
+    this.heroChar = new Character(skin, label, "#ffff80");
+    this.heroChar.place(11, 12, 2);
+    this.heroChar.root.rotation.y = prevRotY;
+    this.scene.add(this.heroChar.root);
+    this.characters.set(150, this.heroChar);
+    return true;
+  }
+
   spectatorLight() {
     if (!this.day) this.ambient.intensity = Math.max(this.ambient.intensity, 0.85);
   }

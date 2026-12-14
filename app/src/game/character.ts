@@ -300,6 +300,18 @@ export class Character {
     // Characters read better a touch larger than one block wide.
     this.body.scale.setScalar(1.3);
     if (name) {
+      this.setName(name, tagColor);
+    }
+  }
+
+  setName(name: string, tagColor = "#ffffff") {
+    if (this.tag) {
+      this.tag.material.map?.dispose();
+      this.tag.material.dispose();
+      this.tag.removeFromParent();
+      this.tag = null;
+    }
+    if (name) {
       this.tag = nameTag(name, tagColor);
       this.tag.position.y = this.tagBaseY;
       this.root.add(this.tag);

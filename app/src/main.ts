@@ -350,9 +350,6 @@ function mountHeroScene(): void {
   }
 
   if (heroScene) {
-    heroFallback.src = heroScene.captureDataUrl();
-    heroFallback.hidden = false;
-    heroFallback.style.opacity = "1";
     heroStage.hidden = false;
     heroScene.stageHero(map.index, selectedSkin, playerName);
     fadeHeroPoster();

@@ -117,9 +117,24 @@ test("landing preview orbits each map around the selected hero on a full-page vo
         const projected=hero.root.position.clone().project(preview.view.camera);
         results.push({map:preview.view.theme,positions,skin:hero.skin,height:hero.root.position.y,scale:hero.root.scale.x,projected:projected.toArray(),name:preview.view.domElement.dataset.name,mountainTiers:preview.mountain.children.length,groundTextured:Boolean(preview.ground.material.map)});
       }
+      // Verify typing/changing names updates the existing hero nameplate in-place without rebuilding terrain or avatar
+      const heroBefore = preview.view.characters.get(150);
+      const terrainBefore = preview.view.terrain;
+      const t0 = Date.now();
+      for (const partial of ["F", "Fr", "Fro", "Fros", "Frost", "Frost ", "Frost K", "Frost Kn", "Frost Kni", "Frost Knig", "Frost Knigh", "Frost Knight"]) {
+        preview.stageHero(4, 2, partial);
+      }
+      const typingElapsedMs = Date.now() - t0;
+      const sameHero = preview.view.characters.get(150) === heroBefore;
+      const sameTerrain = preview.view.terrain === terrainBefore;
+      const updatedName = preview.view.domElement.dataset.name;
       preview.dispose();
-      return {results,canvases:document.querySelectorAll("canvas").length};
+      return {results,sameHero,sameTerrain,updatedName,typingElapsedMs,canvases:document.querySelectorAll("canvas").length};
     });
+    assert.equal(evidence.sameHero, true);
+    assert.equal(evidence.sameTerrain, true);
+    assert.equal(evidence.updatedName, "Frost Knight");
+    assert.ok(evidence.typingElapsedMs < 150, `Expected fast in-place name updates, got ${evidence.typingElapsedMs}ms`);
     for(const result of evidence.results) {
       assert.equal(result.skin,26);
       assert.equal(result.name,"Orbit Hero");
