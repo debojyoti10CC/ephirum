@@ -328,25 +328,26 @@ test("first-visit Christmas Village & Santa hat defaults, hat toggle, Moonlit Wo
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   try {
-    // 1. First visit: Christmas Village backdrop + default Ember hero wearing removable red voxel Santa hat
+    // 1. First visit: Christmas Village backdrop + default Ember hero wearing removable red voxel Santa hat + visible Name input
     await page.goto(`${base}/?seed=4242`);
     assert.equal(await page.locator("#hero-backdrop").getAttribute("data-map-id"), "christmas-village");
+    assert.equal(await page.locator("#player-name").isVisible(), true);
+    assert.equal(await page.locator("#random-name").isVisible(), true);
     assert.equal(await page.locator("#look-base").textContent(), "Ember");
     assert.equal(await page.locator("#look-hat").textContent(), "Santa Hat");
-    assert.equal(await page.locator("#santa-hat-toggle").getAttribute("aria-pressed"), "true");
-    assert.equal(await page.locator("#santa-hat-toggle").textContent(), "Santa Hat: On");
+    assert.equal(await page.locator("#santa-hat-toggle").count(), 0);
     assert.equal(await page.locator('#inline-maps [data-practice-map-id="moonlit-woods"]').count(), 0);
 
-    // 2. Toggle off the Santa hat and verify instant preview update
-    await page.locator("#santa-hat-toggle").click();
+    // 2. Remove the Santa hat via the existing inline Hat selector and verify instant preview update
+    await page.getByRole("button", { name: "Next Hat", exact: true }).click();
     assert.equal(await page.locator("#look-hat").textContent(), "No hat");
-    assert.equal(await page.locator("#santa-hat-toggle").getAttribute("aria-pressed"), "false");
-    assert.equal(await page.locator("#santa-hat-toggle").textContent(), "Santa Hat: Off");
     assert.equal(await page.locator("#hero-backdrop").getAttribute("data-hat"), "0");
 
-    // 3. Toggle Santa hat back on, switch map to Winter Ridge, choose cape & skin tone, and verify reload persistence
-    await page.locator("#santa-hat-toggle").click();
+    // 3. Re-select Santa hat, set custom hero name, switch map to Winter Ridge, choose cape & skin tone, and verify reload persistence
+    await page.getByRole("button", { name: "Previous Hat", exact: true }).click();
     assert.equal(await page.locator("#look-hat").textContent(), "Santa Hat");
+    await page.locator("#player-name").fill("Frost Knight");
+    assert.equal(await page.locator("#hero-stage canvas").getAttribute("data-name"), "Frost Knight");
     await page.locator('#inline-maps [data-practice-map-id="winter-ridge"]').click();
     await page.getByRole("button", { name: "Next Cape", exact: true }).click();
     await page.getByRole("button", { name: "Ebony", exact: true }).click();
@@ -354,8 +355,8 @@ test("first-visit Christmas Village & Santa hat defaults, hat toggle, Moonlit Wo
     await page.reload();
     assert.equal(await page.locator("#hero-backdrop").getAttribute("data-map-id"), "winter-ridge");
     assert.equal(await page.locator('#inline-maps [data-practice-map-id="winter-ridge"]').getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("#player-name").inputValue(), "Frost Knight");
     assert.equal(await page.locator("#look-hat").textContent(), "Santa Hat");
-    assert.equal(await page.locator("#santa-hat-toggle").getAttribute("aria-pressed"), "true");
     assert.equal(await page.locator("#look-cape").textContent(), "Crimson cape");
 
     // 4. Launch into Bot Mode and verify voxel Santa hat mesh is attached without altering engine skin IDs or rival looks

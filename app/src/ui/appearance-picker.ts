@@ -1,5 +1,5 @@
 import { SKINS, CAPES } from "../game/character";
-import { HAT_STYLES, SANTA_HAT_INDEX, SKIN_TONES, readAppearance, saveAppearance } from "../game/appearance";
+import { HAT_STYLES, SKIN_TONES, readAppearance, saveAppearance } from "../game/appearance";
 
 // Pixel silhouettes echo the cosmetics used by the voxel character (including the red Santa hat at index 5).
 const hats = [
@@ -14,7 +14,7 @@ export function mountAppearancePicker(root: HTMLElement, onChange: () => void, a
   const overlay = root.querySelector<HTMLElement>("#landing-appearance")!;
   const row = (key: string, label: string) => `<div class="look-row"><button type="button" data-cycle="${key}" data-step="-1" aria-label="Previous ${label}">◀</button><div><span>${label}</span><output id="look-${key}"></output></div><button type="button" data-cycle="${key}" data-step="1" aria-label="Next ${label}">▶</button></div>`;
   overlay.innerHTML = `<h2 id="appearance-title">Your hero</h2><label class="player-name-label" for="player-name">Name</label><div class="player-name-row"><input id="player-name" maxlength="24" autocomplete="nickname" placeholder="YOU"><button id="random-name" type="button" aria-label="Random name">Random</button></div>
-    ${row("base", "Outfit")}${row("hat", "Hat")}<button id="santa-hat-toggle" type="button" class="santa-hat-toggle" aria-pressed="true">Santa Hat: On</button>${row("cape", "Cape")}
+    ${row("base", "Outfit")}${row("hat", "Hat")}${row("cape", "Cape")}
     <fieldset class="skin-colour-field"><legend>Skin colour</legend><div class="tone-options">${SKIN_TONES.map((tone, i) => `<button type="button" data-tone="${i}" aria-label="${tone.name}" title="${tone.name}" aria-pressed="false" style="--tone:${tone.color}"><span aria-hidden="true">✓</span></button>`).join("")}</div></fieldset>
     <button id="surprise-look" type="button">⚄ Surprise me</button><p id="appearance-status" role="status"></p>`;
   const fallback = document.createElement("div");
@@ -22,13 +22,9 @@ export function mountAppearancePicker(root: HTMLElement, onChange: () => void, a
   fallback.innerHTML = '<span id="fallback-name"></span><svg id="appearance-preview" viewBox="0 0 64 86" role="img" aria-label="Your character preview" shape-rendering="crispEdges"></svg>';
   root.querySelector("#title-screen")!.append(fallback);
   let appearance = readAppearance();
-  const santaBtn = overlay.querySelector<HTMLButtonElement>("#santa-hat-toggle")!;
   const render = () => {
     overlay.querySelectorAll<HTMLButtonElement>("[data-hat]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.hat) === appearance.hat)));
     overlay.querySelectorAll<HTMLButtonElement>("[data-tone]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.tone) === appearance.tone)));
-    const wearingSanta = appearance.hat === SANTA_HAT_INDEX;
-    santaBtn.setAttribute("aria-pressed", String(wearingSanta));
-    santaBtn.textContent = wearingSanta ? "Santa Hat: On" : "Santa Hat: Off";
     const tone = SKIN_TONES[appearance.tone];
     const skin = SKINS[appearance.base ?? 0];
     fallback.querySelector("#fallback-name")!.textContent = appearance.name ?? "YOU";
@@ -55,8 +51,6 @@ export function mountAppearancePicker(root: HTMLElement, onChange: () => void, a
     if (key) {
       const count = key === "base" ? SKINS.length : key === "hat" ? HAT_STYLES.length : CAPES.length;
       appearance[key] = ((appearance[key] ?? 0) + Number(button.dataset.step) + count) % count;
-    } else if (button.id === "santa-hat-toggle") {
-      appearance.hat = appearance.hat === SANTA_HAT_INDEX ? 0 : SANTA_HAT_INDEX;
     } else if (button.dataset.tone !== undefined) appearance.tone = Number(button.dataset.tone);
     else if (button.id === "random-name") {
       const names = ["Ember Fox", "Frost Owl", "Moss Knight", "Copper Comet", "Amber Wolf", "Snow Sparrow"].filter(name => name !== input.value);
