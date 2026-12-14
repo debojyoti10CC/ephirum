@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   ARENA_MAPS,
+  heroSpawnForMap,
   DEFAULT_MAP_ID,
   EMBER_QUARRY_MAP,
   FROST_SHAFT_MAP,
@@ -23,7 +24,7 @@ test("audio is muted by default and toggles cleanly", () => {
 });
 
 test("maps define two original playable arenas with distinct geometry, stable IDs, and public-only data", () => {
-  assert.equal(ARENA_MAPS.length, 2);
+  assert.equal(ARENA_MAPS.length, 4);
   assert.equal(DEFAULT_MAP_ID, "ember-quarry");
   assert.equal(getArenaMap(null).id, "ember-quarry");
   assert.equal(getArenaMap("unknown-map").id, "ember-quarry");
@@ -167,5 +168,13 @@ test("PracticeMatch updates directional facing, separates sudden-death drain, an
       assert.equal(last.suddenDeathDamageTaken, 1);
       assert.match(last.message, /Sudden death drained 1 HP/i);
     }
+  }
+});
+
+test("hero spawn clears scenery on every map", () => {
+  for (const map of ARENA_MAPS) {
+    const tile = heroSpawnForMap(map);
+    assert.equal(isBlockedTile(map,tile.x,tile.y),false);
+    assert.ok(map.voxels.every(block => block.y < 0 || Math.abs(block.x-tile.x) >= 0.9 || Math.abs(block.z-tile.y) >= 0.9));
   }
 });

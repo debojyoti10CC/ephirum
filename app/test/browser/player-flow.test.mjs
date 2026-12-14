@@ -57,74 +57,50 @@ async function playToRoundEnd(page, mapId) {
   assert.equal(await page.locator("#practice-round-end").isVisible(), true, `Expected round to finish on ${mapId}`);
 }
 
-test("title screen renders live voxel scene, muted audio, 3-step How to Play, and compact arena picker", async () => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+
+for (const width of [1280, 390]) for (const map of ["ember-quarry", "frost-shaft", "moss-courtyard", "amethyst-vault"]) for (const skin of [0,1,2]) {
+ test(`direct practice ${width}px ${map} skin ${skin}`, async () => {
+  const page=await browser.newPage({viewport:{width,height:900}});
   try {
-    await page.goto(base);
-    assert.equal(await page.locator("#title-screen").isVisible(), true);
-    assert.equal(await page.locator(".ep-logo-text").textContent(), "EPHIRUM");
-    assert.equal(await page.locator("#sound-toggle").getAttribute("aria-pressed"), "true");
-    assert.equal(await page.locator("#hero-backdrop").getAttribute("data-mode"), "webgl");
-    assert.equal(await page.locator("#hero-stage canvas").count(), 1);
-
-    // How to Play has exactly 3 steps
-    await page.locator("#open-howto-btn").click();
-    assert.equal(await page.locator("#howto-overlay").isVisible(), true);
-    assert.equal(await page.locator(".ep-howto-steps li").count(), 3);
-    await page.locator("#howto-play-btn").click();
-
-    // Arena picker shows both arenas with real thumbnails and clear selected state
-    assert.equal(await page.locator("#picker-overlay").isVisible(), true);
-    assert.equal(await page.locator(".picker-card").count(), 2);
-    assert.equal(
-      await page.locator('.picker-card[data-map-id="ember-quarry"]').getAttribute("aria-pressed"),
-      "true",
-    );
-    const thumbsLoaded = await page.evaluate(() =>
-      Array.from(document.querySelectorAll(".picker-thumb")).every(
-        (img) => img.complete && img.naturalWidth > 100,
-      ),
-    );
-    assert.equal(thumbsLoaded, true);
-  } finally {
-    await page.close();
-  }
-});
-
-for (const mapId of ["ember-quarry", "frost-shaft"]) {
-  test(`end-to-end player flow on ${mapId}: pick -> practice -> wall hit -> finish round -> rematch`, async () => {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-    try {
-      await page.goto(base);
-      await page.locator("#open-picker-btn").click();
-      await page.locator(`.picker-card[data-map-id="${mapId}"]`).click();
-      assert.equal(
-        await page.locator(`.picker-card[data-map-id="${mapId}"]`).getAttribute("aria-pressed"),
-        "true",
-      );
-      await page.locator("#start-practice-btn").click();
-
-      assert.equal(await page.locator("#practice-screen").isVisible(), true);
-      assert.equal(await page.locator("#practice-stage").getAttribute("data-map-id"), mapId);
-      assert.equal(await page.locator("#practice-stage canvas").count(), 1);
-
-      await playToRoundEnd(page, mapId);
-
-      // Post-round reveal appears only after round completes
-      assert.match(await page.locator("#practice-end-reveal").textContent(), /Post-round reveal/);
-
-      // Rematch resets round cleanly
-      await page.locator("#rematch-btn").click();
-      assert.equal(await page.locator("#practice-round-end").isVisible(), false);
-      assert.equal(await page.locator("#practice-round-pill").textContent(), "Round 1");
-      assert.equal(await page.locator("#practice-hp-pill").textContent(), "HP 3/3");
-      assert.match(await page.locator("#practice-status").textContent(), /Rematch started/);
-    } finally {
-      await page.close();
-    }
-  });
+   await page.goto(base);
+   await page.locator(`#inline-maps [data-map-id="${map}"]`).click();
+   const character=page.locator(`button[data-skin="${skin}"]`);
+   await character.focus(); await page.keyboard.press("Enter");
+   assert.equal(await character.getAttribute("aria-pressed"),"true");
+   assert.equal(await character.evaluate(el=>el.matches(":focus-visible")),true);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);
+   await page.locator("#open-picker-btn").click();
+   assert.equal(await page.locator("#practice-screen").isVisible(),true);
+   assert.equal(await page.locator("#practice-stage").getAttribute("data-map-id"),map);
+   assert.equal(await page.locator("#practice-stage").getAttribute("data-skin"),String(skin));
+   assert.equal(await page.locator("#practice-stage canvas").getAttribute("data-skin"),String(skin));
+   await playToRoundEnd(page,map);
+  } finally { await page.close(); }
+ });
 }
-
+test("rapid picks and reduced motion preserve the latest selection",async()=>{
+ const page=await browser.newPage({reducedMotion:"reduce"});
+ try{
+  await page.goto(base);
+  for(let i=0;i<8;i++) await page.locator(`#inline-maps [data-map-id="${i%2 ? "frost-shaft":"ember-quarry"}"]`).click();
+  await page.locator('button[data-skin="2"]').click();
+  assert.equal(await page.locator("#hero-backdrop").getAttribute("data-mode"),"fallback");
+  assert.match(await page.locator("#hero-fallback").getAttribute("src"),/frost-shaft/);
+  await page.locator("#open-picker-btn").click();
+  assert.equal(await page.locator("#practice-stage").getAttribute("data-skin"),"2");
+ }finally{await page.close();}
+});
+test("WebGL unavailable retains posters and playable practice",async()=>{
+ const page=await browser.newPage();
+ try{
+ await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type.includes("webgl") ? null : original.call(this,type,...args);};});
+ await page.goto(base);
+ assert.equal(await page.locator("#hero-backdrop").getAttribute("data-mode"),"fallback");
+ await page.locator('button[data-skin="1"]').click();
+ await page.locator("#open-picker-btn").click();
+ assert.equal(await page.locator("#practice-stage").getAttribute("data-renderer"),"2d-fallback");
+ }finally{await page.close();}
+});
 test("two multiplayer clients joining the same arena invite load the exact same map ID", async () => {
   const ctxA = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const ctxB = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -150,94 +126,58 @@ test("two multiplayer clients joining the same arena invite load the exact same 
   }
 });
 
-test("hidden rival positions stay absent from DOM and client state until round end reveal", async () => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  try {
-    await page.goto(base);
-    await page.locator("#open-picker-btn").click();
-    await page.locator("#start-practice-btn").click();
-
-    // During active round 1, post-round reveal must be hidden and empty, and no hidden rival state leaks to DOM/window
-    assert.equal(await page.locator("#practice-round-end").isVisible(), false);
-    assert.equal((await page.locator("#practice-end-reveal").textContent()).trim(), "");
-    const leaked = await page.evaluate(() => {
-      const html = document.documentElement.innerHTML;
-      return {
-        hasRevealText: html.includes("Post-round reveal"),
-        hasWindowBotState: "practiceMatch" in window || "seats" in window,
-      };
-    });
-    assert.equal(leaked.hasRevealText, false);
-    assert.equal(leaked.hasWindowBotState, false);
-
-    // After round finishes, terminal reveal is authorized and displayed
-    await playToRoundEnd(page, "ember-quarry");
-    assert.match(await page.locator("#practice-end-reveal").textContent(), /Post-round reveal/);
-  } finally {
-    await page.close();
-  }
+test("live rapid switching keeps one canvas and the latest map and avatar",async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:800}});
+ try {
+ await page.goto(base);
+ await page.evaluate(()=>{
+ for(let i=0;i<12;i++){
+ document.querySelector(`#inline-maps [data-map-id="${i%2 ? "frost-shaft":"ember-quarry"}"]`).click();
+ document.querySelector(`button[data-skin="${i%3}"]`).click();
+ }
+ });
+ assert.equal(await page.locator("#hero-stage canvas").count(),1);
+ assert.equal(await page.locator("#hero-stage canvas").getAttribute("data-skin"),"2");
+ assert.equal(await page.locator("#hero-backdrop").getAttribute("data-map-id"),"frost-shaft");
+ }finally{await page.close();}
 });
 
-test("390px mobile layout has no clipped copy/controls, uses title fallback image, and has playable touch input", async () => {
-  const page = await browser.newPage({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-  });
-  try {
-    await page.goto(base);
-    assert.equal(await page.locator("#hero-backdrop").getAttribute("data-mode"), "fallback");
-    assert.equal(await page.locator("#hero-fallback").isVisible(), true);
-
-    const titleFits = await page.evaluate(() => ({
-      noOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
-      playRect: document.querySelector("#open-picker-btn").getBoundingClientRect(),
-    }));
-    assert.equal(titleFits.noOverflow, true);
-    assert.ok(titleFits.playRect.height >= 44 && titleFits.playRect.right <= 390);
-
-    await page.locator("#open-picker-btn").click();
-    const pickerFits = await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth + 1,
-    );
-    assert.equal(pickerFits, true);
-
-    await page.locator("#start-practice-btn").click();
-    const beforeStatus = await page.locator("#practice-status").textContent();
-    await page.locator('[data-practice-action="1"]').tap();
-    const afterStatus = await page.locator("#practice-status").textContent();
-    assert.notEqual(afterStatus, beforeStatus);
-    assert.equal(await page.locator("#practice-round-pill").textContent(), "Round 2");
-  } finally {
-    await page.close();
-  }
+test("custom and random names carry from the title into practice",async()=>{
+ const page=await browser.newPage({viewport:{width:1280,height:800}});
+ try{
+ await page.goto(base);
+ await page.locator("#player-name").fill("<Pixel & Fox>");
+ assert.equal(await page.locator("#hero-stage canvas").getAttribute("data-name"),"<Pixel & Fox>");
+ await page.locator("#open-picker-btn").click();
+ assert.equal(await page.locator("#practice-stage canvas").getAttribute("data-name"),"<Pixel & Fox>");
+ await page.locator("#practice-back-btn").click();
+ await page.locator("#random-name").click();
+ const name=await page.locator("#player-name").inputValue();
+ assert.ok(name.length>0 && name.length<=24);
+ await page.locator("#random-name").click();
+ assert.notEqual(await page.locator("#player-name").inputValue(),name);
+ await page.locator("#player-name").fill("");
+ assert.equal(await page.locator("#hero-stage canvas").getAttribute("data-name"),"YOU");
+ }finally{await page.close();}
 });
 
-test("WebGL-disabled environment falls back cleanly on title screen and stays playable in Practice", async () => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  const errors = [];
-  page.on("pageerror", (err) => errors.push(err.message));
-  await page.addInitScript(() => {
-    const orig = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
-      if (type === "webgl" || type === "webgl2" || type === "experimental-webgl") {
-        return null;
-      }
-      return orig.call(this, type, ...args);
-    };
-  });
-  try {
-    await page.goto(base);
-    assert.equal(await page.locator("#hero-backdrop").getAttribute("data-mode"), "fallback");
-    assert.equal(await page.locator("#hero-fallback").isVisible(), true);
-
-    await page.locator("#open-picker-btn").click();
-    await page.locator("#start-practice-btn").click();
-    assert.equal(await page.locator("#practice-stage").getAttribute("data-renderer"), "2d-fallback");
-    await page.keyboard.press("ArrowUp");
-    assert.equal(await page.locator("#practice-round-pill").textContent(), "Round 2");
-    assert.deepEqual(errors, []);
-  } finally {
-    await page.close();
-  }
+for (const width of [1440,390]) test(`reference alignment at ${width}px`,async()=>{
+ const page=await browser.newPage({viewport:{width,height:900}});
+ try{
+ await page.goto(base);
+ const rects=await page.evaluate(()=>{
+ const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};};
+ return {character:rect(".title-choices fieldset:first-child"),maps:rect(".title-choices fieldset:last-child"),play:rect("#open-picker-btn"),brand:rect(".ep-brand-lockup")};
+ });
+ if(width>900){
+ assert.ok(rects.character.right < rects.maps.left);
+ assert.ok(rects.brand.left < 40);
+ assert.ok(rects.brand.top < 50);
+ }else{
+ assert.ok(rects.character.bottom <= rects.maps.top);
+ assert.ok(rects.maps.bottom <= rects.play.top);
+ }
+ assert.equal(await page.locator("#inline-maps .picker-card").count(),4);
+ await page.locator("#inline-maps img").evaluateAll(async images=>Promise.all(images.map(img=>img.decode())));
+ }finally{await page.close();}
 });

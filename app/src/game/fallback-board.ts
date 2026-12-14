@@ -1,3 +1,4 @@
+import { SKINS } from "./character";
 import {
   DEFAULT_MAP_ID,
   getArenaMap,
@@ -79,9 +80,16 @@ export class FallbackArenaBoard implements ArenaRendererHandle {
     this.draw();
   }
 
+  private ownSkin = 0;
+  private ownName = "YOU";
+
   render(view: AuthorizedView, _hints?: ArenaRenderHints): void {
     if (this.disposed) return;
     // Clone only authorized public/visible fields; hidden opponents have no coordinates.
+    this.ownSkin = _hints?.ownSkin ?? view.seat;
+    this.ownName = _hints?.ownName?.trim().slice(0, 24) || "YOU";
+    this.canvas.dataset.name = this.ownName;
+    this.canvas.dataset.skin = String(this.ownSkin);
     this.lastView = view;
     this.draw();
   }
@@ -178,7 +186,7 @@ export class FallbackArenaBoard implements ArenaRendererHandle {
     if (own) {
       const cx = ox + own.x * cell + cell / 2;
       const cy = oy + own.y * cell + cell / 2;
-      ctx.fillStyle = "#ff8c2a";
+      ctx.fillStyle = SKINS[this.ownSkin]?.shirt ?? SKINS[0].shirt;
       ctx.fillRect(cx - cell * 0.28, cy - cell * 0.28, cell * 0.56, cell * 0.56);
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 2;
@@ -187,7 +195,7 @@ export class FallbackArenaBoard implements ArenaRendererHandle {
       ctx.font = `bold ${Math.max(10, Math.floor(cell * 0.28))}px monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("YOU", cx, cy);
+      ctx.fillText(this.ownName, cx, cy, cell * 0.9);
     }
 
     // Draw ONLY visible opponents from AuthorizedView

@@ -16,6 +16,7 @@ import {
 import { ArenaView, type ArenaRendererHandle } from "./game/arena-view";
 import { createArenaRenderer } from "./game/fallback-board";
 import { PracticeMatch, type TacticalAction } from "./game/practice-match";
+import { SKINS } from "./game/character";
 import { sfx } from "./game/sfx";
 import { planningShortcut } from "./ui/planning-shortcuts";
 
@@ -27,17 +28,11 @@ if (!root) throw new Error("Missing application root");
 
 // Initial map selection from ?map=<id> (public allowlist only) or default Ember Quarry.
 let selectedMapId: ArenaMapId = mapIdFromSearch(window.location.search) ?? DEFAULT_MAP_ID;
+let selectedSkin = 0;
+let playerName = "YOU";
 let activeScreen: AppScreen = "title";
 
-const LOGO_SVG = `
-<svg class="brand-mark" width="52" height="52" viewBox="0 0 16 16" aria-hidden="true">
-  <rect x="0" y="0" width="16" height="16" fill="#171419"/>
-  <rect x="1" y="1" width="14" height="14" fill="none" stroke="#ff7a1a" stroke-width="1"/>
-  <rect x="3" y="3" width="10" height="2.6" fill="#ff7a1a"/>
-  <rect x="3" y="6.7" width="7.5" height="2.6" fill="#ffffff"/>
-  <rect x="3" y="10.4" width="10" height="2.6" fill="#ff7a1a"/>
-  <rect x="11.5" y="6.7" width="1.5" height="2.6" fill="#ff7a1a"/>
-</svg>`;
+const LOGO_SVG = `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="logo-cutout" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 -1 0 1"/><feComposite in2="SourceAlpha" operator="in"/></filter></svg><img class="brand-mark" style="filter:url(#logo-cutout)" src="/ephirum-logo.png" width="64" height="64" alt="Ephirum">`;
 
 function renderArenaCards(): string {
   return ARENA_MAPS.map((m) => {
@@ -74,7 +69,6 @@ root.innerHTML = `
       class="hero-fallback"
       src="${getArenaMap(selectedMapId).fallbackImage}"
       alt="${getArenaMap(selectedMapId).name} voxel arena scene"
-      hidden
     />
     <div class="hero-vignette" aria-hidden="true"></div>
   </div>
@@ -95,6 +89,10 @@ root.innerHTML = `
         <h1 class="ep-logo-text">EPHIRUM</h1>
       </div>
       <p class="ep-tagline">Outmaneuver five rivals in simultaneous hidden-move voxel combat.</p>
+      <div class="title-choices">
+        <fieldset><legend>Character</legend><label class="player-name-label" for="player-name">Your name</label><div class="player-name-row"><input id="player-name" maxlength="24" placeholder="YOU" autocomplete="nickname"><button id="random-name" type="button">Random</button></div><div id="character-grid">${SKINS.slice(0, 3).map((skin, i) => `<button type="button" class="character-card" data-skin="${i}" aria-pressed="${i === 0}"><img src="/characters/${i}.png" alt=""><strong>${skin.name}</strong></button>`).join("")}</div></fieldset>
+        <fieldset><legend>Map</legend><div id="inline-maps">${renderArenaCards()}</div></fieldset>
+      </div>
       <div class="ep-title-actions">
         <button id="open-picker-btn" type="button" class="ep-btn ep-btn-primary ep-play-btn">Play</button>
         <button id="open-howto-btn" type="button" class="ep-link-btn">How to Play</button>
@@ -110,7 +108,7 @@ root.innerHTML = `
         <button id="close-picker-btn" type="button" class="ep-icon-btn" aria-label="Close arena picker">×</button>
       </div>
       <div id="picker-grid" class="picker-grid" role="group" aria-label="Playable arenas">
-        ${renderArenaCards()}
+
       </div>
       <div class="ep-picker-actions">
         <button id="start-practice-btn" type="button" class="ep-btn ep-btn-primary">Start Practice</button>
@@ -150,7 +148,7 @@ root.innerHTML = `
         </li>
       </ol>
       <div class="ep-picker-actions">
-        <button id="howto-play-btn" type="button" class="ep-btn ep-btn-primary">Pick Arena</button>
+        <button id="howto-play-btn" type="button" class="ep-btn ep-btn-primary">Play</button>
       </div>
     </div>
   </div>
@@ -316,23 +314,32 @@ const publicState = root.querySelector<HTMLPreElement>("#public-arena")!;
 
 // ───────────── Hero scene + fallback management ─────────────
 let heroRenderer: ArenaView | null = null;
+let heroFade = 0;
 
 function shouldUseHeroFallback(): boolean {
   const reducedMotion =
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const compactMobile = window.innerWidth <= 640;
-  return reducedMotion || compactMobile;
+  return reducedMotion;
 }
 
 function showHeroFallback(mapId: ArenaMapId): void {
+  cancelAnimationFrame(heroFade);
   heroRenderer?.dispose();
   heroRenderer = null;
   heroStage.hidden = true;
   heroFallback.src = getArenaMap(mapId).fallbackImage;
   heroFallback.alt = `${getArenaMap(mapId).name} voxel arena scene`;
   heroFallback.hidden = false;
+  heroFallback.style.opacity = "1";
   heroBackdrop.dataset.mode = "fallback";
+}
+
+function fadeHeroPoster(): void {
+  cancelAnimationFrame(heroFade);
+  heroFade = requestAnimationFrame(() => {
+    heroFallback.style.opacity = "0";
+  });
 }
 
 function mountHeroScene(): void {
@@ -354,10 +361,16 @@ function mountHeroScene(): void {
     return;
   }
 
-  heroFallback.hidden = true;
+  if (heroRenderer && !shouldUseHeroFallback()) {
+    heroFallback.src = heroRenderer.captureDataUrl();
+    heroFallback.hidden = false;
+    heroFallback.style.opacity = "1";
+  }
   heroStage.hidden = false;
   if (heroRenderer) {
     heroRenderer.setMap(map.id);
+    heroRenderer.render(new PracticeMatch(map.id).getAuthorizedView(), { ownSkin: selectedSkin, ownName: playerName });
+    fadeHeroPoster();
     heroBackdrop.dataset.mode = "webgl";
     return;
   }
@@ -369,11 +382,15 @@ function mountHeroScene(): void {
       reducedMotion: false,
       showObjective: false,
     });
+    heroRenderer.render(new PracticeMatch(map.id).getAuthorizedView(), { ownSkin: selectedSkin, ownName: playerName });
+    fadeHeroPoster();
     heroBackdrop.dataset.mode = "webgl";
   } catch {
     showHeroFallback(map.id);
   }
 }
+
+window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => mountHeroScene());
 
 window.addEventListener("resize", () => {
   if (activeScreen === "title") {
@@ -414,7 +431,7 @@ function setSelectedMap(mapId: ArenaMapId): void {
   practiceMapBadge.textContent = map.name;
   mpMapBadge.textContent = map.name;
 
-  for (const card of pickerGrid.querySelectorAll<HTMLButtonElement>(".picker-card")) {
+  for (const card of root!.querySelectorAll<HTMLButtonElement>(".picker-card")) {
     const isSel = card.dataset.mapId === selectedMapId;
     card.classList.toggle("is-selected", isSel);
     card.setAttribute("aria-pressed", String(isSel));
@@ -445,6 +462,7 @@ function showScreen(screen: AppScreen): void {
 
 // ───────────── Picker & How-to-Play Overlays ─────────────
 function openPicker(): void {
+  pickerGrid.innerHTML = renderArenaCards();
   howtoOverlay.hidden = true;
   pickerOverlay.hidden = false;
   if (!sfx.muted) sfx.click();
@@ -456,7 +474,7 @@ function openHowto(): void {
   if (!sfx.muted) sfx.click();
 }
 
-root.querySelector<HTMLButtonElement>("#open-picker-btn")!.addEventListener("click", openPicker);
+root.querySelector<HTMLButtonElement>("#open-picker-btn")!.addEventListener("click", () => startPractice(selectedMapId));
 root.querySelector<HTMLButtonElement>("#open-howto-btn")!.addEventListener("click", openHowto);
 root.querySelector<HTMLButtonElement>("#close-picker-btn")!.addEventListener("click", () => {
   pickerOverlay.hidden = true;
@@ -464,7 +482,7 @@ root.querySelector<HTMLButtonElement>("#close-picker-btn")!.addEventListener("cl
 root.querySelector<HTMLButtonElement>("#close-howto-btn")!.addEventListener("click", () => {
   howtoOverlay.hidden = true;
 });
-root.querySelector<HTMLButtonElement>("#howto-play-btn")!.addEventListener("click", openPicker);
+root.querySelector<HTMLButtonElement>("#howto-play-btn")!.addEventListener("click", () => startPractice(selectedMapId));
 root.querySelector<HTMLButtonElement>("#practice-howto-btn")!.addEventListener("click", openHowto);
 
 pickerOverlay.addEventListener("click", (e) => {
@@ -474,11 +492,31 @@ howtoOverlay.addEventListener("click", (e) => {
   if (e.target === howtoOverlay) howtoOverlay.hidden = true;
 });
 
-pickerGrid.addEventListener("click", (e) => {
+root.addEventListener("click", (e) => {
   const card = (e.target as HTMLElement).closest<HTMLButtonElement>(".picker-card");
   if (!card?.dataset.mapId) return;
   setSelectedMap(card.dataset.mapId as ArenaMapId);
   if (!sfx.muted) sfx.click();
+});
+
+root.querySelector("#character-grid")!.addEventListener("click", (e) => {
+  const card = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-skin]");
+  if (!card) return;
+  selectedSkin = Number(card.dataset.skin);
+  for (const button of root!.querySelectorAll<HTMLElement>("button[data-skin]")) button.setAttribute("aria-pressed", String(Number(button.dataset.skin) === selectedSkin));
+  mountHeroScene();
+});
+
+const nameInput = root.querySelector<HTMLInputElement>("#player-name")!;
+nameInput.addEventListener("input", () => {
+  playerName = nameInput.value.trim().slice(0, 24) || "YOU";
+  mountHeroScene();
+});
+root.querySelector("#random-name")!.addEventListener("click", () => {
+  const names = ["Ember Fox", "Frost Owl", "Moss Knight", "Copper Comet", "Amber Wolf", "Snow Sparrow"];
+  const choices = names.filter(name => name !== nameInput.value);
+  nameInput.value = choices[Math.floor(Math.random() * choices.length)];
+  nameInput.dispatchEvent(new Event("input"));
 });
 
 // ───────────── Practice Mode Controller ─────────────
@@ -528,6 +566,7 @@ function startPractice(mapId: ArenaMapId): void {
 
   const map = getArenaMap(selectedMapId);
   practiceStage.dataset.mapId = map.id;
+  practiceStage.dataset.skin = String(selectedSkin);
   practiceMatch = new PracticeMatch(map.id);
   practiceRenderer = createArenaRenderer(practiceStage, {
     mapId: map.id,
@@ -537,7 +576,7 @@ function startPractice(mapId: ArenaMapId): void {
   practiceStage.dataset.renderer = practiceRenderer.isFallback ? "2d-fallback" : "webgl";
 
   const initialView = practiceMatch.getAuthorizedView();
-  practiceRenderer.render(initialView, { ownFacing: practiceMatch.currentFacing });
+  practiceRenderer.render(initialView, { ownFacing: practiceMatch.currentFacing, ownSkin: selectedSkin, ownName: playerName });
   renderPracticeHud(
     1,
     initialView.own.x,
@@ -553,7 +592,7 @@ function handlePracticeAction(action: TacticalAction): void {
   if (practiceMatch.currentOutcome !== "ongoing") return;
 
   const result = practiceMatch.step(action);
-  practiceRenderer.render(result.view, { ownFacing: result.ownFacing });
+  practiceRenderer.render(result.view, { ownFacing: result.ownFacing, ownSkin: selectedSkin, ownName: playerName });
   renderPracticeHud(
     result.round,
     result.view.own.x,
@@ -640,7 +679,7 @@ root.querySelector<HTMLButtonElement>("#rematch-btn")!.addEventListener("click",
   }
   practiceRoundEnd.hidden = true;
   const initialView = practiceMatch.reset();
-  practiceRenderer.render(initialView, { ownFacing: practiceMatch.currentFacing });
+  practiceRenderer.render(initialView, { ownFacing: practiceMatch.currentFacing, ownSkin: selectedSkin, ownName: playerName });
   const map = getArenaMap(selectedMapId);
   renderPracticeHud(
     1,
@@ -652,7 +691,7 @@ root.querySelector<HTMLButtonElement>("#rematch-btn")!.addEventListener("click",
   if (!sfx.muted) sfx.beep(false);
 });
 
-root.querySelector<HTMLButtonElement>("#switch-arena-btn")!.addEventListener("click", openPicker);
+root.querySelector<HTMLButtonElement>("#switch-arena-btn")!.addEventListener("click", () => showScreen("title"));
 root.querySelector<HTMLButtonElement>("#practice-back-btn")!.addEventListener("click", () => {
   showScreen("title");
 });

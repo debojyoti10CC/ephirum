@@ -4,6 +4,7 @@ import { makeTexture, px } from "./textures";
 import {
   DEFAULT_MAP_ID,
   getArenaMap,
+  heroSpawnForMap,
   type ArenaMapDefinition,
   type ArenaMapId,
   type GridCoord,
@@ -31,6 +32,8 @@ export interface ArenaViewOptions {
 
 export interface ArenaRenderHints {
   ownFacing?: number;
+  ownSkin?: number;
+  ownName?: string;
 }
 
 export interface ArenaRendererHandle {
@@ -56,9 +59,9 @@ function getCappedPixelRatio(): number {
   return Number.isFinite(raw) && raw > 0 ? Math.min(raw, MAX_PIXEL_RATIO) : 1;
 }
 
-function createCharacter(seat: number, isOwn: boolean): Character {
-  const skin = seat % MAX_SEATS;
-  const label = isOwn ? "YOU" : `P${seat + 1}`;
+function createCharacter(seat: number, isOwn: boolean, selectedSkin?: number, ownName = "YOU"): Character {
+  const skin = selectedSkin ?? seat % MAX_SEATS;
+  const label = isOwn ? ownName : `P${seat + 1}`;
   const tagColor = isOwn ? "#ffd37a" : "#ff8a8a";
   const character = new Character(skin, label, tagColor);
   character.setRing(isOwn ? COLOR_RING_OWN : COLOR_RING_OPPONENT);
@@ -201,6 +204,7 @@ export class ArenaView implements ArenaRendererHandle {
 
   private resizeObserver: ResizeObserver | null = null;
   private ownCharacter: Character | null = null;
+  private ownName = "YOU";
   private readonly opponents = new Map<number, Character>();
   private width = 0;
   private height = 0;
@@ -385,20 +389,29 @@ export class ArenaView implements ArenaRendererHandle {
       }
       this.resetTileColors();
     } else {
-      const ownSkin = view.seat % MAX_SEATS;
-      if (this.ownCharacter && this.ownCharacter.skin !== ownSkin) {
+      const ownSkin = hints?.ownSkin !== undefined && Number.isInteger(hints.ownSkin) && hints.ownSkin >= 0 && hints.ownSkin < 3 ? hints.ownSkin : view.seat % MAX_SEATS;
+      const ownName = hints?.ownName?.trim().slice(0, 24) || "YOU";
+      this.canvas.dataset.name = ownName;
+      this.canvas.dataset.skin = String(ownSkin);
+      if (this.ownCharacter && (this.ownCharacter.skin !== ownSkin || this.ownName !== ownName)) {
         disposeCharacter(this.ownCharacter);
         this.ownCharacter = null;
       }
       if (!this.ownCharacter) {
-        this.ownCharacter = createCharacter(view.seat, true);
+        this.ownCharacter = createCharacter(view.seat, true, ownSkin, ownName);
+        this.ownName = ownName;
         this.charactersGroup.add(this.ownCharacter.root);
       }
       const facing =
         hints?.ownFacing !== undefined && Number.isInteger(hints.ownFacing)
           ? hints.ownFacing
           : FACING_CAMERA;
-      this.ownCharacter.place(view.own.x, view.own.y, facing);
+      const spawn = this.mode === "hero" ? heroSpawnForMap(this.map) : view.own;
+      this.ownCharacter.place(spawn.x, spawn.y, facing);
+      this.ownCharacter.root.scale.setScalar(1);
+      if (this.mode === "hero") this.camera.lookAt(spawn.x, 0.8, spawn.y);
+      this.canvas.dataset.avatarX = String(spawn.x);
+      this.canvas.dataset.avatarY = String(spawn.y);
       occupied.add(`${view.own.x},${view.own.y}`);
       this.highlightSightRange(view.own.x, view.own.y);
     }
@@ -773,7 +786,9 @@ export class ArenaView implements ArenaRendererHandle {
       if (this.disposed) return;
       const elapsed = (now - this.animStart) / 1000;
       if (this.camera instanceof THREE.PerspectiveCamera) {
-        const spec = this.map.previewCamera;
+        const cameraSpec = this.map.previewCamera;
+        const avatar = this.ownCharacter?.root.position;
+        const spec = {...cameraSpec, target: avatar ? [avatar.x, 0.8, avatar.z] : cameraSpec.target};
         const baseAngle = Math.atan2(
           spec.position[2] - spec.target[2],
           spec.position[0] - spec.target[0],
