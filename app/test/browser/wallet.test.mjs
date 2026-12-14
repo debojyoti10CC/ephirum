@@ -45,8 +45,7 @@ async function walletPage(chain = "0xaa36a7") {
 }
 
 async function openMultiplayer(page) {
-  await page.locator("#open-picker-btn").click();
-  await page.locator("#enter-multiplayer-btn").click();
+  await page.goto(`${base}/#arena=1`);
 }
 
 test("missing wallet is explained without enabling transactions", async () => {

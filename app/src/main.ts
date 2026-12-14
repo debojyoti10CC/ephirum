@@ -1,4 +1,6 @@
 import "./ui/style.css";
+import { mountAppearancePicker } from "./ui/appearance-picker";
+import { readAppearance } from "./game/appearance";
 import { arenaIdFromInvite, createArenaInvite, parseArenaId } from "./lib/zama/invite";
 import { mountEscrowPanel } from "./ui/escrow-panel";
 import { WalletSession, SEPOLIA_CHAIN_ID } from "./lib/zama/wallet-session";
@@ -13,11 +15,19 @@ import {
   mapIdFromSearch,
   type ArenaMapId,
 } from "./game/maps";
-import { ArenaView, type ArenaRendererHandle } from "./game/arena-view";
-import { createArenaRenderer } from "./game/fallback-board";
-import { PracticeMatch, type TacticalAction } from "./game/practice-match";
+import {
+  DEFAULT_PRACTICE_MAP_ID,
+  PRACTICE_MAPS,
+  getPracticeMap,
+  practiceMapFromSearch,
+  type PracticeMapSlug,
+} from "./lib/map";
+import { ArenaScene, createPracticeScene, type PracticeSceneHandle } from "./game/scene";
+import { OfflineArenaEngine, createSeededRng } from "./game/nightfall-rules";
+import { BOT_NAMES, PracticeBot } from "./game/bot";
+import { OfflineSession } from "./game/session";
+import { SKINS } from "./game/character";
 import { sfx } from "./game/sfx";
-import { planningShortcut } from "./ui/planning-shortcuts";
 
 type AppScreen = "title" | "practice" | "multiplayer";
 
@@ -25,19 +35,23 @@ document.body.classList.add("ephirum-shell");
 const root = document.querySelector<HTMLDivElement>("#app");
 if (!root) throw new Error("Missing application root");
 
-// Initial map selection from ?map=<id> (public allowlist only) or default Ember Quarry.
-let selectedMapId: ArenaMapId = mapIdFromSearch(window.location.search) ?? DEFAULT_MAP_ID;
+let selectedPracticeMapId: PracticeMapSlug =
+  practiceMapFromSearch(window.location.search) ?? DEFAULT_PRACTICE_MAP_ID;
+let selectedSepoliaMapId: ArenaMapId = mapIdFromSearch(window.location.search) ?? DEFAULT_MAP_ID;
+let selectedSkin = readAppearance().base ?? 0;
+let playerName = readAppearance().name ?? "YOU";
 let activeScreen: AppScreen = "title";
 
-const LOGO_MARK = `<img class="brand-mark" src="/ephirum-logo.png" width="52" height="52" alt="" />`;
+const LOGO_SVG = `<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="logo-cutout" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 -1 0 1"/><feComposite in2="SourceAlpha" operator="in"/></filter></svg><img class="brand-mark" style="filter:url(#logo-cutout)" src="/ephirum-logo.png" width="64" height="64" alt="Ephirum">`;
 
-function renderArenaCards(): string {
-  return ARENA_MAPS.map((m) => {
-    const selected = m.id === selectedMapId;
+function renderPracticeCards(): string {
+  return PRACTICE_MAPS.map((m) => {
+    const selected = m.id === selectedPracticeMapId;
     return `
       <button
         type="button"
         class="picker-card${selected ? " is-selected" : ""}"
+        data-practice-map-id="${m.id}"
         data-map-id="${m.id}"
         aria-pressed="${selected ? "true" : "false"}"
       >
@@ -52,21 +66,49 @@ function renderArenaCards(): string {
         </div>
         <div class="picker-meta">
           <strong class="picker-name">${m.name}</strong>
-          <span class="picker-diff">${m.difference}</span>
+          <span class="picker-diff">${m.blurb}</span>
         </div>
       </button>`;
   }).join("");
 }
 
+function renderSepoliaCards(): string {
+  return ARENA_MAPS.slice(0, 2)
+    .map((m) => {
+      const selected = m.id === selectedSepoliaMapId;
+      return `
+      <button
+        type="button"
+        class="picker-card${selected ? " is-selected" : ""}"
+        data-sepolia-map-id="${m.id}"
+        aria-pressed="${selected ? "true" : "false"}"
+      >
+        <div class="picker-thumb-wrap">
+          <img
+            class="picker-thumb"
+            src="${m.fallbackImage}"
+            alt="${m.name} Sepolia voxel arena preview"
+            loading="eager"
+          />
+          <span class="picker-badge" ${selected ? "" : "hidden"}>SELECTED</span>
+        </div>
+        <div class="picker-meta">
+          <strong class="picker-name">${m.name}</strong>
+          <span class="picker-diff">${m.difference}</span>
+        </div>
+      </button>`;
+    })
+    .join("");
+}
+
 root.innerHTML = `
-  <div id="hero-backdrop" class="hero-backdrop" data-map-id="${selectedMapId}">
+  <div id="hero-backdrop" class="hero-backdrop" data-map-id="${selectedPracticeMapId}">
     <div id="hero-stage" class="hero-stage" aria-hidden="true"></div>
     <img
       id="hero-fallback"
       class="hero-fallback"
-      src="${getArenaMap(selectedMapId).fallbackImage}"
-      alt="${getArenaMap(selectedMapId).name} voxel arena scene"
-      hidden
+      src="${getPracticeMap(selectedPracticeMapId).fallbackImage}"
+      alt="${getPracticeMap(selectedPracticeMapId).name} voxel arena scene"
     />
     <div class="hero-vignette" aria-hidden="true"></div>
   </div>
@@ -83,129 +125,83 @@ root.innerHTML = `
 
     <div class="ep-title-center">
       <div class="ep-brand-lockup">
-        ${LOGO_MARK}
+        ${LOGO_SVG}
         <h1 class="ep-logo-text">EPHIRUM</h1>
       </div>
-      <p class="ep-tagline">Outmaneuver five rivals in simultaneous hidden-move voxel combat.</p>
+      <p class="ep-tagline">Fog-of-war voxel arena combat — practice offline against blind-vision bots or join Sepolia FHE matches.</p>
+      <div class="title-choices">
+        <fieldset id="landing-appearance" aria-labelledby="appearance-title"></fieldset>
+        <fieldset><legend>Map</legend><div id="inline-maps">${renderPracticeCards()}</div></fieldset>
+      </div>
       <div class="ep-title-actions">
-        <button id="open-picker-btn" type="button" class="ep-btn ep-btn-primary ep-play-btn">Play</button>
-        <button id="open-howto-btn" type="button" class="ep-link-btn">How to Play</button>
+        <button id="open-picker-btn" type="button" class="ep-btn ep-btn-primary ep-play-btn">Offline Practice</button>
+        <div class="ep-title-subactions">
+          <button id="open-howto-btn" type="button" class="ep-link-btn">How to Play</button>
+          <button id="open-sepolia-btn" type="button" class="ep-link-btn">Sepolia FHE Match</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 2. COMPACT ARENA PICKER -->
+  <!-- 2. SEPOLIA ARENA PICKER -->
   <div id="picker-overlay" class="ep-overlay" role="dialog" aria-modal="true" aria-labelledby="picker-title" hidden>
     <div class="ep-dialog ep-picker-dialog">
       <div class="ep-dialog-head">
-        <h2 id="picker-title">Choose Arena</h2>
+        <h2 id="picker-title">Choose Sepolia Arena</h2>
         <button id="close-picker-btn" type="button" class="ep-icon-btn" aria-label="Close arena picker">×</button>
       </div>
-      <div id="picker-grid" class="picker-grid" role="group" aria-label="Playable arenas">
-        ${renderArenaCards()}
-      </div>
+      <div id="picker-grid" class="picker-grid" role="group" aria-label="Playable Sepolia arenas"></div>
       <div class="ep-picker-actions">
-        <button id="start-practice-btn" type="button" class="ep-btn ep-btn-primary">Start Practice</button>
+        <button id="start-practice-btn" type="button" class="ep-btn ep-btn-primary">Offline Practice</button>
         <button id="enter-multiplayer-btn" type="button" class="ep-btn ep-btn-secondary">Join Sepolia Match</button>
       </div>
     </div>
   </div>
 
-  <!-- 3. HOW TO PLAY (3 STEPS, ACTUAL CONTROLS) -->
+  <!-- 3. HOW TO PLAY -->
   <div id="howto-overlay" class="ep-overlay" role="dialog" aria-modal="true" aria-labelledby="howto-title" hidden>
     <div class="ep-dialog ep-howto-dialog">
       <div class="ep-dialog-head">
-        <h2 id="howto-title">How to Play</h2>
+        <h2 id="howto-title">How to Play · Offline Practice</h2>
         <button id="close-howto-btn" type="button" class="ep-icon-btn" aria-label="Close how to play">×</button>
       </div>
       <ol class="ep-howto-steps">
         <li>
           <span class="ep-step-num">1</span>
           <div>
-            <strong>Move one tile each round</strong>
-            <p>Press <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys (or tap the D-pad). Rock walls and arena edges hold your position.</p>
+            <strong>Roam the 24×24 arena</strong>
+            <p>Move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrow keys, touch D-pad, or click/tap any tile. Trees, stone walls, and water/lava block movement.</p>
           </div>
         </li>
         <li>
           <span class="ep-step-num">2</span>
           <div>
-            <strong>Strike or hold your ground</strong>
-            <p>Press <kbd>F</kbd> to melee every rival within 1 tile after moves resolve, or <kbd>Space</kbd> to wait.</p>
+            <strong>Melee, bow, chests &amp; powers</strong>
+            <p>Press <kbd>Space</kbd> to strike in melee (or auto-shoot a lined-up rival), <kbd>F</kbd> for bow, and <kbd>E</kbd> to use looted powers (Ender Pearl blink, Cloak, Flare).</p>
           </div>
         </li>
         <li>
           <span class="ep-step-num">3</span>
           <div>
-            <strong>Hunt through the fog</strong>
-            <p>Only rivals within 2 tiles are visible. Reach the arena beacon or outlast all five rivals to win.</p>
+            <strong>Survive the fog &amp; shrinking border</strong>
+            <p>Tall grass and walls block sight; red compass arcs warn of unseen footsteps within 8 tiles. Offline Practice runs locally against vision-isolated bots (not live FHE).</p>
           </div>
         </li>
       </ol>
       <div class="ep-picker-actions">
-        <button id="howto-play-btn" type="button" class="ep-btn ep-btn-primary">Pick Arena</button>
+        <button id="howto-play-btn" type="button" class="ep-btn ep-btn-primary">Start Offline Practice</button>
+        <button id="howto-sepolia-btn" type="button" class="ep-btn ep-btn-secondary">Sepolia FHE Match</button>
       </div>
     </div>
   </div>
 
-  <!-- 4. PLAYABLE PRACTICE MATCH SCREEN -->
-  <section id="practice-screen" class="ep-match-screen" aria-label="Practice match" hidden>
-    <header class="ep-hud-bar">
-      <div class="ep-hud-left">
-        <button id="practice-back-btn" type="button" class="ep-btn ep-btn-ghost ep-btn-sm">Title</button>
-        <span id="practice-map-badge" class="ep-pill ep-pill-accent">Ember Quarry</span>
-        <span class="ep-pill">Offline Practice</span>
-      </div>
-      <div class="ep-hud-right">
-        <span id="practice-pos-pill" class="ep-pill">Pos (0,6)</span>
-        <span id="practice-round-pill" class="ep-pill">Round 1</span>
-        <span id="practice-hp-pill" class="ep-pill ep-pill-hp">HP 3/3</span>
-        <button id="practice-sound-btn" type="button" class="ep-btn ep-btn-ghost ep-btn-sm" aria-pressed="true">Muted</button>
-      </div>
-    </header>
-
-    <div class="ep-practice-layout">
-      <div class="ep-board-shell">
-        <div id="practice-stage" class="ep-practice-stage" data-map-id="${selectedMapId}"></div>
-        <div id="practice-round-end" class="ep-round-end" role="status" aria-live="polite" hidden>
-          <div class="ep-round-end-card">
-            <h2 id="practice-end-title">Victory</h2>
-            <p id="practice-end-summary"></p>
-            <div id="practice-end-reveal" class="ep-end-reveal"></div>
-            <div class="ep-picker-actions">
-              <button id="rematch-btn" type="button" class="ep-btn ep-btn-primary">Rematch</button>
-              <button id="switch-arena-btn" type="button" class="ep-btn ep-btn-secondary">Switch Arena</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="ep-practice-controls">
-        <p id="practice-status" class="ep-status-bar" role="status" aria-live="polite">
-          Move with WASD/Arrows, Melee with F, or Wait with Space.
-        </p>
-        <p id="practice-objective-line" class="ep-objective-line"></p>
-        <div class="ep-tactical-pad" role="group" aria-label="Tactical controls">
-          <div class="ep-dpad">
-            <span class="ep-dpad-spacer"></span>
-            <button type="button" class="ep-pad-btn" data-practice-action="1" aria-label="Move North">↑ N</button>
-            <span class="ep-dpad-spacer"></span>
-            <button type="button" class="ep-pad-btn" data-practice-action="4" aria-label="Move West">← W</button>
-            <button type="button" class="ep-pad-btn ep-pad-wait" data-practice-action="0" aria-label="Wait">Wait</button>
-            <button type="button" class="ep-pad-btn" data-practice-action="2" aria-label="Move East">E →</button>
-            <span class="ep-dpad-spacer"></span>
-            <button type="button" class="ep-pad-btn" data-practice-action="3" aria-label="Move South">↓ S</button>
-            <span class="ep-dpad-spacer"></span>
-          </div>
-          <div class="ep-action-col">
-            <button type="button" class="ep-btn ep-btn-primary ep-melee-btn" data-practice-action="5">Melee (F)</button>
-            <button type="button" class="ep-btn ep-btn-ghost ep-btn-sm" id="practice-howto-btn">Controls</button>
-          </div>
-        </div>
-      </div>
-    </div>
+  <!-- 4. FULL-SCREEN OFFLINE PRACTICE MATCH SCREEN -->
+  <section id="practice-screen" class="ep-match-screen" aria-label="Offline Practice match" hidden>
+    <div id="practice-stage" class="ep-practice-stage" data-map-id="${selectedPracticeMapId}"></div>
+    <div id="practice-ui" class="ep-practice-ui"></div>
   </section>
 
-  <!-- 5. EXISTING SEPOLIA MULTIPLAYER GAME SCREEN -->
+  <!-- 5. EXISTING SEPOLIA MULTIPLAYER GAME SCREEN (UNCHANGED) -->
   <section id="multiplayer-screen" class="ep-mp-screen" aria-label="Sepolia multiplayer match" hidden>
     <main class="ep-mp-main">
       <header class="ep-mp-header">
@@ -219,7 +215,7 @@ root.innerHTML = `
 
       <div class="ep-mp-intro">
         <div class="ep-brand-inline">
-          ${LOGO_MARK}
+          ${LOGO_SVG}
           <h2>Ephirum — Sepolia Multiplayer</h2>
         </div>
         <p>Six-player simultaneous-turn fog-of-war arena on Ethereum Sepolia using Zama FHE encryption and ERC-7984 test tokens.</p>
@@ -247,7 +243,7 @@ root.innerHTML = `
         <p id="invite-status" role="status">Share this public arena-only link so another player loads the same arena.</p>
         <pre id="public-arena" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite">No public arena loaded.</pre>
         <p id="view-status" role="status" aria-live="polite">No deployment configured.</p>
-        <div id="arena-view" class="ep-mp-arena-view" data-map-id="${selectedMapId}"></div>
+        <div id="arena-view" class="ep-mp-arena-view" data-map-id="${selectedSepoliaMapId}"></div>
       </section>
 
       <section id="escrow-panel" class="ep-mp-card" aria-label="Test-token transactions"></section>
@@ -278,18 +274,8 @@ const pickerGrid = root.querySelector<HTMLDivElement>("#picker-grid")!;
 const howtoOverlay = root.querySelector<HTMLDivElement>("#howto-overlay")!;
 const practiceScreen = root.querySelector<HTMLElement>("#practice-screen")!;
 const practiceStage = root.querySelector<HTMLDivElement>("#practice-stage")!;
-const practiceMapBadge = root.querySelector<HTMLSpanElement>("#practice-map-badge")!;
-const practicePosPill = root.querySelector<HTMLSpanElement>("#practice-pos-pill")!;
-const practiceRoundPill = root.querySelector<HTMLSpanElement>("#practice-round-pill")!;
-const practiceHpPill = root.querySelector<HTMLSpanElement>("#practice-hp-pill")!;
-const practiceStatus = root.querySelector<HTMLParagraphElement>("#practice-status")!;
-const practiceObjectiveLine = root.querySelector<HTMLParagraphElement>("#practice-objective-line")!;
-const practiceRoundEnd = root.querySelector<HTMLDivElement>("#practice-round-end")!;
-const practiceEndTitle = root.querySelector<HTMLHeadingElement>("#practice-end-title")!;
-const practiceEndSummary = root.querySelector<HTMLParagraphElement>("#practice-end-summary")!;
-const practiceEndReveal = root.querySelector<HTMLDivElement>("#practice-end-reveal")!;
+const practiceUi = root.querySelector<HTMLDivElement>("#practice-ui")!;
 const soundToggle = root.querySelector<HTMLButtonElement>("#sound-toggle")!;
-const practiceSoundBtn = root.querySelector<HTMLButtonElement>("#practice-sound-btn")!;
 
 const mpScreen = root.querySelector<HTMLElement>("#multiplayer-screen")!;
 const mpMapBadge = root.querySelector<HTMLSpanElement>("#mp-map-badge")!;
@@ -307,35 +293,45 @@ const refreshPublic = root.querySelector<HTMLButtonElement>("#refresh-public")!;
 const publicState = root.querySelector<HTMLPreElement>("#public-arena")!;
 
 // ───────────── Hero scene + fallback management ─────────────
-let heroRenderer: ArenaView | null = null;
+let heroScene: ArenaScene | null = null;
+let heroFade = 0;
 
 function shouldUseHeroFallback(): boolean {
-  const reducedMotion =
+  return (
     typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const compactMobile = window.innerWidth <= 640;
-  return reducedMotion || compactMobile;
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }
 
-function showHeroFallback(mapId: ArenaMapId): void {
-  heroRenderer?.dispose();
-  heroRenderer = null;
+function showHeroFallback(mapId: PracticeMapSlug): void {
+  cancelAnimationFrame(heroFade);
+  heroScene?.dispose();
+  heroScene = null;
+  const map = getPracticeMap(mapId);
   heroStage.hidden = true;
-  heroFallback.src = getArenaMap(mapId).fallbackImage;
-  heroFallback.alt = `${getArenaMap(mapId).name} voxel arena scene`;
+  heroFallback.src = map.fallbackImage;
+  heroFallback.alt = `${map.name} voxel arena scene`;
   heroFallback.hidden = false;
+  heroFallback.style.opacity = "1";
   heroBackdrop.dataset.mode = "fallback";
 }
 
+function fadeHeroPoster(): void {
+  cancelAnimationFrame(heroFade);
+  heroFade = requestAnimationFrame(() => {
+    heroFallback.style.opacity = "0";
+  });
+}
+
 function mountHeroScene(): void {
-  const map = getArenaMap(selectedMapId);
+  const map = getPracticeMap(selectedPracticeMapId);
   heroBackdrop.dataset.mapId = map.id;
   heroFallback.src = map.fallbackImage;
   heroFallback.alt = `${map.name} voxel arena scene`;
 
   if (activeScreen !== "title") {
-    heroRenderer?.dispose();
-    heroRenderer = null;
+    heroScene?.dispose();
+    heroScene = null;
     heroBackdrop.hidden = true;
     return;
   }
@@ -346,32 +342,35 @@ function mountHeroScene(): void {
     return;
   }
 
-  heroFallback.hidden = true;
-  heroStage.hidden = false;
-  if (heroRenderer) {
-    heroRenderer.setMap(map.id);
+  if (heroScene) {
+    heroFallback.src = heroScene.captureDataUrl();
+    heroFallback.hidden = false;
+    heroFallback.style.opacity = "1";
+    heroStage.hidden = false;
+    heroScene.stageHero(map.index, selectedSkin, playerName);
+    fadeHeroPoster();
     heroBackdrop.dataset.mode = "webgl";
     return;
   }
 
+  heroStage.hidden = false;
   try {
-    heroRenderer = new ArenaView(heroStage, {
-      mapId: map.id,
-      mode: "hero",
-      reducedMotion: false,
-      showObjective: false,
-    });
+    heroScene = new ArenaScene(heroStage, { initialMap: map.index });
+    heroScene.stageHero(map.index, selectedSkin, playerName);
+    fadeHeroPoster();
     heroBackdrop.dataset.mode = "webgl";
   } catch {
     showHeroFallback(map.id);
   }
 }
 
+window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => mountHeroScene());
+
 window.addEventListener("resize", () => {
   if (activeScreen === "title") {
     const wantFallback = shouldUseHeroFallback();
-    if (wantFallback && heroRenderer) showHeroFallback(selectedMapId);
-    else if (!wantFallback && !heroRenderer && heroBackdrop.dataset.mode !== "webgl") {
+    if (wantFallback && heroScene) showHeroFallback(selectedPracticeMapId);
+    else if (!wantFallback && !heroScene && heroBackdrop.dataset.mode !== "webgl") {
       mountHeroScene();
     }
   }
@@ -382,8 +381,6 @@ function syncSoundButtons(): void {
   const isMuted = sfx.muted;
   soundToggle.textContent = isMuted ? "Sound: Off" : "Sound: On";
   soundToggle.setAttribute("aria-pressed", String(isMuted));
-  practiceSoundBtn.textContent = isMuted ? "Muted" : "Sound On";
-  practiceSoundBtn.setAttribute("aria-pressed", String(isMuted));
 }
 
 function toggleSound(): void {
@@ -393,21 +390,17 @@ function toggleSound(): void {
 }
 
 soundToggle.addEventListener("click", toggleSound);
-practiceSoundBtn.addEventListener("click", toggleSound);
 syncSoundButtons();
 
 // ───────────── Map Selection & Screen Switching ─────────────
-function setSelectedMap(mapId: ArenaMapId): void {
-  selectedMapId = getArenaMap(mapId).id;
-  const map = getArenaMap(selectedMapId);
+function setSelectedPracticeMap(mapId: PracticeMapSlug): void {
+  const map = getPracticeMap(mapId);
+  selectedPracticeMapId = map.id;
   heroBackdrop.dataset.mapId = map.id;
-  if (activeScreen !== "practice") practiceStage.dataset.mapId = map.id;
-  arenaContainer.dataset.mapId = map.id;
-  if (activeScreen !== "practice") practiceMapBadge.textContent = map.name;
-  mpMapBadge.textContent = map.name;
+  practiceStage.dataset.mapId = map.id;
 
-  for (const card of pickerGrid.querySelectorAll<HTMLButtonElement>(".picker-card")) {
-    const isSel = card.dataset.mapId === selectedMapId;
+  for (const card of root!.querySelectorAll<HTMLButtonElement>("[data-practice-map-id]")) {
+    const isSel = card.dataset.practiceMapId === selectedPracticeMapId;
     card.classList.toggle("is-selected", isSel);
     card.setAttribute("aria-pressed", String(isSel));
     const badge = card.querySelector<HTMLElement>(".picker-badge");
@@ -416,6 +409,21 @@ function setSelectedMap(mapId: ArenaMapId): void {
 
   if (activeScreen === "title") {
     mountHeroScene();
+  }
+}
+
+function setSelectedSepoliaMap(mapId: ArenaMapId): void {
+  const map = getArenaMap(mapId);
+  selectedSepoliaMapId = map.id;
+  arenaContainer.dataset.mapId = map.id;
+  mpMapBadge.textContent = map.name;
+
+  for (const card of root!.querySelectorAll<HTMLButtonElement>("[data-sepolia-map-id]")) {
+    const isSel = card.dataset.sepoliaMapId === selectedSepoliaMapId;
+    card.classList.toggle("is-selected", isSel);
+    card.setAttribute("aria-pressed", String(isSel));
+    const badge = card.querySelector<HTMLElement>(".picker-badge");
+    if (badge) badge.hidden = !isSel;
   }
 }
 
@@ -428,6 +436,7 @@ function showScreen(screen: AppScreen): void {
   howtoOverlay.hidden = true;
 
   document.body.classList.toggle("ephirum-client", screen === "multiplayer");
+  document.body.classList.toggle("ephirum-practice", screen === "practice");
 
   if (screen !== "practice") {
     disposePractice();
@@ -437,6 +446,7 @@ function showScreen(screen: AppScreen): void {
 
 // ───────────── Picker & How-to-Play Overlays ─────────────
 function openPicker(): void {
+  pickerGrid.innerHTML = renderSepoliaCards();
   howtoOverlay.hidden = true;
   pickerOverlay.hidden = false;
   if (!sfx.muted) sfx.click();
@@ -448,16 +458,27 @@ function openHowto(): void {
   if (!sfx.muted) sfx.click();
 }
 
-root.querySelector<HTMLButtonElement>("#open-picker-btn")!.addEventListener("click", openPicker);
+root.querySelector<HTMLButtonElement>("#open-picker-btn")!.addEventListener("click", () => {
+  startPractice(selectedPracticeMapId);
+});
 root.querySelector<HTMLButtonElement>("#open-howto-btn")!.addEventListener("click", openHowto);
+root.querySelector<HTMLButtonElement>("#open-sepolia-btn")!.addEventListener("click", () => {
+  showScreen("multiplayer");
+  setSelectedSepoliaMap(selectedSepoliaMapId);
+});
 root.querySelector<HTMLButtonElement>("#close-picker-btn")!.addEventListener("click", () => {
   pickerOverlay.hidden = true;
 });
 root.querySelector<HTMLButtonElement>("#close-howto-btn")!.addEventListener("click", () => {
   howtoOverlay.hidden = true;
 });
-root.querySelector<HTMLButtonElement>("#howto-play-btn")!.addEventListener("click", openPicker);
-root.querySelector<HTMLButtonElement>("#practice-howto-btn")!.addEventListener("click", openHowto);
+root.querySelector<HTMLButtonElement>("#howto-play-btn")!.addEventListener("click", () => {
+  startPractice(selectedPracticeMapId);
+});
+root.querySelector<HTMLButtonElement>("#howto-sepolia-btn")!.addEventListener("click", () => {
+  showScreen("multiplayer");
+  setSelectedSepoliaMap(selectedSepoliaMapId);
+});
 
 pickerOverlay.addEventListener("click", (e) => {
   if (e.target === pickerOverlay) pickerOverlay.hidden = true;
@@ -466,195 +487,134 @@ howtoOverlay.addEventListener("click", (e) => {
   if (e.target === howtoOverlay) howtoOverlay.hidden = true;
 });
 
-pickerGrid.addEventListener("click", (e) => {
-  const card = (e.target as HTMLElement).closest<HTMLButtonElement>(".picker-card");
-  if (!card?.dataset.mapId) return;
-  setSelectedMap(card.dataset.mapId as ArenaMapId);
-  if (!sfx.muted) sfx.click();
+root.addEventListener("click", (e) => {
+  const practiceCard = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-practice-map-id]");
+  if (practiceCard?.dataset.practiceMapId) {
+    setSelectedPracticeMap(practiceCard.dataset.practiceMapId as PracticeMapSlug);
+    if (!sfx.muted) sfx.click();
+    return;
+  }
+  const sepoliaCard = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-sepolia-map-id]");
+  if (sepoliaCard?.dataset.sepoliaMapId) {
+    setSelectedSepoliaMap(sepoliaCard.dataset.sepoliaMapId as ArenaMapId);
+    if (!sfx.muted) sfx.click();
+  }
 });
 
-// ───────────── Practice Mode Controller ─────────────
-let practiceMatch: PracticeMatch | null = null;
-let practiceRenderer: ArenaRendererHandle | null = null;
+mountAppearancePicker(root, () => {
+  const look = readAppearance();
+  selectedSkin = look.base ?? 0;
+  playerName = look.name ?? "YOU";
+  mountHeroScene();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    if (!pickerOverlay.hidden) pickerOverlay.hidden = true;
+    else if (!howtoOverlay.hidden) howtoOverlay.hidden = true;
+  }
+});
+
+// ───────────── Offline Practice Mode Controller ─────────────
+let practiceScene: PracticeSceneHandle | null = null;
+let practiceSession: OfflineSession | null = null;
+
+type DebugWindow = Window & {
+  __ephirumPractice?: {
+    session: OfflineSession;
+    engine: OfflineArenaEngine;
+    scene: PracticeSceneHandle;
+  } | null;
+};
 
 function disposePractice(): void {
-  practiceRenderer?.dispose();
-  practiceRenderer = null;
-  practiceMatch = null;
-  practiceRoundEnd.hidden = true;
-  practiceEndReveal.replaceChildren();
+  practiceSession?.dispose();
+  practiceSession = null;
+  practiceScene?.dispose();
+  practiceScene = null;
+  practiceUi.innerHTML = "";
+  (window as DebugWindow).__ephirumPractice = null;
 }
 
-function renderPracticeHud(
-  round: number,
-  x: number,
-  y: number,
-  hp: number,
-  message: string,
-): void {
-  const map = practiceMatch?.map ?? getArenaMap(selectedMapId);
-  const obj = map.practiceEntry.objective;
-  practiceMapBadge.textContent = map.name;
-  practicePosPill.textContent = `Pos (${x},${y})`;
-  if (round >= 8) {
-    practiceRoundPill.textContent = `Round ${round} · SUDDEN DEATH`;
-    practiceRoundPill.classList.add("ep-pill-hp");
-  } else if (round === 7) {
-    practiceRoundPill.textContent = `Round 7 · SD Next`;
-    practiceRoundPill.classList.remove("ep-pill-hp");
-  } else {
-    practiceRoundPill.textContent = `Round ${round}`;
-    practiceRoundPill.classList.remove("ep-pill-hp");
-  }
-  practiceHpPill.textContent = `HP ${hp}/3`;
-  practiceStatus.textContent = message;
-  practiceObjectiveLine.textContent = `Objective: Reach ${obj.label} (${obj.x}, ${obj.y}) or outlast all 5 rivals. Sudden death (-1 HP/rd) starts Round 8.`;
-}
-
-function startPractice(mapId: ArenaMapId): void {
-  setSelectedMap(mapId);
+function startPractice(mapId: PracticeMapSlug): void {
+  setSelectedPracticeMap(mapId);
   showScreen("practice");
   disposePractice();
   if (document.activeElement instanceof HTMLElement) {
     document.activeElement.blur();
   }
 
-  const map = getArenaMap(selectedMapId);
+  const map = getPracticeMap(selectedPracticeMapId);
   practiceStage.dataset.mapId = map.id;
-  practiceMatch = new PracticeMatch(map.id);
-  practiceRenderer = createArenaRenderer(practiceStage, {
-    mapId: map.id,
-    mode: "tactical",
-    showObjective: true,
+  practiceStage.dataset.skin = String(selectedSkin);
+  practiceStage.dataset.name = playerName;
+
+  practiceScene = createPracticeScene(practiceStage, map.index);
+  practiceScene.setCanvasMeta(selectedSkin, playerName);
+  practiceStage.dataset.renderer = practiceScene.isFallback ? "2d-fallback" : "webgl";
+
+  const seedParam = new URLSearchParams(window.location.search).get("seed");
+  const numericSeed =
+    seedParam !== null && /^-?\d+$/.test(seedParam)
+      ? Number(seedParam) >>> 0
+      : ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
+  const botRng = createSeededRng(numericSeed ^ 0xa5a5a5a5);
+
+  const playerCount = 4; // 1 human + 3 vision-isolated bots (matching Nightfall quickPlay)
+  const names = [playerName, ...BOT_NAMES.slice(0, playerCount - 1)];
+  const skins = [
+    selectedSkin,
+    (selectedSkin + 1) % SKINS.length,
+    (selectedSkin + 2) % SKINS.length,
+    (selectedSkin + 4) % SKINS.length,
+  ];
+
+  const engine = new OfflineArenaEngine({
+    mapId: map.index,
+    playerCount,
+    names,
+    skins,
+    seed: numericSeed,
   });
-  practiceStage.dataset.renderer = practiceRenderer.isFallback ? "2d-fallback" : "webgl";
 
-  const initialView = practiceMatch.getAuthorizedView();
-  practiceRenderer.render(initialView, { ownFacing: practiceMatch.currentFacing });
-  renderPracticeHud(
-    1,
-    initialView.own.x,
-    initialView.own.y,
-    initialView.own.hp,
-    `Spawned at (${initialView.own.x}, ${initialView.own.y}) in ${map.name}. Move (WASD/Arrows), Melee (F), or Wait (Space).`,
-  );
-  if (!sfx.muted) sfx.beep(false);
-}
-
-function handlePracticeAction(action: TacticalAction): void {
-  if (activeScreen !== "practice" || !practiceMatch || !practiceRenderer) return;
-  if (practiceMatch.currentOutcome !== "ongoing") return;
-
-  const result = practiceMatch.step(action);
-  practiceRenderer.render(result.view, { ownFacing: result.ownFacing });
-  renderPracticeHud(
-    result.round,
-    result.view.own.x,
-    result.view.own.y,
-    result.view.own.hp,
-    result.message,
-  );
-
-  if (!sfx.muted) {
-    if (result.outcome === "victory-objective" || result.outcome === "victory-elimination") sfx.win();
-    else if (result.outcome === "defeat" || result.outcome === "draw") sfx.death();
-    else if (result.hitTargetCount > 0) sfx.hit();
-    else if (result.tookDamage > 0) sfx.hurt();
-    else if (action === 5) sfx.swing();
-    else sfx.step();
-  }
-
-  if (result.outcome !== "ongoing") {
-    practiceEndTitle.textContent =
-      result.outcome === "victory-objective" || result.outcome === "victory-elimination"
-        ? "Victory"
-        : result.outcome === "draw"
-          ? "Draw"
-          : "Defeated";
-    practiceEndSummary.textContent = result.message;
-    if (result.terminalReveal) {
-      practiceEndReveal.innerHTML =
-        `<p class="ep-reveal-heading">Post-round reveal (positions hidden during play):</p>` +
-        `<div class="ep-reveal-list">${result.terminalReveal
-          .map(
-            (s) =>
-              `<span>${s.seat === 0 ? "YOU" : `P${s.seat + 1}`}: (${s.x},${s.y}) · ${s.hp} HP</span>`,
-          )
-          .join("")}</div>`;
-    } else {
-      practiceEndReveal.innerHTML = "";
-    }
-    practiceRoundEnd.hidden = false;
-  }
-}
-
-for (const btn of root.querySelectorAll<HTMLButtonElement>("[data-practice-action]")) {
-  btn.addEventListener("click", () => {
-    const action = Number(btn.dataset.practiceAction) as TacticalAction;
-    handlePracticeAction(action);
+  const bots = Array.from({ length: playerCount - 1 }, (_, idx) => {
+    const slot = idx + 1;
+    return new PracticeBot({
+      slot,
+      mapId: map.index,
+      difficulty: "easy",
+      rng: createSeededRng(Math.floor(botRng() * 0xffffffff)),
+      readVision: () => engine.getVision(slot),
+      submitAct: (action, dir) => engine.act(slot, action, dir),
+    });
   });
+
+  practiceSession = new OfflineSession({
+    scene: practiceScene,
+    engine,
+    slot: 0,
+    ui: practiceUi,
+    bots,
+    onExit: () => showScreen("title"),
+    onPlayAgain: () => startPractice(selectedPracticeMapId),
+    onSoundSync: syncSoundButtons,
+  });
+  practiceSession.start();
+  (window as DebugWindow).__ephirumPractice = {
+    session: practiceSession,
+    engine,
+    scene: practiceScene,
+  };
 }
-
-const PRACTICE_KEY_TO_ACTION: Readonly<Record<string, TacticalAction>> = {
-  wait: 0,
-  north: 1,
-  east: 2,
-  south: 3,
-  west: 4,
-  attack: 5,
-};
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    if (!pickerOverlay.hidden) pickerOverlay.hidden = true;
-    else if (!howtoOverlay.hidden) howtoOverlay.hidden = true;
-    return;
-  }
-  if (activeScreen !== "practice" || !pickerOverlay.hidden || !howtoOverlay.hidden) return;
-  const target = event.target;
-  const editing =
-    target instanceof HTMLElement &&
-    (target.isContentEditable || !!target.closest("input,textarea,select,[role=textbox]"));
-  const shortcut = planningShortcut(event, editing);
-  if (!shortcut) return;
-  if (shortcut === "wait" && target instanceof HTMLElement && target.closest("button,a")) return;
-  event.preventDefault();
-  handlePracticeAction(PRACTICE_KEY_TO_ACTION[shortcut]);
-});
 
 root.querySelector<HTMLButtonElement>("#start-practice-btn")!.addEventListener("click", () => {
-  startPractice(selectedMapId);
+  startPractice(selectedPracticeMapId);
 });
 
-root.querySelector<HTMLButtonElement>("#rematch-btn")!.addEventListener("click", () => {
-  if (!practiceMatch || !practiceRenderer) {
-    startPractice(selectedMapId);
-    return;
-  }
-  practiceRoundEnd.hidden = true;
-  practiceEndReveal.replaceChildren();
-  const initialView = practiceMatch.reset();
-  practiceRenderer.render(initialView, { ownFacing: practiceMatch.currentFacing });
-  const map = practiceMatch.map;
-  renderPracticeHud(
-    1,
-    initialView.own.x,
-    initialView.own.y,
-    initialView.own.hp,
-    `Rematch started in ${map.name} at (${initialView.own.x}, ${initialView.own.y}).`,
-  );
-  if (!sfx.muted) sfx.beep(false);
-});
-
-root.querySelector<HTMLButtonElement>("#switch-arena-btn")!.addEventListener("click", openPicker);
-root.querySelector<HTMLButtonElement>("#practice-back-btn")!.addEventListener("click", () => {
-  showScreen("title");
-});
-
-// ───────────── Existing Sepolia Multiplayer Flow (Preserved) ─────────────
+// ───────────── Existing Sepolia Multiplayer Flow (Preserved Unchanged) ─────────────
 root.querySelector<HTMLButtonElement>("#enter-multiplayer-btn")!.addEventListener("click", () => {
   showScreen("multiplayer");
-  setSelectedMap(selectedMapId);
+  setSelectedSepoliaMap(selectedSepoliaMapId);
 });
 
 root.querySelector<HTMLButtonElement>("#mp-back-btn")!.addEventListener("click", () => {
@@ -698,7 +658,7 @@ const applyInvite = () => {
     if (invited !== null) {
       arenaId.value = invited.toString();
       const explicitMap = mapIdFromSearch(window.location.search);
-      setSelectedMap(explicitMap ?? mapIdForArenaId(invited));
+      setSelectedSepoliaMap(explicitMap ?? mapIdForArenaId(invited));
       showScreen("multiplayer");
     }
   } catch {
@@ -715,7 +675,7 @@ arenaId.addEventListener("input", () => {
   try {
     const parsed = parseArenaId(arenaId.value);
     if (!mapIdFromSearch(window.location.search)) {
-      setSelectedMap(mapIdForArenaId(parsed));
+      setSelectedSepoliaMap(mapIdForArenaId(parsed));
     }
   } catch {
     /* keep current map while editing */
@@ -737,7 +697,7 @@ refreshPublic.addEventListener("click", async () => {
     const state = await loadPublicArena(config, id);
     if (version !== publicVersion || selection !== arenaId.value) return;
     publicState.textContent = [
-      `Arena ${id} (${getArenaMap(selectedMapId).name}) — ${PHASE_NAMES[state.phase]} — round ${state.round} — block ${state.block}`,
+      `Arena ${id} (${getArenaMap(selectedSepoliaMapId).name}) — ${PHASE_NAMES[state.phase]} — round ${state.round} — block ${state.block}`,
       `Seats ${state.players.length}/6; lobby expiry ${state.lobbyDeadline}; planning deadline ${state.planningDeadline} (Unix seconds)`,
       `RPC-reported result (not replay-verified): ${describePublicResult(state)}`,
       ...state.players.map(
@@ -837,7 +797,7 @@ if (
             config,
             injected as Parameters<typeof openAuthorizedViewer>[2],
             session,
-            selectedMapId,
+            selectedSepoliaMapId,
           );
           if (requestedVersion !== viewerVersion) throw new Error("View cancelled");
         }
@@ -871,8 +831,8 @@ if (
     viewer?.dispose();
     viewer = undefined;
     disposePractice();
-    heroRenderer?.dispose();
-    heroRenderer = null;
+    heroScene?.dispose();
+    heroScene = null;
     if (!event.persisted) {
       escrow?.dispose();
       session.dispose();
@@ -883,6 +843,6 @@ if (
 // Boot initial route
 applyInvite();
 if (activeScreen === "title") {
-  setSelectedMap(selectedMapId);
+  setSelectedPracticeMap(selectedPracticeMapId);
   mountHeroScene();
 }

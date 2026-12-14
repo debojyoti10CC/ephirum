@@ -4,6 +4,7 @@ import { makeTexture, px } from "./textures";
 import {
   DEFAULT_MAP_ID,
   getArenaMap,
+  heroSpawnForMap,
   type ArenaMapDefinition,
   type ArenaMapId,
   type GridCoord,
@@ -31,6 +32,8 @@ export interface ArenaViewOptions {
 
 export interface ArenaRenderHints {
   ownFacing?: number;
+  ownSkin?: number;
+  ownName?: string;
 }
 
 export interface ArenaRendererHandle {
@@ -56,9 +59,9 @@ function getCappedPixelRatio(): number {
   return Number.isFinite(raw) && raw > 0 ? Math.min(raw, MAX_PIXEL_RATIO) : 1;
 }
 
-function createCharacter(seat: number, isOwn: boolean): Character {
-  const skin = seat % MAX_SEATS;
-  const label = isOwn ? "YOU" : `P${seat + 1}`;
+function createCharacter(seat: number, isOwn: boolean, selectedSkin?: number, ownName = "YOU"): Character {
+  const skin = selectedSkin ?? seat % MAX_SEATS;
+  const label = isOwn ? ownName : `P${seat + 1}`;
   const tagColor = isOwn ? "#ffd37a" : "#ff8a8a";
   const character = new Character(skin, label, tagColor);
   character.setRing(isOwn ? COLOR_RING_OWN : COLOR_RING_OPPONENT);
@@ -201,6 +204,7 @@ export class ArenaView implements ArenaRendererHandle {
 
   private resizeObserver: ResizeObserver | null = null;
   private ownCharacter: Character | null = null;
+  private ownName = "YOU";
   private readonly opponents = new Map<number, Character>();
   private width = 0;
   private height = 0;
@@ -385,20 +389,29 @@ export class ArenaView implements ArenaRendererHandle {
       }
       this.resetTileColors();
     } else {
-      const ownSkin = view.seat % MAX_SEATS;
-      if (this.ownCharacter && this.ownCharacter.skin !== ownSkin) {
+      const ownSkin = hints?.ownSkin !== undefined && Number.isInteger(hints.ownSkin) && hints.ownSkin >= 0 && hints.ownSkin < 3 ? hints.ownSkin : view.seat % MAX_SEATS;
+      const ownName = hints?.ownName?.trim().slice(0, 24) || "YOU";
+      this.canvas.dataset.name = ownName;
+      this.canvas.dataset.skin = String(ownSkin);
+      if (this.ownCharacter && (this.ownCharacter.skin !== ownSkin || this.ownName !== ownName)) {
         disposeCharacter(this.ownCharacter);
         this.ownCharacter = null;
       }
       if (!this.ownCharacter) {
-        this.ownCharacter = createCharacter(view.seat, true);
+        this.ownCharacter = createCharacter(view.seat, true, ownSkin, ownName);
+        this.ownName = ownName;
         this.charactersGroup.add(this.ownCharacter.root);
       }
       const facing =
         hints?.ownFacing !== undefined && Number.isInteger(hints.ownFacing)
           ? hints.ownFacing
           : FACING_CAMERA;
-      this.ownCharacter.place(view.own.x, view.own.y, facing);
+      const spawn = this.mode === "hero" ? heroSpawnForMap(this.map) : view.own;
+      this.ownCharacter.place(spawn.x, spawn.y, facing);
+      this.ownCharacter.root.scale.setScalar(1);
+      if (this.mode === "hero") this.camera.lookAt(spawn.x, 0.8, spawn.y);
+      this.canvas.dataset.avatarX = String(spawn.x);
+      this.canvas.dataset.avatarY = String(spawn.y);
       occupied.add(`${view.own.x},${view.own.y}`);
       this.highlightSightRange(view.own.x, view.own.y);
     }
@@ -612,18 +625,11 @@ export class ArenaView implements ArenaRendererHandle {
     // keep boardTile obstacle blocks individually toggleable for contract-mode safety.
     const staticGroups = new Map<VoxelKind, { x: number; y: number; z: number }[]>();
     for (const block of this.map.voxels) {
-      // Practice cutaway keeps walkable lanes readable beneath the ruined bridge.
-      // Hero and live authorized-view rendering retain their original geometry.
-      const practiceCutaway = this.mode === "tactical" && this.objectiveCoord !== null;
-      const overLane = block.x >= 0 && block.x < GRID_SIZE && block.z >= 0 && block.z < GRID_SIZE;
-      if (practiceCutaway && overLane && !block.boardTile && block.y >= 1) continue;
       if (block.boardTile) {
         const geo = block.kind === "bridge" ? bridgeGeo : blockGeo;
         const mesh = new THREE.Mesh(geo, getMaterial(block.kind));
         const yPos = block.kind === "bridge" ? block.y + 0.35 : block.y + 0.49;
-        const heightScale = practiceCutaway ? 0.32 : 1;
-        mesh.scale.y = heightScale;
-        mesh.position.set(block.x, yPos * heightScale, block.z);
+        mesh.position.set(block.x, yPos, block.z);
         this.mapGroup.add(mesh);
         const tileKey = `${block.boardTile.x},${block.boardTile.y}`;
         const list = this.boardObstacleMeshes.get(tileKey) ?? [];
@@ -657,27 +663,23 @@ export class ArenaView implements ArenaRendererHandle {
     this.arenaMaterials.push(postMat);
 
     this.map.torches.forEach((spec, idx) => {
-      const onBoard = spec.x >= 0 && spec.x < GRID_SIZE && spec.z >= 0 && spec.z < GRID_SIZE;
-      const heightScale = this.mode === "tactical" && this.objectiveCoord !== null && onBoard ? 0.32 : 1;
-      const flameY = spec.y * heightScale;
       const post = new THREE.Mesh(postGeo, postMat);
-      post.scale.y = heightScale;
-      post.position.set(spec.x, (spec.y - 0.34) * heightScale, spec.z);
+      post.position.set(spec.x, spec.y - 0.34, spec.z);
       this.mapGroup.add(post);
 
       const flameMat = new THREE.MeshBasicMaterial({ color: spec.color });
       this.arenaMaterials.push(flameMat);
       const flame = new THREE.Mesh(flameGeo, flameMat);
-      flame.position.set(spec.x, flameY, spec.z);
+      flame.position.set(spec.x, spec.y, spec.z);
       this.mapGroup.add(flame);
 
       const light = new THREE.PointLight(spec.color, spec.intensity, 10.5, 1.5);
-      light.position.set(spec.x, flameY + 0.25, spec.z);
+      light.position.set(spec.x, spec.y + 0.25, spec.z);
       this.mapGroup.add(light);
 
       const phase = idx * 1.37;
       this.torchLights.push({ light, baseIntensity: spec.intensity, phase });
-      this.torchFlames.push({ mesh: flame, baseY: flameY, phase });
+      this.torchFlames.push({ mesh: flame, baseY: spec.y, phase });
     });
 
     this.syncObjectiveBeacon();
@@ -784,7 +786,9 @@ export class ArenaView implements ArenaRendererHandle {
       if (this.disposed) return;
       const elapsed = (now - this.animStart) / 1000;
       if (this.camera instanceof THREE.PerspectiveCamera) {
-        const spec = this.map.previewCamera;
+        const cameraSpec = this.map.previewCamera;
+        const avatar = this.ownCharacter?.root.position;
+        const spec = {...cameraSpec, target: avatar ? [avatar.x, 0.8, avatar.z] : cameraSpec.target};
         const baseAngle = Math.atan2(
           spec.position[2] - spec.target[2],
           spec.position[0] - spec.target[0],

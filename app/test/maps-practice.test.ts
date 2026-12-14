@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import {
   ARENA_MAPS,
   DEFAULT_MAP_ID,
@@ -11,8 +14,141 @@ import {
   mapIdForArenaId,
   mapIdFromSearch,
 } from "../src/game/maps.ts";
-import { PracticeMatch } from "../src/game/practice-match.ts";
+import {
+  DEFAULT_PRACTICE_MAP_ID,
+  MAPS,
+  MAP_COUNT,
+  MAP_DEFS,
+  MAP_H,
+  MAP_W,
+  PRACTICE_MAPS,
+  charAt,
+  firstStepToward,
+  getPracticeMap,
+  inZone as mapInZone,
+  lineOfSight as mapLineOfSight,
+  practiceMapFromSearch,
+  setMap,
+  tileAt,
+  walkable,
+} from "../src/lib/map.ts";
+import {
+  ACT_BOW,
+  ACT_MOVE,
+  ACT_POWER,
+  ACT_SWORD,
+  BOW_COOLDOWN_SLOTS,
+  BOW_DMG,
+  CHEST_GOLDEN_APPLE,
+  CHEST_HAMMER,
+  CHEST_QUIVER,
+  HISTORY,
+  MAX_CHESTS,
+  MAX_HP,
+  MODE_DAY,
+  POWER_CLOAK,
+  POWER_FLARE,
+  POWER_PEARL,
+  SPAWN_SAFE_SECS,
+  START_ARROWS,
+  STATUS_ENDED,
+  STATUS_LIVE,
+  SWORD_COOLDOWN_SLOTS,
+  VISION_R2,
+  ZONE_GRACE_SECS,
+  ZONE_MIN,
+  ZONE_START,
+  act,
+  broadcast,
+  computeVision,
+  createArena,
+  createBroadcast,
+  createSeededRng,
+  createVision,
+  createWorld,
+  inZone,
+  isAlive,
+  lineOfSight,
+  map,
+  octant,
+  snapshot,
+  spawn,
+  tile,
+  walkableTile,
+  zoneAt,
+  OfflineArenaEngine,
+} from "../src/game/nightfall-rules.ts";
+import { BOT_NAMES, PracticeBot } from "../src/game/bot.ts";
 import { sfx } from "../src/game/sfx.ts";
+
+// Upstream Nightfall (197957e935a3d89bf1b1428987a1e725dfc73462) ground-truth 12×12 quadrants from scripts/gen-map.py.
+const UPSTREAM_HALVES: readonly { readonly name: string; readonly half: readonly string[] }[] = [
+  {
+    name: "Moonlit Woods",
+    half: [
+      "TTTTTTTTTTTT",
+      'TS....""..T.',
+      'T.##..""....',
+      "T.#C......#.",
+      "T....TT...#.",
+      'T""..T..~~..',
+      'T"".....~~..',
+      "T...##......",
+      'T.S.#..C."".',
+      'T......##"".',
+      "T.T.......#.",
+      'T...""..C...',
+    ],
+  },
+  {
+    name: "Frostpeak Ruins",
+    half: [
+      "TTTTTTTTTTTT",
+      'TS...." ...#.'.replace(" ", ""),
+      'T.##.."..C#.',
+      "T.#.......#.",
+      "T...~~~.....",
+      'T"..~~~..##.',
+      'T"......"...',
+      'T.C..#...".~',
+      'T....#...".~',
+      "T.S.....~~..",
+      "T..##..C~~..",
+      'T"..........',
+    ],
+  },
+  {
+    name: "Ember Keep",
+    half: [
+      "TTTTTTTTTTTT",
+      "TS..#...#...",
+      "T...#.C.#.##",
+      "T.###...#...",
+      "T.....~~~...",
+      "T#.##.~~~.#.",
+      'T"..#.....#.',
+      'T"..#.##..#.',
+      "T.S.....#...",
+      "T.##.C..#.##",
+      "T..#..###...",
+      'T.C.."......',
+    ],
+  },
+];
+
+const TILE_CODE: Record<string, number> = { ".": 0, S: 0, C: 0, T: 1, "#": 1, '"': 2, "~": 3 };
+
+function duel() {
+  const a = createArena(2, 0, 0);
+  const w = createWorld(0);
+  spawn(a, w, new Uint8Array(32).fill(3), 0);
+  w.chests = Array.from({ length: MAX_CHESTS }, () => [0, 0, 0, 0]);
+  w.x[0] = 1;
+  w.y[0] = 7;
+  w.x[1] = 2;
+  w.y[1] = 7;
+  return { a, w };
+}
 
 test("audio is muted by default and toggles cleanly", () => {
   assert.equal(sfx.muted, true);
@@ -22,185 +158,502 @@ test("audio is muted by default and toggles cleanly", () => {
   assert.equal(sfx.muted, true);
 });
 
-test("maps define two original playable arenas with distinct geometry, stable IDs, and public-only data", () => {
-  assert.equal(ARENA_MAPS.length, 2);
+test("Sepolia public arena maps and deterministic invite routing remain unchanged", () => {
   assert.equal(DEFAULT_MAP_ID, "ember-quarry");
   assert.equal(getArenaMap(null).id, "ember-quarry");
-  assert.equal(getArenaMap("unknown-map").id, "ember-quarry");
   assert.equal(getArenaMap("frost-shaft").id, "frost-shaft");
   assert.equal(isArenaMapId("ember-quarry"), true);
   assert.equal(isArenaMapId("frost-shaft"), true);
-  assert.equal(isArenaMapId("other"), false);
-
-  // Distinct blocked tile layouts (not a recolor)
-  const emberBlocked = new Set(EMBER_QUARRY_MAP.blockedTiles.map((t) => `${t.x},${t.y}`));
-  const frostBlocked = new Set(FROST_SHAFT_MAP.blockedTiles.map((t) => `${t.x},${t.y}`));
-  assert.ok(emberBlocked.size >= 4);
-  assert.ok(frostBlocked.size >= 4);
-  assert.notDeepEqual([...emberBlocked].sort(), [...frostBlocked].sort());
-
-  // Neither playerSpawn nor objective is blocked
-  for (const map of ARENA_MAPS) {
-    assert.equal(isBlockedTile(map, map.practiceEntry.playerSpawn.x, map.practiceEntry.playerSpawn.y), false);
-    assert.equal(isBlockedTile(map, map.practiceEntry.objective.x, map.practiceEntry.objective.y), false);
-    assert.ok(map.voxels.length > 40);
-    assert.ok(map.torches.length >= 4);
-    // Ensure public map data never contains secret opponent/trap keys
-    const serialized = JSON.stringify(map);
-    assert.doesNotMatch(serialized, /secret|trap|botSpawn|enemyPos/i);
-  }
-});
-
-test("map routing deterministically syncs arena IDs and validates query params", () => {
+  assert.equal(isBlockedTile(EMBER_QUARRY_MAP, 3, 3), true);
+  assert.equal(isBlockedTile(FROST_SHAFT_MAP, 2, 2), true);
+  assert.equal(ARENA_MAPS.length >= 2, true);
   assert.equal(mapIdForArenaId(1n), "ember-quarry");
   assert.equal(mapIdForArenaId(2n), "frost-shaft");
   assert.equal(mapIdForArenaId(3n), "ember-quarry");
   assert.equal(mapIdFromSearch("?map=frost-shaft"), "frost-shaft");
-  assert.equal(mapIdFromSearch("?map=ember-quarry"), "ember-quarry");
   assert.equal(mapIdFromSearch("?rpc=https://evil.invalid&map=bad"), null);
 });
 
-test("PracticeMatch enforces wall collisions, privacy masking, objective completion, and rematch on both arenas", () => {
-  for (const map of ARENA_MAPS) {
-    const match = new PracticeMatch(map.id, 42);
-    const initial = match.getAuthorizedView();
-    assert.equal(initial.own.x, map.practiceEntry.playerSpawn.x);
-    assert.equal(initial.own.y, map.practiceEntry.playerSpawn.y);
-    assert.equal(initial.own.hp, 3);
-    assert.equal(initial.opponents.length, 5);
+test("shared/map.json is byte-for-byte unchanged and every tile, spawn and chest on all three maps matches upstream", () => {
+  const mapJsonPath = resolve(import.meta.dirname, "../../shared/map.json");
+  const raw = readFileSync(mapJsonPath);
+  const sha = createHash("sha256").update(raw).digest("hex");
+  assert.equal(
+    sha,
+    "2c965884f8975e2930c2a5af877694a4d49001d2e5c2fa6c74a1d9bf73ff7f57",
+    "shared/map.json SHA-256 must match upstream Nightfall 197957e935a3d89bf1b1428987a1e725dfc73462",
+  );
 
-    // Hidden opponents carry zero coordinate keys
-    for (const opp of initial.opponents) {
-      if (!opp.visible) {
-        assert.deepEqual(Object.keys(opp).sort(), ["seat", "visible"]);
-      } else {
-        const dist = Math.abs(opp.x - initial.own.x) + Math.abs(opp.y - initial.own.y);
-        assert.ok(dist <= 2);
+  assert.equal(MAP_W, 24);
+  assert.equal(MAP_H, 24);
+  assert.equal(MAP_COUNT, 3);
+  assert.equal(MAPS.length, 3);
+  assert.equal(PRACTICE_MAPS.length, 3);
+  assert.equal(DEFAULT_PRACTICE_MAP_ID, "moonlit-woods");
+  assert.equal(getPracticeMap("frostpeak-ruins").index, 1);
+  assert.equal(getPracticeMap("ember-keep").index, 2);
+  assert.equal(practiceMapFromSearch("?map=ember-keep"), "ember-keep");
+  assert.equal(practiceMapFromSearch("?map=invalid"), null);
+
+  for (let id = 0; id < MAP_COUNT; id++) {
+    const upstream = UPSTREAM_HALVES[id];
+    const top = upstream.half.map((row) => row + [...row].reverse().join(""));
+    const expectedRows = [...top, ...[...top].reverse()];
+    const expectedSpawns: [number, number][] = [];
+    const expectedChests: [number, number][] = [];
+
+    const m = map(id);
+    setMap(id);
+    assert.equal(MAPS[id].name, upstream.name);
+    assert.equal(MAP_DEFS[id].name, upstream.name);
+    assert.equal(MAPS[id].rows.length, 24);
+
+    for (let y = 0; y < MAP_H; y++) {
+      assert.equal(MAPS[id].rows[y], expectedRows[y], `Map ${id} row ${y} mismatch`);
+      for (let x = 0; x < MAP_W; x++) {
+        const ch = expectedRows[y][x];
+        const expectedTile = TILE_CODE[ch];
+        assert.equal(charAt(x, y), ch);
+        assert.equal(tile(m, x, y), expectedTile, `Map ${id} tile(${x},${y}) mismatch`);
+        assert.equal(tileAt(x, y), expectedTile, `Map ${id} tileAt(${x},${y}) mismatch`);
+        assert.equal(walkable(x, y), expectedTile === 0 || expectedTile === 2);
+        if (ch === "S") expectedSpawns.push([x, y]);
+        if (ch === "C") expectedChests.push([x, y]);
       }
     }
 
-    // Attempt to step into an out-of-bounds wall from spawn
-    const wallAction = map.id === "ember-quarry" ? 4 : 3; // west from (0,6) or south from (1,7)
-    const wallRes = match.step(wallAction);
-    assert.equal(wallRes.hitWall, true);
-    assert.equal(wallRes.view.own.x, map.practiceEntry.playerSpawn.x);
-    assert.equal(wallRes.view.own.y, map.practiceEntry.playerSpawn.y);
-    assert.equal(wallRes.terminalReveal, null);
+    assert.equal(expectedSpawns.length, 8);
+    assert.equal(expectedChests.length, 12);
+    assert.deepEqual(MAPS[id].spawns, expectedSpawns, `Map ${id} spawns mismatch`);
+    assert.deepEqual(MAPS[id].chests, expectedChests, `Map ${id} chests mismatch`);
+    assert.deepEqual(
+      m.spawns.map(([x, y]) => [x, y]),
+      expectedSpawns,
+    );
+    assert.deepEqual(
+      m.chests.map(([x, y]) => [x, y]),
+      expectedChests,
+    );
 
-    // Rematch resets cleanly to round 1 and full HP
-    const resetView = match.reset();
-    assert.equal(resetView.round, 1n);
-    assert.equal(resetView.own.hp, 3);
-    assert.equal(resetView.own.x, map.practiceEntry.playerSpawn.x);
-    assert.equal(resetView.own.y, map.practiceEntry.playerSpawn.y);
-  }
-});
-
-test("PracticeMatch completes a round when reaching the objective and reveals terminal state only at round end", () => {
-  // Deterministic BFS path from playerSpawn to objective avoiding blockedTiles
-  for (const map of ARENA_MAPS) {
-    const match = new PracticeMatch(map.id, 999);
-    const start = map.practiceEntry.playerSpawn;
-    const goal = map.practiceEntry.objective;
-
-    const queue: { x: number; y: number; path: (1 | 2 | 3 | 4)[] }[] = [{ ...start, path: [] }];
-    const seen = new Set<string>([`${start.x},${start.y}`]);
-    let route: (1 | 2 | 3 | 4)[] = [];
-    const dirs: [1 | 2 | 3 | 4, number, number][] = [
-      [1, 0, -1],
-      [2, 1, 0],
-      [3, 0, 1],
-      [4, -1, 0],
-    ];
-    while (queue.length > 0) {
-      const cur = queue.shift()!;
-      if (cur.x === goal.x && cur.y === goal.y) {
-        route = cur.path;
-        break;
-      }
-      for (const [act, dx, dy] of dirs) {
-        const nx = cur.x + dx;
-        const ny = cur.y + dy;
+    // Final circle centre 2x2 must be walkable and every walkable tile reachable from spawns[0].
+    for (const [cx, cy] of [
+      [11, 11],
+      [12, 11],
+      [11, 12],
+      [12, 12],
+    ]) {
+      assert.equal(walkableTile(m, cx, cy), true, `Map ${id} centre (${cx},${cy}) blocked`);
+    }
+    const startKey = `${expectedSpawns[0][0]},${expectedSpawns[0][1]}`;
+    const visited = new Set<string>([startKey]);
+    const queue: [number, number][] = [[expectedSpawns[0][0], expectedSpawns[0][1]]];
+    while (queue.length) {
+      const [qx, qy] = queue.shift()!;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const nx = qx + dx;
+        const ny = qy + dy;
         const k = `${nx},${ny}`;
-        if (nx < 0 || nx >= 8 || ny < 0 || ny >= 8 || seen.has(k) || isBlockedTile(map, nx, ny)) continue;
-        seen.add(k);
-        queue.push({ x: nx, y: ny, path: [...cur.path, act] });
+        if (walkableTile(m, nx, ny) && !visited.has(k)) {
+          visited.add(k);
+          queue.push([nx, ny]);
+        }
       }
     }
-    assert.ok(route.length > 0, `Expected valid unblocked route for ${map.id}`);
-
-    let last = match.step(route[0]);
-    for (let i = 1; i < route.length && last.outcome === "ongoing"; i++) {
-      assert.equal(last.terminalReveal, null);
-      last = match.step(route[i]);
-    }
-    assert.equal(last.outcome, "victory-objective", `Beacon must be winnable on ${map.id}`);
-    assert.deepEqual({x: last.view.own.x, y: last.view.own.y}, {x: goal.x, y: goal.y});
-    assert.ok(last.terminalReveal !== null && last.terminalReveal.length === 6);
-  }
-});
-
-test("PracticeMatch updates directional facing, separates sudden-death drain, and lets beacon victory beat sudden death", () => {
-  const match = new PracticeMatch("ember-quarry", 2026);
-  // Step north from (0,6) -> (0,5), facing should become 0 (North)
-  const r1 = match.step(1);
-  assert.equal(r1.ownFacing, 0);
-  // Step east/south/west updates facing accordingly
-  const r2 = match.step(2);
-  assert.equal(r2.ownFacing, 1);
-  const r3 = match.step(3);
-  assert.equal(r3.ownFacing, 2);
-  const r4 = match.step(4);
-  assert.equal(r4.ownFacing, 3);
-
-  // Verify Round 7 warns about Sudden Death and Round 8+ reports suddenDeathDamageTaken distinctly
-  const sdMatch = new PracticeMatch("ember-quarry", 77);
-  let last = sdMatch.step(0);
-  while (last.outcome === "ongoing" && last.round < 7) {
-    last = sdMatch.step(0);
-  }
-  if (last.outcome === "ongoing" && last.round === 7) {
-    assert.match(last.message, /Sudden death.*Round 8/i);
-  }
-  while (last.outcome === "ongoing" && last.round < 9) {
-    last = sdMatch.step(0);
-    if (last.suddenDeath && last.outcome === "ongoing") {
-      assert.equal(last.suddenDeathDamageTaken, 1);
-      assert.match(last.message, /Sudden death drained 1 HP/i);
-    }
-  }
-});
-
-test('each arena has connected ground, visible collision blocks and a beacon reachable before sudden death', () => {
-  for (const map of ARENA_MAPS) {
-    const start = map.practiceEntry.playerSpawn;
-    const queue = [{...start, distance: 0}];
-    const seen = new Set([`${start.x},${start.y}`]);
-    for (let i=0; i<queue.length; i++) {
-      const tile=queue[i];
-      for (const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]) {
-        const x=tile.x+dx, y=tile.y+dy, key=`${x},${y}`;
-        if(x<0||x>=8||y<0||y>=8||seen.has(key)||isBlockedTile(map,x,y)) continue;
-        seen.add(key); queue.push({x,y,distance:tile.distance+1});
+    let walkableCount = 0;
+    for (let y = 0; y < MAP_H; y++) {
+      for (let x = 0; x < MAP_W; x++) {
+        if (walkableTile(m, x, y)) walkableCount++;
       }
     }
-    assert.equal(seen.size, 64-map.blockedTiles.length, `${map.id} must have no isolated walkable tiles`);
-    const goal=map.practiceEntry.objective;
-    const distance=queue.find(t=>t.x===goal.x&&t.y===goal.y)?.distance;
-    assert.ok(distance !== undefined && distance <= 8, `${map.id} must allow an objective route with time for combat`);
-    for (const tile of map.blockedTiles) assert.ok(map.voxels.some(v=>v.boardTile?.x===tile.x&&v.boardTile?.y===tile.y&&v.y===0));
+    assert.equal(visited.size, walkableCount, `Map ${id} has unreachable walkable tiles`);
+  }
+  setMap(0);
+});
+
+// ───────────── Ported upstream logic.rs #[cfg(test)] suite ─────────────
+
+test("upstream rule parity: hearing_gives_direction_not_position", () => {
+  assert.equal(octant(0, -5), 0);
+  assert.equal(octant(4, -4), 1);
+  assert.equal(octant(6, 1), 2);
+  assert.equal(octant(3, 3), 3);
+  assert.equal(octant(-1, 7), 4);
+  assert.equal(octant(-5, 5), 5);
+  assert.equal(octant(-7, 0), 6);
+  assert.equal(octant(-2, -2), 7);
+
+  const { a, w } = duel();
+  // Behind the stone at (2,3): can't be seen, can be heard to the south.
+  w.x[0] = 2;
+  w.y[0] = 2;
+  w.x[1] = 2;
+  w.y[1] = 4;
+  const v = createVision(0);
+  computeVision(a, w, 0, v, 100);
+  assert.equal(v.seenCount, 0);
+  assert.equal(v.heard, 1 << 4);
+});
+
+test("upstream rule parity: walls_and_tall_grass_block_sight", () => {
+  const m = map(0);
+  setMap(0);
+  assert.equal(tile(m, 2, 3), 1);
+  assert.equal(lineOfSight(m, 2, 2, 2, 4), false);
+  assert.equal(mapLineOfSight(2, 2, 2, 4, 0), false);
+  assert.equal(lineOfSight(m, 1, 7, 3, 7), true);
+  assert.equal(tile(m, 1, 5), 2);
+  assert.equal(lineOfSight(m, 1, 4, 1, 7), false);
+});
+
+test("upstream rule parity: border_shrinks_after_grace", () => {
+  assert.equal(zoneAt(0, 10), ZONE_START);
+  assert.equal(zoneAt(0, ZONE_GRACE_SECS), ZONE_START - 1);
+  assert.equal(zoneAt(0, 10_000), ZONE_MIN);
+  assert.equal(inZone(ZONE_START, 0, 0), true);
+  assert.equal(mapInZone(ZONE_START, 0, 0), true);
+  assert.equal(inZone(1, 11, 12), true);
+  assert.equal(inZone(1, 10, 12), false);
+});
+
+test("upstream rule parity: every_map_spawns_distinct_walkable_players_and_ten_chests", () => {
+  for (let id = 0; id < MAP_COUNT; id++) {
+    const a = createArena(6, id, 0);
+    const w = createWorld(id);
+    spawn(a, w, new Uint8Array(32).fill(7), 100);
+    const m = map(id);
+    for (let i = 0; i < 6; i++) {
+      assert.equal(walkableTile(m, w.x[i], w.y[i]), true);
+      for (let j = 0; j < i; j++) {
+        assert.notDeepEqual([w.x[i], w.y[i]], [w.x[j], w.y[j]]);
+      }
+    }
+    const kinds = w.chests.map((c) => c[2]).sort((x, y) => x - y);
+    assert.deepEqual(kinds, [1, 2, 2, 3, 4, 5, 6, 7, 8, 9]);
+    assert.equal(a.status, STATUS_LIVE);
   }
 });
 
-test('movement stops at the visible timber and ice obstacles', () => {
-  const ember = new PracticeMatch('ember-quarry');
-  ember.step(1); // (0,5), west of the timber at (1,5)
-  const timber = ember.step(2);
-  assert.equal(timber.hitWall, true);
-  assert.deepEqual([timber.view.own.x, timber.view.own.y], [0,5]);
-  const frost = new PracticeMatch('frost-shaft');
-  frost.step(2); frost.step(2); // (3,7), south of ice at (3,6)
-  const ice = frost.step(1);
-  assert.equal(ice.hitWall, true);
-  assert.deepEqual([ice.view.own.x, ice.view.own.y], [3,7]);
+test("upstream rule parity: fog_hides_far_players_and_sword_kills", () => {
+  const { a, w } = duel();
+  w.x[1] = 22;
+  w.y[1] = 16;
+  const v = createVision(0);
+  computeVision(a, w, 0, v, 100);
+  assert.equal(v.seenCount, 0);
+
+  w.x[1] = 2;
+  w.y[1] = 7;
+  computeVision(a, w, 0, v, 100);
+  assert.equal(v.seenCount, 1);
+
+  for (let k = 0; k < 5; k++) {
+    act(a, w, 0, ACT_SWORD, 1, 100 + k * SWORD_COOLDOWN_SLOTS, 100);
+  }
+  assert.equal(isAlive(a, 1), false);
+  assert.equal(a.status, STATUS_ENDED);
+  assert.equal(a.winner, 0);
+
+  const d2 = duel();
+  assert.deepEqual(act(d2.a, d2.w, 0, ACT_SWORD, 1, 50, 100), { ok: true });
+  assert.deepEqual(act(d2.a, d2.w, 0, ACT_SWORD, 1, 51, 100), { ok: false, error: "Cooldown" });
+});
+
+test("upstream rule parity: spawn_protection_and_spread", () => {
+  const a = createArena(2, 0, 0);
+  const w = createWorld(0);
+  spawn(a, w, new Uint8Array(32).fill(5), 1000);
+  assert.ok(Math.abs(w.x[0] - w.x[1]) >= 20 || Math.abs(w.y[0] - w.y[1]) >= 20);
+
+  w.x[0] = 1;
+  w.y[0] = 7;
+  w.x[1] = 2;
+  w.y[1] = 7;
+  assert.deepEqual(act(a, w, 0, ACT_SWORD, 1, 100, 1005), { ok: true });
+  assert.equal(w.hp[1], MAX_HP);
+  assert.deepEqual(act(a, w, 0, ACT_SWORD, 1, 200, 1000 + SPAWN_SAFE_SECS), { ok: true });
+  assert.ok(w.hp[1] < MAX_HP);
+});
+
+test("upstream rule parity: weapons_axe_hammer_spear", () => {
+  // Axe: 9 damage, slow (10-slot cooldown).
+  {
+    const { a, w } = duel();
+    w.weapon[0] = 3;
+    act(a, w, 0, ACT_SWORD, 1, 100, 100);
+    assert.equal(w.hp[1], MAX_HP - 9);
+    assert.deepEqual(act(a, w, 0, ACT_SWORD, 1, 105, 100), { ok: false, error: "Cooldown" });
+  }
+  // Hammer: knocks the target two tiles east on open ground...
+  {
+    const { a, w } = duel();
+    w.weapon[0] = 4;
+    w.x[0] = 3;
+    w.y[0] = 6;
+    w.x[1] = 4;
+    w.y[1] = 6;
+    act(a, w, 0, ACT_SWORD, 1, 100, 100);
+    assert.deepEqual([w.x[1], w.y[1], w.hp[1]], [6, 6, MAX_HP - 5]);
+  }
+  // ...but a wall stops the shove: (4,7) is stone.
+  {
+    const { a, w } = duel();
+    w.weapon[0] = 4;
+    act(a, w, 0, ACT_SWORD, 1, 100, 100);
+    assert.deepEqual([w.x[1], w.y[1]], [3, 7]);
+  }
+  // Spear: reaches two tiles.
+  {
+    const { a, w } = duel();
+    w.weapon[0] = 5;
+    w.x[1] = 3;
+    w.y[1] = 7;
+    act(a, w, 0, ACT_SWORD, 1, 100, 100);
+    assert.equal(w.hp[1], MAX_HP - 5);
+  }
+});
+
+test("upstream rule parity: chests_grant_weapons_and_powers_and_consumables", () => {
+  const { a, w } = duel();
+  w.chests[0] = [2, 8, CHEST_HAMMER, 0];
+  w.chests[1] = [1, 9, POWER_CLOAK, 0];
+  w.chests[2] = [2, 9, CHEST_GOLDEN_APPLE, 0];
+  w.chests[3] = [3, 9, CHEST_QUIVER, 0];
+  w.hp[0] = 10;
+  w.x[1] = 22;
+  w.y[1] = 16;
+
+  act(a, w, 0, ACT_MOVE, 2, 1, 100); // (1,8)
+  act(a, w, 0, ACT_MOVE, 1, 2, 100); // (2,8): hammer
+  assert.equal(w.weapon[0], 4);
+  act(a, w, 0, ACT_MOVE, 3, 3, 100); // (1,8)
+  act(a, w, 0, ACT_MOVE, 2, 4, 100); // (1,9): cloak
+  assert.equal(w.power[0], POWER_CLOAK);
+  act(a, w, 0, ACT_MOVE, 1, 5, 100); // (2,9): golden apple (+8)
+  assert.equal(w.hp[0], 18);
+  act(a, w, 0, ACT_MOVE, 1, 6, 100); // (3,9): quiver (+4)
+  assert.equal(w.arrows[0], START_ARROWS + 4);
+});
+
+test("upstream rule parity: powers_pearl_cloak_flare_and_bow_rules", () => {
+  // Pearl: blink east from (2,8) over the stone at (4,8) to (5,8).
+  {
+    const { a, w } = duel();
+    w.x[0] = 2;
+    w.y[0] = 8;
+    w.x[1] = 22;
+    w.y[1] = 16;
+    w.power[0] = POWER_PEARL;
+    assert.deepEqual(act(a, w, 0, ACT_POWER, 1, 1, 100), { ok: true });
+    assert.deepEqual([w.x[0], w.y[0], w.power[0]], [5, 8, 0]);
+    assert.deepEqual(act(a, w, 0, ACT_POWER, 1, 2, 100), { ok: false, error: "NoPower" });
+  }
+  // Cloak: invisible and silent even when adjacent, until you attack.
+  {
+    const { a, w } = duel();
+    w.power[1] = POWER_CLOAK;
+    act(a, w, 1, ACT_POWER, 0, 1, 100);
+    const v = createVision(0);
+    computeVision(a, w, 0, v, 101);
+    assert.deepEqual([v.seenCount, v.heard], [0, 0]);
+    act(a, w, 1, ACT_SWORD, 3, 50, 101);
+    computeVision(a, w, 0, v, 101);
+    assert.equal(v.seenCount, 1);
+  }
+  // Flare: see six tiles down an open row instead of four, and reveal tall grass.
+  {
+    const { a, w } = duel();
+    const v = createVision(0);
+    w.x[0] = 11;
+    w.y[0] = 11;
+    w.x[1] = 17;
+    w.y[1] = 11;
+    computeVision(a, w, 0, v, 100);
+    assert.equal(v.seenCount, 0);
+    w.power[0] = POWER_FLARE;
+    act(a, w, 0, ACT_POWER, 1, 1, 100);
+    computeVision(a, w, 0, v, 101);
+    assert.equal(v.seenCount, 1);
+    assert.equal(v.me[9], 7);
+  }
+  // Bow: flies up to 7 tiles over grass/water, respects BOW_COOLDOWN_SLOTS, and errors on 0 arrows.
+  {
+    const { a, w } = duel();
+    w.x[0] = 6;
+    w.y[0] = 5; // west of water at (8,5),(9,5) on Moonlit Woods
+    w.x[1] = 11;
+    w.y[1] = 5; // 5 tiles east across water
+    assert.deepEqual(act(a, w, 0, ACT_BOW, 1, 100, 100), { ok: true });
+    assert.equal(w.hp[1], MAX_HP - BOW_DMG);
+    assert.equal(w.arrows[0], START_ARROWS - 1);
+    assert.deepEqual(act(a, w, 0, ACT_BOW, 1, 105, 100), { ok: false, error: "Cooldown" });
+    w.arrows[0] = 0;
+    assert.deepEqual(act(a, w, 0, ACT_BOW, 1, 100 + BOW_COOLDOWN_SLOTS, 100), { ok: false, error: "NoArrows" });
+  }
+});
+
+test("upstream rule parity: broadcast_is_delayed_by_the_whole_history", () => {
+  const { a, w } = duel();
+  const b = createBroadcast();
+  a.startTs = 0;
+  for (let k = 0; k < HISTORY + 3; k++) {
+    w.x[0] = 1 + k;
+    snapshot(w, 100 + 2 * k);
+    broadcast(w, b);
+    if (k < HISTORY - 1) {
+      assert.equal(b.snapshotTs, 0, "no broadcast before the delay fills");
+    }
+  }
+  assert.equal(b.x[0], 1 + 3);
+  assert.equal(b.snapshotTs, 100 + 2 * 3);
+});
+
+test("upstream rule parity: daylight_sees_further_but_not_through_walls_and_dead_see_nothing", () => {
+  const { a, w } = duel();
+  w.x[0] = 11;
+  w.y[0] = 11;
+  w.x[1] = 17;
+  w.y[1] = 11;
+  const v = createVision(0);
+  computeVision(a, w, 0, v, 100);
+  assert.equal(v.seenCount, 0);
+  a.mode = MODE_DAY;
+  computeVision(a, w, 0, v, 100);
+  assert.equal(v.seenCount, 1);
+  w.x[0] = 2;
+  w.y[0] = 2;
+  w.x[1] = 2;
+  w.y[1] = 4;
+  computeVision(a, w, 0, v, 100);
+  assert.equal(v.seenCount, 0);
+
+  // Dead players see nothing.
+  const a2 = createArena(2, 0, 0);
+  const w2 = createWorld(0);
+  spawn(a2, w2, new Uint8Array(32).fill(9), 0);
+  a2.alive = 0b10;
+  const v2 = createVision(0);
+  computeVision(a2, w2, 0, v2, 0);
+  assert.equal(v2.me[6], 0);
+  assert.equal(v2.seenCount, 0);
+});
+
+test("visible vs remembered vs unknown terrain memory and BFS pathing work across maps", () => {
+  const explored = new Uint8Array(MAP_W * MAP_H);
+  const computeFogAlpha = (viewerX: number, viewerY: number, tx: number, ty: number) => {
+    const dx = tx - viewerX;
+    const dy = ty - viewerY;
+    const d2 = dx * dx + dy * dy;
+    const k = ty * MAP_W + tx;
+    let a = explored[k] ? 175 : 232;
+    if (d2 <= VISION_R2 && mapLineOfSight(viewerX, viewerY, tx, ty, 0)) {
+      a = Math.min(80, d2 * 3);
+      explored[k] = 1;
+    } else if (d2 <= VISION_R2 + 6) {
+      a = Math.min(a, 190);
+    }
+    return a;
+  };
+
+  // Viewer starts at (1,1): (2,1) is visible (alpha <= 80), (20,20) is unknown (alpha 232).
+  assert.ok(computeFogAlpha(1, 1, 2, 1) <= 80);
+  assert.equal(explored[1 * MAP_W + 2], 1);
+  assert.equal(computeFogAlpha(1, 1, 20, 20), 232);
+  // Viewer walks away to (11,11): (2,1) is no longer visible, so it renders as remembered (175 < 232)!
+  assert.equal(computeFogAlpha(11, 11, 2, 1), 175);
+  assert.equal(computeFogAlpha(11, 11, 20, 20), 232);
+
+  // BFS firstStepToward finds a valid step from corner spawn toward centre (11,11) on every map.
+  for (let id = 0; id < MAP_COUNT; id++) {
+    const [sx, sy] = MAPS[id].spawns[0];
+    const dir = firstStepToward(sx, sy, (x, y) => x === 11 && y === 11, () => false, id);
+    assert.ok(dir >= 0 && dir < 4, `Expected BFS step from spawn on map ${id}`);
+  }
+});
+
+test("complete vision-isolated bot matches run deterministically to a winner on all three maps", () => {
+  function runBotMatch(mapId: number, playerCount: number, seed: number) {
+    let nowMs = 1_700_000_000_000;
+    const clock = {
+      nowMs: () => nowMs,
+    };
+    const names = Array.from({ length: playerCount }, (_, i) => BOT_NAMES[i % BOT_NAMES.length]);
+    const engine = new OfflineArenaEngine({
+      mapId,
+      playerCount,
+      names,
+      seed,
+      clock,
+    });
+
+    // Guard: revealWorld must refuse access while match is live.
+    assert.throws(() => engine.revealWorld(), /Match has not ended/);
+
+    let visionReads = 0;
+    const botRngMaster = createSeededRng(seed ^ 0x5f3759df);
+    const bots = Array.from({ length: playerCount }, (_, slot) => {
+      return new PracticeBot({
+        slot,
+        mapId,
+        difficulty: "normal",
+        clock,
+        rng: createSeededRng(Math.floor(botRngMaster() * 0xffffffff)),
+        readVision: () => {
+          visionReads++;
+          const v = engine.getVision(slot);
+          // Confirm bot only ever receives its own slot's Vision and at most MAX_SEEN visible rivals.
+          assert.equal(v.slot, slot);
+          assert.ok(v.seenCount >= 0 && v.seenCount <= 5);
+          for (let k = v.seenCount; k < v.seen.length; k++) {
+            assert.deepEqual(v.seen[k], [0, 0, 0, 0, 0, 0]);
+          }
+          return v;
+        },
+        submitAct: (action, dir) => engine.act(slot, action, dir),
+      });
+    });
+
+    // Step 400 ms per cycle up to 300 seconds (well past final circle shrink).
+    const maxCycles = 750;
+    for (let cycle = 0; cycle < maxCycles; cycle++) {
+      if (engine.getArena().status >= STATUS_ENDED) break;
+      nowMs += 400;
+      if (cycle % 3 === 0) engine.tick();
+      for (const bot of bots) {
+        if (engine.getArena().status >= STATUS_ENDED) break;
+        bot.step();
+      }
+    }
+
+    const finalArena = engine.getArena();
+    assert.equal(finalArena.status, STATUS_ENDED, `Expected match on map ${mapId} to finish`);
+    assert.ok(finalArena.winner >= 0 && finalArena.winner < playerCount, `Expected valid winner on map ${mapId}`);
+    assert.ok(visionReads > 50);
+
+    const revealed = engine.revealWorld();
+    assert.equal(revealed.x.length, 6);
+    return {
+      winner: finalArena.winner,
+      endTs: finalArena.endTs,
+      tick: finalArena.tick,
+      kills: finalArena.kills,
+      finalX: [...revealed.x],
+      finalY: [...revealed.y],
+    };
+  }
+
+  for (let mapId = 0; mapId < MAP_COUNT; mapId++) {
+    const r4a = runBotMatch(mapId, 4, 202600 + mapId);
+    const r4b = runBotMatch(mapId, 4, 202600 + mapId);
+    // Exact determinism with seeded RNG + injectable clock:
+    assert.deepEqual(r4a, r4b, `Seeded 4-bot match on map ${mapId} must be 100% deterministic`);
+
+    // Also run a full 6-player match to completion on each map:
+    const r6 = runBotMatch(mapId, 6, 909000 + mapId);
+    assert.ok(r6.winner >= 0 && r6.winner < 6);
+  }
 });

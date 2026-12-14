@@ -6,7 +6,11 @@ import { chromium } from "playwright";
 
 const APP_DIR = resolve(import.meta.dirname, "..");
 const OUT_DIR = resolve(APP_DIR, "public/arenas");
-const MAP_IDS = ["ember-quarry", "frost-shaft"];
+const PRACTICE_MAPS = [
+  { id: "moonlit-woods", index: 0 },
+  { id: "frostpeak-ruins", index: 1 },
+  { id: "ember-keep", index: 2 },
+];
 
 async function main() {
   await mkdir(OUT_DIR, { recursive: true });
@@ -22,7 +26,7 @@ async function main() {
         outDir: tempDir,
         emptyOutDir: true,
         lib: {
-          entry: { "arena-view": resolve(APP_DIR, "src/game/arena-view.ts") },
+          entry: { scene: resolve(APP_DIR, "src/game/scene.ts") },
           formats: ["es"],
           fileName: (_format, name) => `${name}.js`,
         },
@@ -41,27 +45,26 @@ async function main() {
     });
 
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-    await page.goto(`${base}/arena-view.js`);
+    await page.goto(`${base}/scene.js`);
 
-    for (const mapId of MAP_IDS) {
-      const dataUrl = await page.evaluate(async (id) => {
-        const { ArenaView } = await import("/arena-view.js");
+    for (const m of PRACTICE_MAPS) {
+      const dataUrl = await page.evaluate(async ({ index }) => {
+        const { ArenaScene } = await import("/scene.js");
         document.body.style.margin = "0";
         document.body.innerHTML = '<div id="cap" style="width:1280px;height:800px"></div>';
         const container = document.querySelector("#cap");
-        const view = new ArenaView(container, {
-          mapId: id,
-          mode: "hero",
-          reducedMotion: true,
-          showObjective: false,
-        });
-        const url = view.captureDataUrl();
-        view.dispose();
+        const scene = new ArenaScene(container, { initialMap: index, reducedMotion: true });
+        scene.clearFog();
+        scene.cameraMode = "overview";
+        scene.setTorch(11.5, 12, true);
+        scene.spectatorLight();
+        const url = scene.captureDataUrl();
+        scene.dispose();
         return url;
-      }, mapId);
+      }, m);
 
       const base64 = dataUrl.replace(/^data:image\/png;base64,/, "");
-      const target = join(OUT_DIR, `${mapId}.png`);
+      const target = join(OUT_DIR, `${m.id}.png`);
       await writeFile(target, Buffer.from(base64, "base64"));
       console.log(`Captured ${target}`);
     }

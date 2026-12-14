@@ -1,4 +1,4 @@
-export type ArenaMapId = "ember-quarry" | "frost-shaft";
+export type ArenaMapId = "ember-quarry" | "frost-shaft" | "moss-courtyard" | "amethyst-vault";
 
 export type VoxelKind =
   | "rock"
@@ -321,7 +321,7 @@ export const EMBER_QUARRY_MAP: ArenaMapDefinition = Object.freeze({
   spawns: PUBLIC_SPAWN_REGIONS,
   practiceEntry: Object.freeze({
     playerSpawn: Object.freeze({ x: 0, y: 6 }),
-    objective: Object.freeze({ x: 4, y: 2, label: "Ember Beacon" }),
+    objective: Object.freeze({ x: 6, y: 1, label: "Ember Beacon" }),
   }),
   previewCamera: Object.freeze({
     position: Object.freeze([10.4, 7.6, 11.2] as const),
@@ -391,7 +391,7 @@ export const FROST_SHAFT_MAP: ArenaMapDefinition = Object.freeze({
   spawns: PUBLIC_SPAWN_REGIONS,
   practiceEntry: Object.freeze({
     playerSpawn: Object.freeze({ x: 1, y: 7 }),
-    objective: Object.freeze({ x: 4, y: 3, label: "Frost Lift" }),
+    objective: Object.freeze({ x: 6, y: 0, label: "Frost Lift" }),
   }),
   previewCamera: Object.freeze({
     position: Object.freeze([10.8, 7.8, 10.8] as const),
@@ -409,18 +409,70 @@ export const FROST_SHAFT_MAP: ArenaMapDefinition = Object.freeze({
   fallbackImage: "/arenas/frost-shaft.png",
 });
 
+function buildCourtyardVoxels(blocked: readonly GridCoord[], violet: boolean): readonly VoxelBlock[] {
+  const blocks: VoxelBlock[] = [];
+  for (let i = -1; i <= 8; i++) {
+    addStack(blocks, i, -1, 3 + (i % 2 === 0 ? 1 : 0), "rock-dark", "rock-step");
+    addStack(blocks, -1, i, 3, "rock", "rock-step");
+    if (i % 3 === 0) {
+      addStack(blocks, 8, i, 2, "timber");
+      addStack(blocks, i, 8, 1, "rock");
+    }
+  }
+  for (const tile of blocked) addStack(blocks, tile.x, tile.y, violet ? 2 : 1, violet ? "ice" : "timber", "accent", tile);
+  return Object.freeze(blocks);
+}
+
+const MOSS_BLOCKED = Object.freeze([{x:2,y:2},{x:5,y:2},{x:2,y:5},{x:5,y:5}]);
+const VAULT_BLOCKED = Object.freeze([{x:1,y:2},{x:2,y:2},{x:5,y:3},{x:5,y:4},{x:3,y:6}]);
+
+export const MOSS_COURTYARD_MAP: ArenaMapDefinition = Object.freeze({
+  ...FROST_SHAFT_MAP,
+  id: "moss-courtyard", name: "Moss Courtyard",
+  difference: "Four low overgrown pillars frame an open courtyard.",
+  palette: Object.freeze({...EMBER_QUARRY_MAP.palette, background:0x09140d, fogColor:0x122518,
+    tileEven:0x34482a, tileOdd:0x293c24, rockBase:"#60704c", rockHi:"#9ba66b",
+    accentColor:"#b8d36b", torchColor:0xd4e987, hemiSky:0xdbeac1, keyLight:0xe8f3c5}),
+  practiceEntry: Object.freeze({...FROST_SHAFT_MAP.practiceEntry, objective:Object.freeze({x:6,y:0,label:"Courtyard Beacon"})}),
+  torches:Object.freeze(FROST_SHAFT_MAP.torches.map(torch=>Object.freeze({...torch,color:0xc5e68a}))),
+  blockedTiles:MOSS_BLOCKED, voxels:buildCourtyardVoxels(MOSS_BLOCKED, false),
+  fallbackImage:"/arenas/moss-courtyard.png",
+});
+
+export const AMETHYST_VAULT_MAP: ArenaMapDefinition = Object.freeze({
+  ...FROST_SHAFT_MAP,
+  id: "amethyst-vault", name: "Amethyst Vault",
+  difference: "Offset crystal barricades split a violet underground vault.",
+  palette: Object.freeze({...FROST_SHAFT_MAP.palette, background:0x120b20, fogColor:0x20132f,
+    tileEven:0x392845, tileOdd:0x2d203a, rockBase:"#76598e", rockHi:"#ba9bd9",
+    accentColor:"#da9fff", torchColor:0xc77dff, hemiSky:0xddc1ff, keyLight:0xe3c5ff}),
+  practiceEntry: Object.freeze({...FROST_SHAFT_MAP.practiceEntry, objective:Object.freeze({x:6,y:0,label:"Vault Exit"})}),
+  torches:Object.freeze(FROST_SHAFT_MAP.torches.map(torch=>Object.freeze({...torch,color:0xca85ff}))),
+  blockedTiles:VAULT_BLOCKED, voxels:buildCourtyardVoxels(VAULT_BLOCKED, true),
+  fallbackImage:"/arenas/amethyst-vault.png",
+});
+
+/** A full tile of clearance keeps the title avatar away from scenery. */
+export function heroSpawnForMap(map: ArenaMapDefinition): GridCoord {
+  const tiles = Array.from({length:64}, (_, i) => ({x:i % 8, y:Math.floor(i / 8)}));
+  tiles.sort((a,b) => (a.x-4)**2+(a.y-6)**2-((b.x-4)**2+(b.y-6)**2));
+  return tiles.find(tile => !isBlockedTile(map, tile.x, tile.y) &&
+    map.voxels.every(block => block.y < 0 || Math.abs(block.x-tile.x) >= 0.9 || Math.abs(block.z-tile.y) >= 0.9)) ?? map.practiceEntry.playerSpawn;
+}
+
 export const ARENA_MAPS: readonly ArenaMapDefinition[] = Object.freeze([
   EMBER_QUARRY_MAP,
   FROST_SHAFT_MAP,
+  MOSS_COURTYARD_MAP,
+  AMETHYST_VAULT_MAP,
 ]);
 
 export function isArenaMapId(value: unknown): value is ArenaMapId {
-  return value === "ember-quarry" || value === "frost-shaft";
+  return ARENA_MAPS.some(map => map.id === value);
 }
 
 export function getArenaMap(id?: string | null): ArenaMapDefinition {
-  if (id === "frost-shaft") return FROST_SHAFT_MAP;
-  return EMBER_QUARRY_MAP;
+  return ARENA_MAPS.find(map => map.id === id) ?? EMBER_QUARRY_MAP;
 }
 
 export function isBlockedTile(map: ArenaMapDefinition, x: number, y: number): boolean {
@@ -430,7 +482,7 @@ export function isBlockedTile(map: ArenaMapDefinition, x: number, y: number): bo
 /** Deterministic public arena ID -> map ID mapping so two clients joining #arena=<id> load the same arena. */
 export function mapIdForArenaId(arenaId: bigint): ArenaMapId {
   if (arenaId < 1n) return DEFAULT_MAP_ID;
-  const index = Number((arenaId - 1n) % BigInt(ARENA_MAPS.length));
+  const index = Number((arenaId - 1n) % 2n);
   return ARENA_MAPS[index].id;
 }
 

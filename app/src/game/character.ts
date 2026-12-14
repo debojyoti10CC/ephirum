@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { readAppearance, SKIN_TONES } from "./appearance";
 import { px, rng } from "./textures";
 
 export interface Skin {
@@ -133,11 +134,12 @@ function paintFace(ctx: CanvasRenderingContext2D, s: Skin, part: Part, face: Fac
 }
 
 const skinMaterials = new Map<string, THREE.MeshLambertMaterial[]>();
-const materialsFor = (skinIdx: number, part: Part) => {
-  const key = `${skinIdx}-${part}`;
+const materialsFor = (skinIdx: number, part: Part, tone?: string) => {
+  const key = `${skinIdx}-${part}-${tone ?? "default"}`;
   const hit = skinMaterials.get(key);
   if (hit) return hit;
-  const s = SKINS[skinIdx % SKINS.length];
+  const base = SKINS[skinIdx % SKINS.length];
+  const s = tone ? { ...base, tone } : base;
   const mats = FACES.map((face) => {
     const [w, h] = faceSize(part, face);
     const canvas = document.createElement("canvas");
@@ -169,7 +171,7 @@ const nameTag = (name: string, color: string) => {
   ctx.fillStyle = color;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(name, 128, 33);
+  ctx.fillText(name, 128, 33, 232);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
@@ -234,9 +236,17 @@ export class Character {
   private yaw = 0;
 
   constructor(readonly skin: number, name?: string, tagColor = "#ffffff") {
+    // The existing hero/local-player tag identifies the cosmetic recipient.
+    // Keep the engine's skin IDs and every other character unchanged.
+    const localLook = tagColor === "#ffff80" ? readAppearance() : null;
+    const tone = localLook ? SKIN_TONES[localLook.tone].color : undefined;
+    if (localLook) {
+      this.skin = packLook(skin % SKINS.length, localLook.hat, localLook.cape ?? 0);
+      skin = this.skin;
+    }
     const box = (w: number, h: number, d: number, part: Part) => {
       // Per-character clones (textures stay shared) so a hurt flash only tints this one.
-      const m = materialsFor(skin, part).map((x) => x.clone());
+      const m = materialsFor(skin, part, tone).map((x) => x.clone());
       this.mats.push(...m);
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w * U, h * U, d * U), m);
       mesh.castShadow = true;
