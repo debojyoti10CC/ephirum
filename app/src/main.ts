@@ -90,7 +90,7 @@ root.innerHTML = `
       </div>
       <p class="ep-tagline">Outmaneuver five rivals in simultaneous hidden-move voxel combat.</p>
       <div class="title-choices">
-        <fieldset><legend>Character</legend><label class="player-name-label" for="player-name">Your name</label><div class="player-name-row"><input id="player-name" maxlength="24" placeholder="YOU" autocomplete="nickname"><button id="random-name" type="button">Random</button></div><div id="character-grid">${SKINS.slice(0, 3).map((skin, i) => `<button type="button" class="character-card" data-skin="${i}" aria-pressed="${i === 0}"><img src="/characters/${i}.png" alt=""><strong>${skin.name}</strong></button>`).join("")}</div></fieldset>
+        <fieldset><legend>Character</legend><label class="player-name-label" for="player-name">Your name</label><div class="player-name-row"><input id="player-name" maxlength="24" placeholder="YOU" autocomplete="nickname"><button id="random-name" type="button"><svg class="random-cube" width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 15 5 8 9 1 5Z" fill="#ffb45c"/><path d="M1 5 8 9V17L1 13Z" fill="#d46618"/><path d="M8 9 15 5V13L8 17Z" fill="#984211"/><path d="M8 1 15 5V13L8 17 1 13V5ZM1 5 8 9 15 5M8 9V17" fill="none" stroke="#301708" stroke-width="1"/></svg><span>Random</span></button></div><div id="character-grid">${SKINS.slice(0, 3).map((skin, i) => `<button type="button" class="character-card" data-skin="${i}" aria-pressed="${i === 0}"><img src="/characters/${i}.png" alt=""><strong>${skin.name}</strong></button>`).join("")}</div></fieldset>
         <fieldset><legend>Map</legend><div id="inline-maps">${renderArenaCards()}</div></fieldset>
       </div>
       <div class="ep-title-actions">

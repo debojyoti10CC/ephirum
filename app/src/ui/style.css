@@ -2539,3 +2539,10 @@ body.ephirum-shell.ephirum-client {
 @media(max-width:640px) { body.ephirum-shell { overflow-y:auto; } }
 
 @media(min-width:900px) { #inline-maps .picker-card { flex-direction:row; } }
+
+/* Keep the entire game shell in the existing pixel typeface. */
+body.ephirum-shell, body.ephirum-shell * { font-family:var(--pixel); }
+#random-name { display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:10px; padding:8px; }
+.random-cube { flex:none; image-rendering:pixelated; }
+#player-name { font-size:12px; }
+#inline-maps .picker-diff { overflow-wrap:anywhere; }
