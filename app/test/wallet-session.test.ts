@@ -11,7 +11,7 @@ function fixture() {
     async request({ method }: { method: string }) {
       calls.push(method);
       if (reject) throw new Error("User rejected");
-      return method === "eth_requestAccounts" ? ["0x1111111111111111111111111111111111111111"] : chain;
+      return method === "eth_requestAccounts" || method === "eth_accounts" ? ["0x1111111111111111111111111111111111111111"] : chain;
     },
     on(event: string, listener: () => void) { if (!listeners.has(event)) listeners.set(event, new Set()); listeners.get(event)!.add(listener); },
     removeListener(event: string, listener: () => void) { listeners.get(event)?.delete(listener); },
@@ -50,6 +50,48 @@ for (const event of ["accountsChanged", "chainChanged", "disconnect"]) {
     await assert.rejects(pending, /discard stale/);
   });
 }
+
+test("initial approval events are accepted only when the active account still matches", async () => {
+  const listeners = new Map<string, () => void>();
+  const account = "0x1111111111111111111111111111111111111111";
+  let changed = false;
+  const provider = {
+    async request({ method }: { method: string }) {
+      if (method === "eth_requestAccounts") { listeners.get("accountsChanged")?.(); return [account]; }
+      if (method === "eth_accounts") return [changed ? "0x2222222222222222222222222222222222222222" : account];
+      return SEPOLIA_CHAIN_ID;
+    },
+    on(event: string, listener: () => void) { listeners.set(event, listener); },
+    removeListener(event: string) { listeners.delete(event); },
+  };
+  const session = new WalletSession(provider, () => {});
+  assert.equal((await session.connect()).account, account);
+  changed = true;
+  await assert.rejects(session.connect(), /account changed during connection/);
+  assert.equal(session.snapshot().account, null);
+  session.dispose();
+});
+
+test("adds an unknown Sepolia network, then switches; never bypasses rejection", async () => {
+  const calls: Array<{ method: string; params?: unknown[] }> = [];
+  let known = false;
+  const provider = {
+    async request(request: { method: string; params?: unknown[] }) {
+      calls.push(request);
+      if (request.method === "wallet_switchEthereumChain" && !known) throw Object.assign(new Error("Unknown chain"), { code: 4902 });
+      if (request.method === "wallet_addEthereumChain") known = true;
+    },
+    on() {}, removeListener() {},
+  };
+  const session = new WalletSession(provider, () => {});
+  await session.switchToSepolia();
+  assert.deepEqual(calls.map(c => c.method), ["wallet_switchEthereumChain", "wallet_addEthereumChain", "wallet_switchEthereumChain"]);
+  assert.equal((calls[1].params?.[0] as { chainId: string }).chainId, SEPOLIA_CHAIN_ID);
+  session.dispose();
+  const rejected = new WalletSession({ ...provider, async request() { throw Object.assign(new Error("Cancelled"), { code: 4001 }); } }, () => {});
+  await assert.rejects(rejected.switchToSepolia(), /Cancelled/);
+  rejected.dispose();
+});
 
 test("dispose detaches listeners and invalidates pending work", async () => {
   const f = fixture();

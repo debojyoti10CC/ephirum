@@ -22,6 +22,7 @@ export function mountMatchLobby(options: {
     <p class="match-note">Tied eliminations split the rewards for their places. Bots use the same vision rules. Test tokens have no monetary value.</p>
     <div data-friends hidden><label>Friend invite code<input data-code maxlength="32" autocomplete="off" spellcheck="false" placeholder="Enter a friend's code"></label><div class="match-buttons"><button class="ep-btn ep-btn-secondary" data-create>Create room · 10 tokens</button><button class="ep-btn ep-btn-secondary" data-join>Join room · 10 tokens</button></div></div>
     <div class="match-buttons"><button class="ep-btn ep-btn-primary" data-connect>Connect wallet</button><button class="ep-btn ep-btn-secondary" data-mint hidden>Get test tokens</button><button class="ep-btn ep-btn-primary" data-play hidden>Enter Play · 10 tokens</button></div>
+    <p class="match-note">Connect on Ethereum Sepolia, then sign a login message. Connection and sign-in do not transfer tokens or approve spending. Entry transactions are requested separately. Review every wallet prompt; do not bypass security warnings.</p>
     <p data-wallet class="match-note"></p>
     <p data-status role="status" aria-live="polite">Connect your wallet to play.</p>
     <ol data-players class="match-players" aria-label="Match seats"></ol>
@@ -66,7 +67,7 @@ export function mountMatchLobby(options: {
     const occupied = waiting || running;
     el("[data-friends]").hidden = mode !== "friends" || occupied || !bearer;
     button("connect").hidden = !!bearer;
-    button("connect").textContent = config ? "Connect wallet" : "Paid matches · setup pending";
+    button("connect").textContent = !config ? "Paid matches · setup pending" : busy ? (address ? "Verifying & signing in…" : "Connecting · select Sepolia…") : address ? "Finish wallet sign-in" : "Connect wallet";
     button("connect").disabled = busy || !config;
     button("mint").hidden = !bearer || occupied;
     button("play").hidden = !bearer || mode !== "play" || occupied;
@@ -111,7 +112,10 @@ export function mountMatchLobby(options: {
     if (busy) return;
     busy = true; render();
     let failure: string | undefined;
-    try { await operation(); } catch (error) { failure = error instanceof Error ? error.message : "Action failed. Reconnect before retrying."; }
+    try { await operation(); } catch (error) {
+      const code = (error as { code?: unknown })?.code;
+      failure = code === 4001 || code === "ACTION_REJECTED" ? "Wallet request cancelled. Review wallet activity before retrying." : error instanceof Error ? error.message : "Action failed. Reconnect before retrying.";
+    }
     finally { busy = false; render(); if (failure) message(failure); }
   };
   const fundedEntry = async () => {
@@ -145,10 +149,16 @@ export function mountMatchLobby(options: {
       el("[data-wallet]").textContent = "Wallet changed. Reconnect to continue."; render();
     });
     message("Connect your wallet and select Sepolia…");
-    address = await wallet.connect();
+    address = await wallet.connect((connectedAddress) => {
+      address = connectedAddress;
+      el("[data-wallet]").textContent = `Wallet connected: ${address.slice(0, 6)}…${address.slice(-4)} · Sepolia · sign-in pending`;
+      render();
+      message("Verifying the configured test-token and match contracts…");
+    });
     const remote = await api<{ chainId: number; escrowAddress: string; tokenAddress: string; authorityAddress: string }>("/config");
     if (remote.chainId !== 11155111 || remote.escrowAddress.toLowerCase() !== config.escrow.toLowerCase() || remote.tokenAddress.toLowerCase() !== config.token.toLowerCase() || remote.authorityAddress.toLowerCase() !== config.authority.toLowerCase()) throw new Error("Match service does not match the configured deployment");
     const challenge = await api<{ message: string }>("/challenge", { address });
+    message("Sign the Ephirum login message in your wallet. Signing in does not transfer tokens or grant token approval.");
     const signature = await wallet.sign(challenge.message);
     const auth = await api<{ session: string }>("/authenticate", { address, message: challenge.message, signature });
     bearer = auth.session;

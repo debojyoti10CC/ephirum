@@ -51,6 +51,18 @@ The checked-in [match escrow journal](../zama/deployments/match-escrow-sepolia.j
 4. Configure the public fields in `app/.env.example`: `VITE_MATCH_API_URL` (HTTPS origin), `VITE_MATCH_ESCROW_ADDRESS`, `VITE_MATCH_ESCROW_CODE_HASH`, `VITE_MATCH_AUTHORITY_ADDRESS`, and the existing `VITE_TOKEN_ADDRESS`. Never put keys or private RPC credentials in `VITE_*`. Rebuild the frontend. A same-origin reverse proxy may use a blank API origin.
 5. Verify an actual wallet lifecycle on Sepolia: faucet, bounded operator grant, successful and failed entry proofs, public and friend matchmaking, optional bot fill, disconnect/reconnect, all ranks/ties, settlement receipts, cancellation and expiry recovery. Local mocked tests do not establish this live acceptance.
 
+### Wallet connection checks
+
+The primary lobby connects, requests a Sepolia switch (or adds Sepolia if missing), verifies the configured contracts, and asks for a domain-bound, expiring Sign-In with Ethereum login message. Wallet approval is always required. A connected wallet with unfinished authentication shows **Finish wallet sign-in**, not **Connect wallet**; account/network changes invalidate the session. Login does not approve spending or transfer tokens. Wallet security/reputation warnings are controlled by the wallet and must not be bypassed.
+
+Run the opt-in live browser smoke from `app/`:
+
+```sh
+EPHIRUM_WALLET_TEST_URL=https://ephirum.vercel.app node --test test/browser/match-wallet-live.mjs
+```
+
+It uses an ephemeral unfunded wallet and an injected test provider, with real Sepolia read calls and hosted authentication. It tests switch, connection events, cancellation/retry, connected controls, and account invalidation without submitting transactions. It does not exercise native extension dialogs, site reputation warnings, or paid entry/payout.
+
 The original local practice engine remains available through **How to Play → Try controls offline** for learning the controls, with six players and explicit offline labeling. It does not pay tokens.
 
 ## Local checks

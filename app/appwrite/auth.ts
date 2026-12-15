@@ -41,13 +41,17 @@ function buildChallengeMessage(params: {
   expiresAt: number;
 }): string {
   return [
-    "Ephirum Match Server Authentication",
-    `Origin: ${params.origin}`,
+    `${new URL(params.origin).host} wants you to sign in with your Ethereum account:`,
+    params.checksumAddress,
+    "",
+    "Sign in to Ephirum. This does not authorize token transfers or spending.",
+    "",
+    `URI: ${params.origin}`,
+    "Version: 1",
     `Chain ID: ${SEPOLIA_CHAIN_ID}`,
-    `Wallet: ${params.checksumAddress}`,
     `Nonce: ${params.nonce}`,
     `Issued At: ${new Date(params.issuedAt).toISOString()}`,
-    `Expires At: ${new Date(params.expiresAt).toISOString()}`,
+    `Expiration Time: ${new Date(params.expiresAt).toISOString()}`,
   ].join("\n");
 }
 
@@ -291,7 +295,8 @@ export async function authenticateChallenge(
 
   // Verify origin + chainId binding explicitly in the signed message.
   if (
-    !body.message.includes(`\nOrigin: ${options.allowedOrigin}\n`) ||
+    !body.message.startsWith(`${new URL(options.allowedOrigin).host} wants you to sign in with your Ethereum account:\n${checksumAddress}\n`) ||
+    !body.message.includes(`\nURI: ${options.allowedOrigin}\nVersion: 1\n`) ||
     !body.message.includes(`\nChain ID: ${SEPOLIA_CHAIN_ID}\n`)
   ) {
     throw new HttpError(401, "Challenge binding mismatch");

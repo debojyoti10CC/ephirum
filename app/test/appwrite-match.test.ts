@@ -560,7 +560,9 @@ describe("Appwrite Match Adapter", () => {
     });
     assert.equal(ch.status, 200);
     const message = (ch.body as { message: string }).message;
-    assert.ok(message.includes(`Origin: ${ALLOWED_ORIGIN}`));
+    assert.ok(message.startsWith(`${new URL(ALLOWED_ORIGIN).host} wants you to sign in with your Ethereum account:\n`));
+    assert.ok(message.includes(`URI: ${ALLOWED_ORIGIN}\nVersion: 1\n`));
+    assert.ok(message.includes("Expiration Time:"));
     assert.ok(message.includes(`Chain ID: ${SEPOLIA_CHAIN_ID}`));
 
     const signature = await wallet.signMessage(message);

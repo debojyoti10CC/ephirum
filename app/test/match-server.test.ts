@@ -398,9 +398,9 @@ describe("Authoritative Match Server", () => {
         body: { address: alice.address },
       });
       assert.equal(chRes.status, 200);
-      assert.ok(chRes.data.message.includes(`Origin: ${ALLOWED_ORIGIN}`));
+      assert.ok(chRes.data.message.includes(`URI: ${ALLOWED_ORIGIN}\nVersion: 1\n`));
       assert.ok(chRes.data.message.includes(`Chain ID: ${SEPOLIA_CHAIN_ID}`));
-      assert.ok(chRes.data.message.includes(`Wallet: ${alice.address}`));
+      assert.ok(chRes.data.message.startsWith(`${new URL(ALLOWED_ORIGIN).host} wants you to sign in with your Ethereum account:\n${alice.address}\n`));
 
       // Bob signing Alice's challenge must fail.
       const bobSig = await bob.signMessage(chRes.data.message);

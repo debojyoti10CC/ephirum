@@ -374,15 +374,15 @@
     "semantic_hash": ""
   },
   "app/src/lib/zama/wallet-session.ts": {
-    "mtime": 1797351274.3495986,
-    "seen": 1797351283.500773,
-    "ast_hash": "a5bf3974395f80d637effb17738e9b78",
+    "mtime": 1797419866.1736746,
+    "seen": 1797420354.2837446,
+    "ast_hash": "e733979ecfea65ac93f26b8b4eccb894",
     "semantic_hash": ""
   },
   "app/test/wallet-session.test.ts": {
-    "mtime": 1797351274.3565986,
-    "seen": 1797351283.5007982,
-    "ast_hash": "8c767121480f7e26a489d37dde626312",
+    "mtime": 1797419877.2725806,
+    "seen": 1797420354.2837734,
+    "ast_hash": "4f0ae9af3f832442d06a229e0fbb8ac1",
     "semantic_hash": ""
   },
   "docs/frontend-evidence.md": {
@@ -476,9 +476,9 @@
     "semantic_hash": ""
   },
   "app/test/browser/wallet.test.mjs": {
-    "mtime": 1797259032.649867,
-    "seen": 1797259146.8071501,
-    "ast_hash": "42f2af9a25eaf445a7389fe12509ca7f",
+    "mtime": 1797420256.7923627,
+    "seen": 1797420354.28376,
+    "ast_hash": "682c78bdaf34e98f804e80863bf243d0",
     "semantic_hash": ""
   },
   "app/src/game/arena-view.ts": {
@@ -848,15 +848,15 @@
     "semantic_hash": ""
   },
   "app/src/lib/match/wallet.ts": {
-    "mtime": 1797351274.3505988,
-    "seen": 1797351283.5007575,
-    "ast_hash": "69f9b59ab352b6a9018a9a446a0384ba",
+    "mtime": 1797419366.8749175,
+    "seen": 1797420354.2837303,
+    "ast_hash": "569a20eb999ebf838c5b96bad71702ef",
     "semantic_hash": ""
   },
   "app/src/ui/match-lobby.ts": {
-    "mtime": 1797351274.3455987,
-    "seen": 1797351283.500777,
-    "ast_hash": "e7fcae4676ebd20e3a9ff71dd99caf65",
+    "mtime": 1797419384.886764,
+    "seen": 1797420354.2837486,
+    "ast_hash": "15626fe2f61115eddc2505d255b5d91a",
     "semantic_hash": ""
   },
   "zama/contracts/EphirumMatchEscrow.sol": {
@@ -896,15 +896,15 @@
     "semantic_hash": ""
   },
   "app/server/service.ts": {
-    "mtime": 1797351274.3525987,
-    "seen": 1797351283.500741,
-    "ast_hash": "2a6fd863840e235478fa62f197a29f36",
+    "mtime": 1797419901.129378,
+    "seen": 1797420354.2837145,
+    "ast_hash": "f228126fad8be515f49ced07d770d5f6",
     "semantic_hash": ""
   },
   "app/test/browser/match-lobby.test.mjs": {
-    "mtime": 1797331306.3548982,
-    "seen": 1797331315.0038784,
-    "ast_hash": "fb71359ef4a9fef4c5bd42d7e932f4e2",
+    "mtime": 1797419485.8909047,
+    "seen": 1797420354.2837555,
+    "ast_hash": "2430d722d0d3dac490309226f0530c1e",
     "semantic_hash": ""
   },
   "app/test/match-rules.test.ts": {
@@ -914,15 +914,15 @@
     "semantic_hash": ""
   },
   "app/test/match-server.test.ts": {
-    "mtime": 1797351274.3575985,
-    "seen": 1797351283.5007918,
-    "ast_hash": "f2c27f78ab57ad9fd333074344592b54",
+    "mtime": 1797419656.8644514,
+    "seen": 1797420354.2837663,
+    "ast_hash": "cf25839d4056fe2c9f73eacff704bdef",
     "semantic_hash": ""
   },
   "docs/matchmaking.md": {
-    "mtime": 1797416648.8240178,
-    "seen": 1797416653.8675375,
-    "ast_hash": "232734573ca053c2bb0785233b9ae3a1",
+    "mtime": 1797420340.2476554,
+    "seen": 1797420354.2838337,
+    "ast_hash": "7ad3c130f12f1c38cd14827238e7eb50",
     "semantic_hash": ""
   },
   "app/test/match-store.test.ts": {
@@ -944,9 +944,9 @@
     "semantic_hash": ""
   },
   "zama/deployments/match-escrow-sepolia.json": {
-    "mtime": 1797416638.447111,
-    "seen": 1797416653.8674664,
-    "ast_hash": "5b1606b83d639263edced87dbd9ffa1c",
+    "mtime": 1797420333.1447155,
+    "seen": 1797420354.2837946,
+    "ast_hash": "49e250c783cbe096be7a29aec2ba5d63",
     "semantic_hash": ""
   },
   "app/scripts/fund-match-treasury.mjs": {
@@ -956,9 +956,9 @@
     "semantic_hash": ""
   },
   "app/appwrite/auth.ts": {
-    "mtime": 1797351274.3525987,
-    "seen": 1797351283.5007188,
-    "ast_hash": "3e20b5fe0b300cd1fc99365f352a6ddd",
+    "mtime": 1797419450.2712076,
+    "seen": 1797420354.2836933,
+    "ast_hash": "6ced7bb905e5580fb9303f10aec3923f",
     "semantic_hash": ""
   },
   "app/appwrite/client.ts": {
@@ -1028,9 +1028,9 @@
     "semantic_hash": ""
   },
   "app/test/appwrite-match.test.ts": {
-    "mtime": 1797351274.3545988,
-    "seen": 1797351283.5007803,
-    "ast_hash": "ed7caa05f78597e1533d0256137a7b1f",
+    "mtime": 1797419460.442121,
+    "seen": 1797420354.2837522,
+    "ast_hash": "c6b711992b176c44399041dbd5e9162b",
     "semantic_hash": ""
   },
   "app/appwrite/schedule.ts": {
@@ -1169,6 +1169,12 @@
     "mtime": 1797351274.3465989,
     "seen": 1797351283.5007496,
     "ast_hash": "50c5c9b34281a5fb8bcb36ec8030ebca",
+    "semantic_hash": ""
+  },
+  "app/test/browser/match-wallet-live.mjs": {
+    "mtime": 1797419895.8164232,
+    "seen": 1797420354.283757,
+    "ast_hash": "5c504525e9b7f8479d3130f3dad9b385",
     "semantic_hash": ""
   }
 }

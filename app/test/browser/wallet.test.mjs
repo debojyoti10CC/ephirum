@@ -28,7 +28,7 @@ async function walletPage(chain = "0xaa36a7") {
       async request({method,params}) {
         window.mockWalletRequests.push(method);
         if (window.mockWalletReject) throw Error("sensitive provider payload");
-        if (method === "eth_requestAccounts") return ["0x1111111111111111111111111111111111111111"];
+        if (method === "eth_requestAccounts" || method === "eth_accounts") return ["0x1111111111111111111111111111111111111111"];
         if (method === "wallet_switchEthereumChain") {
           window.mockWalletChain = params[0].chainId;
           window.mockWalletEmit("chainChanged", window.mockWalletChain);

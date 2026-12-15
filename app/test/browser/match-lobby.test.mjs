@@ -17,7 +17,7 @@ before(async () => {
       export function readMatchConfig(){return ${JSON.stringify({ api: "", escrow: identities.escrowAddress, authority: identities.authorityAddress, token: identities.tokenAddress, hash: "0x" + "4".repeat(64) })};}
       export class MatchWallet {
         constructor(_provider,_config,clear){this.clear=clear;globalThis.clearMatchWallet=clear;}
-        async connect(){return "0x"+"5".repeat(40)} async sign(){return "fixture-signature"}
+        async connect(connected){const address="0x"+"5".repeat(40);connected?.(address);return address} async sign(){if(globalThis.rejectSign)throw Object.assign(new Error("User rejected"),{code:4001});return "fixture-signature"}
         async entry(){return this.ticket??globalThis.failedTicket??null} async enter(){if(this.ticket??globalThis.failedTicket)return this.ticket??globalThis.failedTicket;globalThis.entries=(globalThis.entries??0)+1;return this.ticket={id:1n,confirmed:false,funded:false,started:false,settled:false,deadline:9999999999}}
         async confirm(){this.ticket.confirmed=true;this.ticket.funded=true;return true} async mint(){globalThis.mints=(globalThis.mints??0)+1}
         async refundExpired(){} async refundFailed(){globalThis.refunds=(globalThis.refunds??0)+1;this.ticket=null;globalThis.failedTicket=null;} dispose(){}
@@ -54,7 +54,7 @@ for (const width of [1280, 390]) test(`two primary modes and honest deployment g
   } finally { await page.close(); }
 });
 
-async function fixture(mode = "friends", failed = false) {
+async function fixture(mode = "friends", failed = false, rejectSign = false) {
   const page = await browser.newPage();
   const requests = [];
   let state = { phase: "idle" };
@@ -84,10 +84,26 @@ async function fixture(mode = "friends", failed = false) {
     window.lobby.open(mode);
   }, mode);
   if (failed) await page.evaluate(() => { window.failedTicket = { id: 1n, confirmed: true, funded: false, started: false, settled: false, deadline: 9999999999 }; });
+  if (rejectSign) await page.evaluate(() => { window.rejectSign = true; });
   await page.locator("[data-connect]").click();
-  await page.waitForFunction(() => document.querySelector("[data-connect]").hidden);
+  if (rejectSign) await page.waitForFunction(() => document.querySelector("[data-connect]").textContent === "Finish wallet sign-in");
+  else await page.waitForFunction(() => document.querySelector("[data-connect]").hidden);
   return { page, requests, setState: next => { state = next; }, expireSession: () => { unauthorized = true; } };
 }
+
+test("connected wallet with rejected sign-in shows retry instead of Connect wallet", async () => {
+  const { page } = await fixture("play", false, true);
+  try {
+    assert.match(await page.locator("[data-wallet]").textContent(), /Wallet connected:.*Sepolia.*pending/);
+    assert.match(await page.locator("[data-status]").textContent(), /cancelled/);
+    assert.equal(await page.locator("[data-play]").isHidden(), true);
+    await page.evaluate(() => { window.rejectSign = false; });
+    await page.locator("[data-connect]").click();
+    await page.waitForFunction(() => document.querySelector("[data-connect]").hidden);
+    assert.equal(await page.locator("[data-connect]").isHidden(), true);
+    assert.equal(await page.locator("[data-play]").isVisible(), true);
+  } finally { await page.close(); }
+});
 
 test("friends host can wait for six humans or explicitly fill five empty seats with bots", async () => {
   const { page, requests } = await fixture();

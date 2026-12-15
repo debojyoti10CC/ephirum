@@ -41,10 +41,10 @@ export class MatchWallet {
   private token?: Contract;
   private fhe?: ReturnType<typeof createFheClient>;
   constructor(private readonly injected: WalletProvider, readonly config: MatchConfig, clear: () => void) {
-    this.provider = new BrowserProvider(injected);
+    this.provider = new BrowserProvider(injected, "any");
     this.session = new WalletSession(injected, () => { this.fhe?.dispose(); this.fhe = undefined; this.escrow = undefined; this.token = undefined; clear(); });
   }
-  async connect() {
+  async connect(onConnected?: (address: string) => void) {
     let identity = await this.session.connect();
     if (identity.chainId !== SEPOLIA_CHAIN_ID) {
       await this.session.switchToSepolia();
@@ -55,6 +55,7 @@ export class MatchWallet {
     guard();
     this.escrow = new Contract(this.config.escrow, ESCROW_ABI, signer);
     this.token = new Contract(this.config.token, TOKEN_ABI, signer);
+    onConnected?.(identity.account!);
     await this.preflight();
     guard();
     this.fhe = createFheClient(this.injected as Parameters<typeof createFheClient>[0], this.config.escrow as `0x${string}`, this.session);

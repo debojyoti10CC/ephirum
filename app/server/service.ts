@@ -1205,13 +1205,17 @@ export function createMatchService(options: MatchServiceOptions): MatchService {
     const nonce = toHex(randBytes(16));
     const expiresAt = now + challengeTtlMs;
     const message = [
-      "Ephirum Match Server Authentication",
-      `Origin: ${allowedOrigin}`,
+      `${new URL(allowedOrigin).host} wants you to sign in with your Ethereum account:`,
+      checksumAddress,
+      "",
+      "Sign in to Ephirum. This does not authorize token transfers or spending.",
+      "",
+      `URI: ${allowedOrigin}`,
+      "Version: 1",
       `Chain ID: ${SEPOLIA_CHAIN_ID}`,
-      `Wallet: ${checksumAddress}`,
       `Nonce: ${nonce}`,
       `Issued At: ${new Date(now).toISOString()}`,
-      `Expires At: ${new Date(expiresAt).toISOString()}`,
+      `Expiration Time: ${new Date(expiresAt).toISOString()}`,
     ].join("\n");
 
     challengesByMessage.set(message, {

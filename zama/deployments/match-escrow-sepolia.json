@@ -47,8 +47,8 @@
     "workerFunctionId": "ephirum-worker",
     "apiOrigin": "https://ephirum-game-api.sgp.appwrite.run",
     "status": "deployed-smoke-tested",
-    "apiDeploymentId": "6b2264efc54df8022a26",
-    "workerDeploymentId": "6b2264f8d4f2d1e92a0d",
-    "verification": "API config HTTP 200; reserve 300000000; CORS preflight 204; worker maintenance HTTP 200; live frontend Friends lobby enables Connect wallet. Full wallet-to-payout lifecycle remains unverified."
+    "apiDeploymentId": "6b2272af329cedbbc524",
+    "workerDeploymentId": "6b2272b8e6f463fbbccb",
+    "verification": "API config HTTP 200; reserve 300000000; CORS preflight 204; worker maintenance HTTP 200. Live browser wallet smoke passed using an ephemeral unfunded wallet and injected test provider: Sepolia switch, approval events, cancelled/retried SIWE login, real API authentication, connected controls, and account invalidation. No transactions submitted; real wallet extension security/reputation prompts and the full wallet-to-payout lifecycle remain unverified."
   }
 }
