@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797415537.068319,
-    "seen": 1797415541.112913,
-    "ast_hash": "289286f82a3be0361c61fa600235e3a9",
+    "mtime": 1797416641.6220825,
+    "seen": 1797416653.8675153,
+    "ast_hash": "3035971a0a3638dc6a136a3ceed2ec6f",
     "semantic_hash": ""
   },
   "app/index.html": {
@@ -920,9 +920,9 @@
     "semantic_hash": ""
   },
   "docs/matchmaking.md": {
-    "mtime": 1797337176.7976673,
-    "seen": 1797337214.504425,
-    "ast_hash": "b8558a7a3c52896b51c21c85cf690c89",
+    "mtime": 1797416648.8240178,
+    "seen": 1797416653.8675375,
+    "ast_hash": "232734573ca053c2bb0785233b9ae3a1",
     "semantic_hash": ""
   },
   "app/test/match-store.test.ts": {
@@ -944,9 +944,9 @@
     "semantic_hash": ""
   },
   "zama/deployments/match-escrow-sepolia.json": {
-    "mtime": 1797333539.4401042,
-    "seen": 1797333709.6674204,
-    "ast_hash": "2a24d91f9e5367e7ed752e3e317f3597",
+    "mtime": 1797416638.447111,
+    "seen": 1797416653.8674664,
+    "ast_hash": "5b1606b83d639263edced87dbd9ffa1c",
     "semantic_hash": ""
   },
   "app/scripts/fund-match-treasury.mjs": {

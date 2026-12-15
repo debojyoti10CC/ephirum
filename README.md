@@ -44,7 +44,7 @@ There are two distinct online implementations:
 
 The separate FHE interface remains accessible with an arena invite (`/#arena=1`). Terminal gameplay replay can become public; confidential token balances do not become public with it. See the [deployment manifests](zama/deployments/), [privacy and operation guide](docs/matchmaking.md), and [historical acceptance record](docs/acceptance-status.md).
 
-**Status:** local gameplay, match-service fixtures, and contract mocks are testable. Online entry requires a configured service, reviewed contract identities, funded treasury, and wallet approval. The [match escrow journal](zama/deployments/match-escrow-sepolia.json) records deployment and treasury top-ups, with backend code deployment pending and the live lifecycle unverified. An unconfigured build disables paid entry. Screenshots and local tests do not establish a completed live wallet-to-payout match. The hosted frontend may differ from this checkout.
+**Status:** local gameplay, match-service fixtures, and contract mocks are testable. Online entry requires a configured service, reviewed contract identities, funded treasury, and wallet approval. The [match escrow journal](zama/deployments/match-escrow-sepolia.json) records deployment and treasury top-ups, with the Appwrite API/worker deployed and smoke-tested, but the full live wallet-to-payout lifecycle still unverified. An unconfigured build disables paid entry. Screenshots and local tests do not establish a completed live wallet-to-payout match. The hosted frontend may differ from this checkout.
 
 ## Run locally
 

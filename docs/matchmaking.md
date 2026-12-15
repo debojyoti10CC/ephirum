@@ -43,7 +43,7 @@ The match service keeps consumed entry IDs and settlement results in an atomic, 
 
 ## Configuration and operation
 
-The checked-in [match escrow journal](../zama/deployments/match-escrow-sepolia.json) records a deployed, source-matched escrow and historical treasury top-ups. It still marks the live lifecycle unverified and the Appwrite backend as awaiting code deployment. Those journal entries are not a fresh network check. Until the backend and frontend trust settings are configured, the two lobby buttons show the rules and disable paid entry.
+The checked-in [match escrow journal](../zama/deployments/match-escrow-sepolia.json) records a deployed, source-matched escrow and historical treasury top-ups. The Appwrite API and worker are deployed and smoke-tested; the live frontend exposes wallet connection in both lobbies. The full wallet-to-payout lifecycle remains unverified. Those journal entries are not a fresh network check. An unconfigured build still shows the rules and disables paid entry.
 
 1. Review the existing deployment journal before deploying anything. For a new deployment, review/commit contract sources and the lockfile, then deploy the separate escrow using `zama/scripts/deploy-match.ts`. The script requires the existing deployment environment (`SEPOLIA_RPC_URL`, `DEPLOYER_PRIVATE_KEY`, `EPHIRUM_DEPLOY_CONFIRM=deploy-ephirum-sepolia`) and `EPHIRUM_MATCH_AUTHORITY_ADDRESS`. Token identity comes from `EPHIRUM_MATCH_TOKEN_ADDRESS` or the existing deployment journal. The new journal is `zama/deployments/match-escrow-sepolia.json`; existing deployments are not overwritten.
 2. Verify the deployed source/runtime and immutable authority/token. Fund the authority wallet with Sepolia gas. Sponsor treasury top-ups use ERC7984 operator authorization, `requestTopUp`, public decryption of `getTopUpHandle`, and `confirmTopUp` with the proof; 100 test tokens are recognized only after a valid success proof. Failed top-ups have a separate actual-receipt refund path.
@@ -86,5 +86,7 @@ Use `app/appwrite/schema.json` as the provisioning specification for the databas
 - The runtime must inject the scoped ephemeral `x-appwrite-key` header. The adapter rejects executions without it.
 - Route the public function's `/api/match/*` paths to the frontend's configured API origin and preserve the exact allowed frontend origin. Verify CORS before connecting a wallet.
 - Configure worker timeouts and maintenance/recovery executions according to the schema. The implementation also schedules one-off recovery executions; verify scheduling support and resource limits on the chosen Appwrite plan.
+
+For CLI production deployments, build from the full checkout with `vercel build --prod --cwd app`, then use `vercel deploy --prebuilt --prod --cwd app`: a remote upload scoped to `app/` omits required `shared/` and `zama/lib/` imports. Ensure all public `VITE_*` settings are populated during the build; sensitive Vercel variables pull as empty values. Never supply private keys through Vite.
 
 The local adapter/locking tests use an injectable store and escrow; they do not prove Appwrite provisioning, hosted scheduling, a funded treasury, or real Sepolia settlement. Verify those separately before enabling online entry.
