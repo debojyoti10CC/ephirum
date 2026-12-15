@@ -2,6 +2,9 @@
 
 **Six players. One survivor. A voxel survival arena with fog of war, customizable characters, and Zama confidential test tokens.**
 
+> ## 🎬 [Watch the Ephirum demo](https://x.com/ephirum/status/2132809113289871526)
+> See Ephirum in action on X.
+
 [Frontend](https://ephirum.vercel.app) · [Matchmaking guide](docs/matchmaking.md) · [Deployment review](docs/deployment-review.md) · [Screenshots](#screenshots)
 
 ![Ephirum title screen with character customization and map selection](docs/screenshots/01-title.png)
