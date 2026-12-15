@@ -1,5 +1,7 @@
 # Interim acceptance map — objective NOT achieved
 
+> Historical checkpoint: this document describes the earlier FHE-arena acceptance pass. Its test counts, deployment gates, and absence-of-backend statements are not a current checkout inventory. For the current Play/Friends server architecture, privacy boundaries, setup, and screenshot gallery, start with [README.md](../README.md) and [matchmaking.md](matchmaking.md). Live wallet acceptance still requires current evidence.
+
 Objective: deliver the six-player Ephirum game built on Zama described in `implementation-plan.md` (owner-renamed from `migration.md`), use Gemini terminal subagents, review their artifacts and push small logical commits. Completion means an externally reproducible Sepolia match and payout, authorized private browser gameplay, deployment/source evidence, hosting, video and X publication—not simply passing local tests.
 
 This is an **interim** evidence map, not an exhaustive final audit or approval. The detailed rule/security test matrix in plan §14 remains unchecked until item-by-item evidence review. Missing/uncertain coverage stays incomplete.

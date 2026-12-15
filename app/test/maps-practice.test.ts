@@ -88,11 +88,11 @@ import {
   walkableTile,
   zoneAt,
   OfflineArenaEngine,
-} from "../src/game/nightfall-rules.ts";
+} from "../src/game/practice-rules.ts";
 import { BOT_NAMES, PracticeBot } from "../src/game/bot.ts";
 import { sfx } from "../src/game/sfx.ts";
 
-// Upstream Nightfall (197957e935a3d89bf1b1428987a1e725dfc73462) ground-truth 12×12 quadrants from scripts/gen-map.py.
+// Original map fixture ground-truth 12×12 quadrants from scripts/gen-map.py.
 const UPSTREAM_HALVES: readonly { readonly name: string; readonly half: readonly string[] }[] = [
   {
     name: "Moonlit Woods",
@@ -192,7 +192,7 @@ test("shared/map.json is byte-for-byte unchanged and every tile, spawn and chest
   assert.equal(
     sha,
     "2c965884f8975e2930c2a5af877694a4d49001d2e5c2fa6c74a1d9bf73ff7f57",
-    "shared/map.json SHA-256 must match upstream Nightfall 197957e935a3d89bf1b1428987a1e725dfc73462",
+    "shared/map.json SHA-256 must match the original map fixture",
   );
 
   assert.equal(MAP_W, 24);

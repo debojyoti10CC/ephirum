@@ -1,0 +1,765 @@
+{
+  "$schema": "https://ephirum.app/schemas/appwrite-deployment.v1.json",
+  "version": "1.0.0",
+  "project": {
+    "name": "ephirum-game",
+    "endpoint": "https://sgp.cloud.appwrite.io/v1",
+    "databaseId": "ephirum",
+    "databaseName": "Ephirum Match State"
+  },
+  "sepoliaDeployment": {
+    "chainId": 11155111,
+    "escrowAddress": "0xf9e9082826d2b651B5DBEFe1701e7ca070C26288",
+    "tokenAddress": "0xBf34AeADF055C84B823Fefd977f4Adb64a3fC64b",
+    "authorityAddress": "0xC73FDf88092f1fA622a73111B63C160457552dbE"
+  },
+  "functions": [
+    {
+      "functionId": "ephirum-api",
+      "name": "Ephirum Match API",
+      "runtime": "node-22",
+      "entrypoint": "dist/api.mjs",
+      "commands": "npm install --omit=dev",
+      "execute": [
+        "any"
+      ],
+      "timeout": 60,
+      "enabled": true,
+      "logging": true,
+      "scopes": [
+        "documents.read",
+        "documents.write",
+        "executions.write"
+      ],
+      "requiredEnv": [
+        "MATCH_AUTHORITY_PRIVATE_KEY",
+        "SEPOLIA_RPC_URL",
+        "MATCH_ESCROW_ADDRESS",
+        "MATCH_TOKEN_ADDRESS",
+        "MATCH_ALLOWED_ORIGIN",
+        "MATCH_SESSION_SECRET",
+        "APPWRITE_DATABASE_ID",
+        "APPWRITE_WORKER_FUNCTION_ID"
+      ],
+      "defaultEnv": {
+        "APPWRITE_DATABASE_ID": "ephirum",
+        "APPWRITE_WORKER_FUNCTION_ID": "ephirum-worker",
+        "MATCH_ESCROW_ADDRESS": "0xf9e9082826d2b651B5DBEFe1701e7ca070C26288",
+        "MATCH_TOKEN_ADDRESS": "0xBf34AeADF055C84B823Fefd977f4Adb64a3fC64b"
+      },
+      "secretEnv": [
+        "MATCH_AUTHORITY_PRIVATE_KEY",
+        "SEPOLIA_RPC_URL",
+        "MATCH_SESSION_SECRET"
+      ]
+    },
+    {
+      "functionId": "ephirum-worker",
+      "name": "Ephirum Match Room Worker",
+      "runtime": "node-22",
+      "entrypoint": "dist/worker.mjs",
+      "commands": "npm install --omit=dev",
+      "execute": [],
+      "timeout": 900,
+      "enabled": true,
+      "logging": true,
+      "scopes": [
+        "documents.read",
+        "documents.write",
+        "executions.write"
+      ],
+      "requiredEnv": [
+        "MATCH_AUTHORITY_PRIVATE_KEY",
+        "SEPOLIA_RPC_URL",
+        "MATCH_ESCROW_ADDRESS",
+        "MATCH_TOKEN_ADDRESS",
+        "MATCH_ALLOWED_ORIGIN",
+        "MATCH_SESSION_SECRET",
+        "APPWRITE_DATABASE_ID",
+        "APPWRITE_WORKER_FUNCTION_ID"
+      ],
+      "defaultEnv": {
+        "APPWRITE_DATABASE_ID": "ephirum",
+        "APPWRITE_WORKER_FUNCTION_ID": "ephirum-worker",
+        "MATCH_ESCROW_ADDRESS": "0xf9e9082826d2b651B5DBEFe1701e7ca070C26288",
+        "MATCH_TOKEN_ADDRESS": "0xBf34AeADF055C84B823Fefd977f4Adb64a3fC64b"
+      },
+      "secretEnv": [
+        "MATCH_AUTHORITY_PRIVATE_KEY",
+        "SEPOLIA_RPC_URL",
+        "MATCH_SESSION_SECRET"
+      ],
+      "interval": 60
+    }
+  ],
+  "collections": [
+    {
+      "collectionId": "auth_challenges",
+      "name": "Auth Challenges",
+      "permissions": [],
+      "documentSecurity": false,
+      "enabled": true,
+      "idConvention": "ch_<32hex> for active challenge; used_<31hex> for atomic one-use marker (<=36 chars)",
+      "attributes": [
+        {
+          "key": "kind",
+          "type": "string",
+          "size": 16,
+          "required": true
+        },
+        {
+          "key": "wallet",
+          "type": "string",
+          "size": 42,
+          "required": true
+        },
+        {
+          "key": "checksumAddress",
+          "type": "string",
+          "size": 42,
+          "required": true
+        },
+        {
+          "key": "nonce",
+          "type": "string",
+          "size": 64,
+          "required": true
+        },
+        {
+          "key": "messageHash",
+          "type": "string",
+          "size": 64,
+          "required": true
+        },
+        {
+          "key": "expiresAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "createdAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "idx_wallet_kind_exp",
+          "type": "key",
+          "attributes": [
+            "wallet",
+            "kind",
+            "expiresAt"
+          ],
+          "orders": [
+            "ASC",
+            "ASC",
+            "ASC"
+          ]
+        },
+        {
+          "key": "idx_expiresAt",
+          "type": "key",
+          "attributes": [
+            "expiresAt"
+          ],
+          "orders": [
+            "ASC"
+          ]
+        }
+      ]
+    },
+    {
+      "collectionId": "entries",
+      "name": "Consumed Match Entries",
+      "permissions": [],
+      "documentSecurity": false,
+      "enabled": true,
+      "idConvention": "sha256(canonicalEntryId).slice(0, 32) (32 hex chars; enforces global uniqueness)",
+      "attributes": [
+        {
+          "key": "entryId",
+          "type": "string",
+          "size": 80,
+          "required": true
+        },
+        {
+          "key": "wallet",
+          "type": "string",
+          "size": 42,
+          "required": true
+        },
+        {
+          "key": "roomId",
+          "type": "string",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "mode",
+          "type": "string",
+          "size": 16,
+          "required": true
+        },
+        {
+          "key": "mapId",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 64
+        },
+        {
+          "key": "status",
+          "type": "string",
+          "size": 16,
+          "required": true
+        },
+        {
+          "key": "slot",
+          "type": "integer",
+          "required": true,
+          "min": -1,
+          "max": 5
+        },
+        {
+          "key": "deadline",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "startTxHash",
+          "type": "string",
+          "size": 80,
+          "required": false
+        },
+        {
+          "key": "cancelTxHash",
+          "type": "string",
+          "size": 80,
+          "required": false
+        },
+        {
+          "key": "recoveryReason",
+          "type": "string",
+          "size": 512,
+          "required": false
+        },
+        {
+          "key": "resultJson",
+          "type": "string",
+          "size": 4096,
+          "required": false
+        },
+        {
+          "key": "settlementStatus",
+          "type": "string",
+          "size": 16,
+          "required": true
+        },
+        {
+          "key": "nextRetryAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "createdAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "updatedAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "idx_entryId_unique",
+          "type": "unique",
+          "attributes": [
+            "entryId"
+          ],
+          "orders": [
+            "ASC"
+          ]
+        },
+        {
+          "key": "idx_wallet_updated",
+          "type": "key",
+          "attributes": [
+            "wallet",
+            "updatedAt"
+          ],
+          "orders": [
+            "ASC",
+            "DESC"
+          ]
+        },
+        {
+          "key": "idx_wallet_status",
+          "type": "key",
+          "attributes": [
+            "wallet",
+            "status"
+          ],
+          "orders": [
+            "ASC",
+            "ASC"
+          ]
+        },
+        {
+          "key": "idx_roomId",
+          "type": "key",
+          "attributes": [
+            "roomId"
+          ],
+          "orders": [
+            "ASC"
+          ]
+        },
+        {
+          "key": "idx_settlement_retry",
+          "type": "key",
+          "attributes": [
+            "status",
+            "settlementStatus",
+            "nextRetryAt"
+          ],
+          "orders": [
+            "ASC",
+            "ASC",
+            "ASC"
+          ]
+        },
+        {
+          "key": "idx_status_updated",
+          "type": "key",
+          "attributes": [
+            "status",
+            "updatedAt"
+          ],
+          "orders": [
+            "ASC",
+            "DESC"
+          ]
+        }
+      ]
+    },
+    {
+      "collectionId": "rooms",
+      "name": "Match Rooms",
+      "permissions": [],
+      "documentSecurity": false,
+      "enabled": true,
+      "idConvention": "r_<24hex> (26 chars)",
+      "attributes": [
+        {
+          "key": "mode",
+          "type": "string",
+          "size": 16,
+          "required": true
+        },
+        {
+          "key": "code",
+          "type": "string",
+          "size": 32,
+          "required": false
+        },
+        {
+          "key": "mapId",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 64
+        },
+        {
+          "key": "phase",
+          "type": "string",
+          "size": 16,
+          "required": true
+        },
+        {
+          "key": "hostWallet",
+          "type": "string",
+          "size": 42,
+          "required": false
+        },
+        {
+          "key": "fillBots",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "key": "humanCount",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 6
+        },
+        {
+          "key": "humansJson",
+          "type": "string",
+          "size": 16384,
+          "required": true
+        },
+        {
+          "key": "seatsJson",
+          "type": "string",
+          "size": 16384,
+          "required": true
+        },
+        {
+          "key": "worldJson",
+          "type": "string",
+          "size": 16384,
+          "required": false
+        },
+        {
+          "key": "workerOwner",
+          "type": "string",
+          "size": 64,
+          "required": false
+        },
+        {
+          "key": "workerHeartbeatAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "createdAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "expiresAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "startedAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "finishedAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "updatedAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "error",
+          "type": "string",
+          "size": 512,
+          "required": false
+        }
+      ],
+      "indexes": [
+        {
+          "key": "idx_public_match",
+          "type": "key",
+          "attributes": [
+            "mode",
+            "phase",
+            "mapId",
+            "createdAt"
+          ],
+          "orders": [
+            "ASC",
+            "ASC",
+            "ASC",
+            "ASC"
+          ]
+        },
+        {
+          "key": "idx_invite_code",
+          "type": "key",
+          "attributes": [
+            "code",
+            "phase"
+          ],
+          "orders": [
+            "ASC",
+            "ASC"
+          ]
+        },
+        {
+          "key": "idx_phase_updated",
+          "type": "key",
+          "attributes": [
+            "phase",
+            "updatedAt"
+          ],
+          "orders": [
+            "ASC",
+            "DESC"
+          ]
+        }
+      ]
+    },
+    {
+      "collectionId": "snapshots",
+      "name": "Per-Wallet Own Vision Snapshots",
+      "permissions": [],
+      "documentSecurity": false,
+      "enabled": true,
+      "idConvention": "sha256(roomId + ':' + walletLower).slice(0, 32) (32 hex chars)",
+      "attributes": [
+        {
+          "key": "roomId",
+          "type": "string",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "wallet",
+          "type": "string",
+          "size": 42,
+          "required": true
+        },
+        {
+          "key": "entryId",
+          "type": "string",
+          "size": 80,
+          "required": true
+        },
+        {
+          "key": "slot",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 5
+        },
+        {
+          "key": "phase",
+          "type": "string",
+          "size": 16,
+          "required": true
+        },
+        {
+          "key": "tickSeq",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "serverNow",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "arenaJson",
+          "type": "string",
+          "size": 16384,
+          "required": true
+        },
+        {
+          "key": "visionJson",
+          "type": "string",
+          "size": 16384,
+          "required": true
+        },
+        {
+          "key": "broadcastJson",
+          "type": "string",
+          "size": 4096,
+          "required": false
+        },
+        {
+          "key": "worldJson",
+          "type": "string",
+          "size": 16384,
+          "required": false
+        },
+        {
+          "key": "updatedAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "idx_room_wallet",
+          "type": "key",
+          "attributes": [
+            "roomId",
+            "wallet"
+          ],
+          "orders": [
+            "ASC",
+            "ASC"
+          ]
+        },
+        {
+          "key": "idx_updatedAt",
+          "type": "key",
+          "attributes": [
+            "updatedAt"
+          ],
+          "orders": [
+            "ASC"
+          ]
+        }
+      ]
+    },
+    {
+      "collectionId": "actions",
+      "name": "Queued Player Actions",
+      "permissions": [],
+      "documentSecurity": false,
+      "enabled": true,
+      "idConvention": "a_<ts36>_<12hex> (<=26 chars)",
+      "attributes": [
+        {
+          "key": "roomId",
+          "type": "string",
+          "size": 36,
+          "required": true
+        },
+        {
+          "key": "wallet",
+          "type": "string",
+          "size": 42,
+          "required": true
+        },
+        {
+          "key": "slot",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 5
+        },
+        {
+          "key": "action",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 3
+        },
+        {
+          "key": "dir",
+          "type": "integer",
+          "required": true,
+          "min": 0,
+          "max": 3
+        },
+        {
+          "key": "seq",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "processed",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "key": "createdAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "idx_room_pending",
+          "type": "key",
+          "attributes": [
+            "roomId",
+            "processed",
+            "seq"
+          ],
+          "orders": [
+            "ASC",
+            "ASC",
+            "ASC"
+          ]
+        },
+        {
+          "key": "idx_wallet_created",
+          "type": "key",
+          "attributes": [
+            "wallet",
+            "createdAt"
+          ],
+          "orders": [
+            "ASC",
+            "DESC"
+          ]
+        }
+      ]
+    },
+    {
+      "collectionId": "locks",
+      "name": "Distributed Leases and Fencing Locks",
+      "permissions": [],
+      "documentSecurity": false,
+      "enabled": true,
+      "idConvention": "tx_authority | queue_map_<id> | rm_<roomId> | wk_<roomId> | wl_<32hex> | t_<32hex> | rs_<roomId> (<=36 chars)",
+      "attributes": [
+        {
+          "key": "owner",
+          "type": "string",
+          "size": 64,
+          "required": true
+        },
+        {
+          "key": "purpose",
+          "type": "string",
+          "size": 32,
+          "required": true
+        },
+        {
+          "key": "expiresAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "fencingToken",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        },
+        {
+          "key": "heartbeatAt",
+          "type": "integer",
+          "required": true,
+          "min": 0
+        }
+      ],
+      "indexes": [
+        {
+          "key": "idx_purpose_exp",
+          "type": "key",
+          "attributes": [
+            "purpose",
+            "expiresAt"
+          ],
+          "orders": [
+            "ASC",
+            "ASC"
+          ]
+        }
+      ]
+    }
+  ]
+}

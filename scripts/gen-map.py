@@ -1,4 +1,4 @@
-# Ported from codeswithroh/nightfall (197957e935a3d89bf1b1428987a1e725dfc73462), MIT License.
+# Ephirum map generator. MIT License; see LICENSE for the required copyright notice.
 # Generates the arena maps (each 4-way symmetric) for shared/map.json.
 # Legend: . floor   T tree/pillar (solid)   # wall (solid)   " tall grass (hides you)   ~ water/ice/lava (blocks movement)
 #         S spawn point   C chest spot

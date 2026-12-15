@@ -1,69 +1,148 @@
 # Ephirum
 
-A six-player, simultaneous-turn fog-of-war game built on Zama FHE and an ERC-7984 test-token pool. The [Sepolia test frontend](https://ephirum.vercel.app) targets the contracts in the [deployment manifest](zama/deployments/sepolia.json). Full live match and settlement acceptance is in progress.
+**Six players. One survivor. A voxel survival arena with fog of war, customizable characters, and Zama confidential test tokens.**
 
-## Why encryption?
+[Frontend](https://ephirum.vercel.app) · [Matchmaking guide](docs/matchmaking.md) · [Deployment review](docs/deployment-review.md) · [Screenshots](#screenshots)
 
-Public coordinates defeat fog of war. Ephirum is designed to execute movement, attacks and visibility on encrypted state, then grant each player access only to an authorized snapshot. Actions, positions and health stay encrypted during play. Participants, timing, fixed entry price, funding success and terminal outcome are public. Postgame gameplay transcripts become publicly revealable after termination; token balances do not. Bounded reveal and proof-bound replay verification are implemented and tested locally.
+![Ephirum title screen with character customization and map selection](docs/screenshots/01-title.png)
 
-## Current implementation
+## Play
 
-- Solidity/FHE toolchain and encrypted-input/decryption smoke test.
-- Six-decimal ERC-7984 test token with a bounded, repeatable self-service faucet.
-- Local tests for confidential transfers, insufficient balance and operator authorization.
-- Six-seat lobby escrow with proof/replay/refund tests; not deployment-ready.
-- Verified six-seat start, protocol-encrypted spawns, masked initial views and whole-arena inactivity recovery (local mocks only).
-- Proof-bound encrypted actions, staged simultaneous movement/combat, verified outcome proofs and winner/draw token settlement (local mocks).
-- Terminal-only bounded replay reveal, contract-checked decryption proofs and deterministic replay verification.
-- Wallet connect/switch, authorized voxel viewer and guarded test-token and gameplay transactions tied to the independently reviewed Sepolia deployment.
-- Sepolia deployments with exact Sourcify creation and runtime matches for both contracts. See the [review record](docs/deployment-review.md).
-- **Offline Practice** mode: 24×24 voxel arenas (*Moonlit Woods*, *Frostpeak Ruins*, *Ember Keep*), fog-of-war line of sight, remembered terrain, directional footstep hearing, weapons, bow, loot powers, shrinking border, and vision-isolated bots. Offline Practice runs locally in the browser and does not execute or prove live Zama FHE.
+Choose your name, outfit, hat, cape, skin tone, and map on the title screen.
 
-## Credits & License
+- **Play:** join a six-seat public queue. It starts when full or fills remaining seats with bots after 30 seconds.
+- **Play with Friends:** create or join a private invite-code room. The host chooses whether to fill empty seats with bots.
+- **Offline Practice:** open **How to Play → Try controls offline** for a free local match against five bots. No wallet or tokens required.
 
-Voxel character rigs, procedural block textures, synthesized audio, 24×24 arena layouts (`shared/map.json`, `scripts/gen-map.py`), and Offline Practice match rules are ported from [codeswithroh/nightfall](https://github.com/codeswithroh/nightfall) (`197957e935a3d89bf1b1428987a1e725dfc73462`) under the [MIT License](LICENSE) (`Copyright (c) 2026 codeswithroh`).
+The four title-screen maps are **Christmas Village**, **Winter Ridge**, **Frostpeak Ruins**, and **Ember Keep**. Moonlit Woods remains available through `?map=moonlit-woods` for existing links.
 
-## Run the frontend locally
+| Control | Action |
+| --- | --- |
+| WASD / arrow keys / click ground | Move |
+| Space | Melee attack, or shoot a lined-up opponent |
+| F | Shoot bow |
+| E | Use looted power |
+| H | Toggle in-game help |
+| M | Toggle sound |
 
-From the repository root, install the frontend dependencies with `npm --prefix app ci`, then run:
+Mobile has a touch D-pad and action buttons. Walls and tall grass block sight; nearby unseen footsteps produce directional warnings. Collect weapons, arrows, apples, and powers while staying inside the shrinking border. Last survivor wins. After the match, inspect the rankings, reveal the arena, or play again.
+
+## Tokens and privacy
+
+Play and Friends use **10 Ephirum test tokens per human entry** on Ethereum Sepolia. Rewards by finishing place are **30 / 18 / 9 / 3 / 0 / 0** tokens, paid by a sponsor treasury. Tied eliminations split the rewards for their places. Bots neither pay entry nor receive transfers. Test tokens have **no monetary value**.
+
+There are two distinct online implementations:
+
+| Mode | Gameplay | Confidentiality |
+| --- | --- | --- |
+| Play / Play with Friends | Authoritative match service; real-time 24×24 arena | Zama FHE / ERC-7984 protects token balances and transfers. Gameplay and rankings trust the match authority; gameplay is not FHE-executed. |
+| Separate Sepolia FHE arena | Six-player simultaneous wait/move/melee rounds on a 6×6 board | Encrypted actions, positions, HP, authorized player views, and proof-bound terminal replay. |
+| Offline Practice | Local browser simulation | No live FHE, token entry, or payout. |
+
+The separate FHE interface remains accessible with an arena invite (`/#arena=1`). Terminal gameplay replay can become public; confidential token balances do not become public with it. See the [deployment manifests](zama/deployments/), [privacy and operation guide](docs/matchmaking.md), and [historical acceptance record](docs/acceptance-status.md).
+
+**Status:** local gameplay, match-service fixtures, and contract mocks are testable. Online entry requires a configured service, reviewed contract identities, funded treasury, and wallet approval. The [match escrow journal](zama/deployments/match-escrow-sepolia.json) records deployment and treasury top-ups, with backend code deployment pending and the live lifecycle unverified. An unconfigured build disables paid entry. Screenshots and local tests do not establish a completed live wallet-to-payout match. The hosted frontend may differ from this checkout.
+
+## Run locally
+
+Use **Node.js 22.18+** (or a later version supporting `--experimental-transform-types`). From the repository root:
 
 ```sh
-export VITE_SEPOLIA_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
-export VITE_ARENA_ADDRESS="$(jq -er '.contracts.EphirumArena.address' zama/deployments/sepolia.json)"
-export VITE_TOKEN_ADDRESS="$(jq -er '.contracts.EphirumTestToken.address' zama/deployments/sepolia.json)"
+npm --prefix app ci
 npm --prefix app run dev -- --host 127.0.0.1 --port 5173
 ```
 
-Open [localhost:5173](http://127.0.0.1:5173). The local browser uses the deployed Sepolia contracts. To set up a match, connect six funded Sepolia wallets, mint test tokens, authorize entry, create an arena, and share its Arena ID. Each player requests a seat and submits a funding proof. Once all six seats are funded, start the arena and prepare each seat's view to enter planning.
+Open [localhost:5173](http://127.0.0.1:5173), then **How to Play → Try controls offline**. No environment file is needed for practice.
 
-## Development
+For online features, copy `app/.env.example` to `app/.env.local` and supply the public deployment settings. Vite loads that file from `app/`. Never put private keys or private RPC credentials in `VITE_*` variables.
 
-Use Node.js 22 or later.
+The persistent Node match server has a separate configuration:
 
 ```sh
-cd zama
-npm ci
-npm run compile
-npm test
-npm run typecheck
-
-cd ../app
-npm ci
-npm test
-npm run build
-npx playwright install chromium
-npm run test:browser
-npm run dev
+cp app/server/.env.example app/server/.env
+# Fill the server-only RPC, authority key, contract addresses and allowed origin.
+npm --prefix app run match:server
 ```
 
-Compiler: Solidity 0.8.28, Cancun target, optimizer 200 runs. Dependencies and local compiler are lockfile-pinned. Review `zama/.env.example`; never commit keys or populated environment files. Deployment tooling is documented in [deployment-tooling.md](docs/deployment-tooling.md); do not execute it without owner-approved spending and a dedicated funded test signer. Exported environment variables are required; scripts do not load `.env` automatically.
+Use exactly one persistent Node server per database/authority. Railway/Docker configuration is in [`deploy/`](deploy/); mount durable storage at `/data`. An alternative Appwrite API/worker adapter is in [`app/appwrite/`](app/appwrite/). See [backend setup](docs/matchmaking.md#appwrite-backend) for its schema, environment, and build command. Backend source and bundles alone do not establish a deployed service.
 
-## Planned game
+## Development and verification
 
-Six distinct wallets, 8×8 open grid, 3 HP, encrypted wait/move/melee actions, simultaneous movement then damage. Manhattan visibility radius 2; melee radius 1. Missing actions become wait at the 90-second deadline. Sudden death starts at round 8. Entry is 10 test tokens per player; no fee. Tokens have **no monetary value**.
+```sh
+npm --prefix app test
+npm --prefix app run build
+npm --prefix app exec -- playwright install chromium
+npm --prefix app run test:browser
+npm --prefix app run build:appwrite
 
-A verified winner receives deposited tokens; draws and cancellations refund actual receipts. Lobbies expire after 15 minutes. A 24-hour inactivity escape hatch cancels the entire unfinished match; this can refund an unresolved losing position during an outage and is not production economic security. Local tests cover complete rounds, ten-round draws, verified winner payout and inactivity refunds. Replay is verified locally; wallet/voxel game integration and Sepolia operation are not complete.
+npm --prefix zama ci
+npm --prefix zama run compile
+npm --prefix zama test
+npm --prefix zama run typecheck
+```
 
-## Status and limitations
+Frontend tests cover rules, wallet guards, matchmaking, persistence, authentication, Appwrite locks/recovery, and browser flows. Browser fixtures mock wallet/chain boundaries. Contract tests use local FHEVM mocks, not live Sepolia proof acceptance. Solidity is pinned to 0.8.28, Cancun, optimizer 200 runs.
 
-See the [interim acceptance map](docs/acceptance-status.md), [frontend evidence](docs/frontend-evidence.md), [renderer evidence](docs/renderer-evidence.md), [browser SDK limits](docs/browser-sdk-evidence.md), [implementation plan](implementation-plan.md), [toolchain evidence](docs/zama-phase0.md), [escrow evidence](docs/escrow-evidence.md), [visibility evidence](docs/visibility-evidence.md), [action evidence](docs/action-evidence.md), [engine evidence](docs/engine-evidence.md), [replay evidence](docs/replay-evidence.md) and [decisions](implement-stage/ASSUMPTIONS.md). Runtime dependency audit is clean after a targeted patch; 11 low-severity development-tool findings remain open. See [dependency security](docs/dependency-security.md). Funded test signers, live network validation, frontend hosting and publication approval are needed for launch. Do not send production assets.
+Deployment tooling and transaction requirements are documented in [deployment-tooling.md](docs/deployment-tooling.md). Keep credentials out of version control and use dedicated test signers. Existing evidence remains under [`docs/`](docs/).
+
+## Screenshots
+
+These are captures of the **local production build**, including dialogs and post-match states. Online screens show the actual disconnected/setup state; they do not simulate a funded wallet or claim live settlement. Results use accelerated local simulation time. Capture metadata is in [manifest.json](docs/screenshots/manifest.json).
+
+Regenerate from the repository root:
+
+```sh
+npm --prefix app run screenshots
+```
+
+| How to Play | Public Play lobby |
+| --- | --- |
+| ![How to Play](docs/screenshots/02-how-to-play.png) | ![Public Play lobby](docs/screenshots/03-play-lobby.png) |
+
+| Friends lobby | In-game help |
+| --- | --- |
+| ![Play with Friends lobby](docs/screenshots/04-friends-lobby.png) | ![In-game controls](docs/screenshots/05-in-game-help.png) |
+
+| Christmas Village | Winter Ridge |
+| --- | --- |
+| ![Christmas Village offline gameplay](docs/screenshots/practice-christmas-village.png) | ![Winter Ridge offline gameplay](docs/screenshots/practice-winter-ridge.png) |
+
+| Frostpeak Ruins | Ember Keep |
+| --- | --- |
+| ![Frostpeak Ruins offline gameplay](docs/screenshots/practice-frostpeak-ruins.png) | ![Ember Keep offline gameplay](docs/screenshots/practice-ember-keep.png) |
+
+| Elimination | Delayed spectator view |
+| --- | --- |
+| ![Offline elimination screen](docs/screenshots/12-elimination.png) | ![Offline spectator view](docs/screenshots/13-spectator.png) |
+
+| Match results | Post-match arena reveal |
+| --- | --- |
+| ![Offline match results](docs/screenshots/06-results.png) | ![Revealed arena](docs/screenshots/07-arena-reveal.png) |
+
+| Separate Sepolia FHE arena | Sepolia arena picker |
+| --- | --- |
+| ![Disconnected FHE arena interface](docs/screenshots/08-sepolia-arena.png) | ![Sepolia arena selection](docs/screenshots/09-sepolia-map-picker.png) |
+
+| Mobile title | Mobile gameplay |
+| --- | --- |
+| ![Mobile title screen](docs/screenshots/10-mobile-title.png) | ![Mobile offline practice with touch controls](docs/screenshots/11-mobile-practice.png) |
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `app/src/game/` | Voxel rendering, local simulation, bots, sound, HUD |
+| `app/src/lib/match/`, `app/src/ui/match-lobby.ts` | Online wallet entry, remote engine, queue and friend rooms |
+| `app/server/` | Persistent Node match authority and settlement service |
+| `app/appwrite/` | Appwrite API/worker backend and database schema |
+| `app/src/lib/zama/` | Separate FHE arena wallet, encryption, authorized views and transactions |
+| `zama/contracts/`, `zama/test/` | Contracts and local FHEVM tests |
+| `zama/deployments/` | Deployment journals and verification artifacts |
+| `shared/` | Shared map data |
+| `graphify-out/` | Code knowledge graph and generated navigation views |
+
+## License
+
+Copyright (c) 2026 Ephirum. Released under the [MIT License](LICENSE).
+
+Required third-party copyright notices are retained in the license and source headers.

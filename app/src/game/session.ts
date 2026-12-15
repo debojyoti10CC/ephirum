@@ -1,6 +1,5 @@
 /**
  * Offline Practice match session and full-screen HUD ported from:
- *   codeswithroh/nightfall (197957e935a3d89bf1b1428987a1e725dfc73462)
  *   app/src/game/{session,warmup}.ts
  * MIT License — Copyright (c) 2026 codeswithroh.
  *
@@ -8,6 +7,8 @@
  * with no Solana, MagicBlock, burner wallets, stakes, settlement, or live-FHE claims.
  */
 import * as THREE from "three";
+import { placement, rankedSlots, TOKEN_UNIT } from "../lib/match/rules";
+import type { MatchEngine } from "../lib/match/remote-engine";
 import {
   ACT_BOW,
   ACT_MOVE,
@@ -35,7 +36,7 @@ import {
   type Broadcast,
   type OfflineArenaEngine,
   type Vision,
-} from "./nightfall-rules";
+} from "./practice-rules";
 import { DX, DY, MAPS, MAP_W, firstStepToward, inZone, tileAt, walkable } from "../lib/map";
 import { Character, SKINS } from "./character";
 import type { PracticeSceneHandle } from "./scene";
@@ -77,7 +78,9 @@ const h = <T extends HTMLElement = HTMLElement>(root: HTMLElement, sel: string) 
 
 export interface OfflineSessionOptions {
   scene: PracticeSceneHandle;
-  engine: OfflineArenaEngine;
+  engine: MatchEngine;
+  modeLabel?: string;
+  paid?: boolean;
   slot: number;
   ui: HTMLElement;
   bots: PracticeBot[];
@@ -351,7 +354,7 @@ export class OfflineSession {
           ),
         2500,
       );
-      this.chat(`Offline Practice · local fog-of-war match on <b>${esc(MAPS[this.arena?.mapId ?? 0].name)}</b>.`);
+      this.chat(`${esc(this.o.modeLabel ?? "Offline Practice")} · fog-of-war match on <b>${esc(MAPS[this.arena?.mapId ?? 0].name)}</b>.`);
     }
     if (!this.me) return;
 
@@ -930,7 +933,7 @@ export class OfflineSession {
     const el = document.createElement("div");
     el.className = "help panel";
     el.innerHTML = `
-      <div class="label">Offline Practice · How to play · press ${key("H")} to close</div>
+      <div class="label">${esc(this.o.modeLabel ?? "Offline Practice")} · How to play · press ${key("H")} to close</div>
       <div class="help-grid">
         <div>${key("W")}${key("A")}${key("S")}${key("D")} / arrows</div><div>Move · or <b>click the ground</b></div>
         <div>${key("SPACE")}</div><div>Attack: melee if in reach, bow if lined up</div>
@@ -939,7 +942,7 @@ export class OfflineSession {
         <div>${key("M")}</div><div>Mute / unmute audio</div>
       </div>
       <ul>
-        <li><b>Offline Practice</b> runs Nightfall's fog-of-war rules locally against bots on their own visibility views (does not execute live FHE).</li>
+        <li>${this.o.paid ? "Six players compete with server-verified results. Entry and rewards use confidential Zama test tokens; gameplay runs on the match server." : "Offline Practice runs locally against vision-isolated bots; no tokens or live FHE."}</li>
         <li>You only see what your <b>torch</b> lights. Walls and <b>tall grass</b> block sight; tall grass hides you beyond 1 tile.</li>
         <li><b style="color:#ff6060">Red arcs</b> = footsteps you can hear within 8 tiles without seeing the rival's tile.</li>
         <li><b>Chests</b> hold Diamond Sword (6), <b>Battle Axe</b> (9, slow), <b>War Hammer</b> (5, 2-tile knockback), <b>Spear</b> (5, reach 2), Golden Apples (+8 HP), Quivers (+4 arrows), and powers.</li>
@@ -1113,7 +1116,7 @@ export class OfflineSession {
       <div class="vignette"></div>
       <div class="hit-arrow"></div>
       <div class="top-left">
-        <div class="pill" data-mode-pill><b>Offline Practice</b> · <span id="practice-map-badge">${esc(mapName)}</span></div>
+        <div class="pill" data-mode-pill><b>${esc(this.o.modeLabel ?? "Offline Practice")}</b> · <span id="practice-map-badge">${esc(mapName)}</span></div>
         <div class="pill" data-alive>waiting</div>
         <div class="pill" data-kills><b>0</b> kills</div>
         <div class="pill border-warn" data-zone>Border: —</div>
@@ -1126,7 +1129,7 @@ export class OfflineSession {
           <button type="button" id="practice-back-btn" class="btn small" data-leave aria-label="Return to title screen" title="Return to title screen">Title ✕</button>
         </div>
         <canvas class="minimap" data-minimap width="120" height="120" aria-label="Arena minimap"></canvas>
-        <div class="pill muted" data-net style="font-size:11px">Offline Practice · local fog</div>
+        <div class="pill muted" data-net style="font-size:11px">${this.o.paid ? "Zama test tokens · server match" : "Offline Practice · local fog"}</div>
         <div class="feed" data-feed></div>
       </div>
       <div class="chat" data-chat></div>
@@ -1257,7 +1260,7 @@ export class OfflineSession {
     el.className = "dead-screen";
     const place = this.aliveAtDeath || (this.arena ? this.arena.playerCount : 0);
     el.innerHTML = `<h2>You died!</h2>
-      <p>You placed <b style="color:#ffcf40">#${place}</b> of ${this.arena?.playerCount ?? "?"} · ${this.arena?.kills[this.o.slot] ?? 0} kills</p>
+      <p>Your elimination place is approximately <b style="color:#ffcf40">#${place}</b> of ${this.arena?.playerCount ?? "?"} · ${this.arena?.kills[this.o.slot] ?? 0} kills</p>
       <p class="muted">Dead players see nothing until the match ends.</p>
       <div class="row" style="flex-wrap:wrap;justify-content:center">
         <button type="button" class="btn primary" data-again>▶ Play again</button>
@@ -1279,23 +1282,25 @@ export class OfflineSession {
     this.hud.querySelector<HTMLElement>(".bottom")?.style.setProperty("display", "none");
     this.hud.querySelector<HTMLElement>(".touch")?.style.setProperty("display", "none");
     this.coachDone();
-    const won = a.winner === this.o.slot;
+    const ownPlace = placement(a, this.o.slot);
+    const won = ownPlace.first === 1;
     if (won) sfx.win();
-    const ranking = Array.from({ length: a.playerCount }, (_, i) => i).sort(
-      (x, y) => (y === a.winner ? 1 : 0) - (x === a.winner ? 1 : 0) || a.kills[y] - a.kills[x],
-    );
+    const ranking = rankedSlots(a);
     const el = document.createElement("div");
     el.id = "practice-round-end";
     el.className = `dead-screen ${won ? "win" : ""}`;
     el.innerHTML = `
-      <h2 id="practice-end-title">${won ? "You survived the night!" : a.winner === NONE ? "Nobody survived" : `${esc(this.name(a.winner))} survived the night`}</h2>
+      <h2 id="practice-end-title">${won ? "You survived the night!" : a.winner === NONE ? "Match finished · shared places" : `${esc(this.name(a.winner))} survived the night`}</h2>
       <div class="panel" style="min-width:min(420px,92vw)">
-        <div class="label">Offline Practice Results · ${esc(MAPS[a.mapId]?.name ?? "Arena")}</div>
+        <div class="label">${esc(this.o.modeLabel ?? "Offline Practice")} Results · ${esc(MAPS[a.mapId]?.name ?? "Arena")}</div>
+        ${this.o.paid ? `<p class="muted">Entry: 10 tokens · Your payout: ${ownPlace.amount / TOKEN_UNIT} tokens. Settlement status appears below.</p><p data-settlement role="status">Settlement pending…</p>` : ""}
         ${ranking
           .map((i) => {
             const label = this.name(i);
             const youTag = i === this.o.slot && label.toUpperCase() !== "YOU" ? " (you)" : "";
-            return `<div class="res row" style="justify-content:space-between;padding:4px 0"><span style="color:${this.skinColor(i)}">${i === a.winner ? "👑 " : ""}${esc(label)}${youTag}</span><span>${a.kills[i]} kills</span></div>`;
+            const place = placement(a, i);
+            const rank = place.first === place.last ? `#${place.first}` : `#${place.first}–${place.last} tied`;
+            return `<div class="res row" style="justify-content:space-between;padding:4px 0"><span style="color:${this.skinColor(i)}">${i === a.winner ? "👑 " : ""}${rank} ${esc(label)}${youTag}</span><span>${a.kills[i]} kills${this.o.paid ? ` · ${place.amount / TOKEN_UNIT} tokens` : ""}</span></div>`;
           })
           .join("")}
       </div>

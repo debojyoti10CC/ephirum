@@ -1,5 +1,5 @@
 /**
- * Ported from codeswithroh/nightfall (197957e935a3d89bf1b1428987a1e725dfc73462), MIT License.
+ * Adapted for Ephirum. MIT License.
  * Copyright (c) 2026 codeswithroh. Adapted for Ephirum Offline Practice.
  */
 import * as THREE from "three";
@@ -353,7 +353,7 @@ function buildSky(scene: THREE.Scene) {
   starGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
   const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.35, fog: false }));
   scene.add(stars);
-  // Square moon, matching upstream Nightfall.
+  // Square moon for the voxel sky.
   const moon = new THREE.Mesh(
     new THREE.PlaneGeometry(5, 5),
     new THREE.MeshBasicMaterial({ color: 0xeef2ff, fog: false }),
@@ -426,6 +426,7 @@ export class ArenaScene implements PracticeSceneHandle {
   private torch = new THREE.PointLight(0xffb060, 30, 9, 1.6);
   private fogTex: THREE.DataTexture;
   private fogData = new Uint8Array(MAP_W * MAP_H * 4);
+  private viewerKey = "";
   private fogPlane: THREE.Mesh;
   private fogTop: THREE.Mesh;
   private border: THREE.Mesh[] = [];
@@ -605,9 +606,10 @@ export class ArenaScene implements PracticeSceneHandle {
     this.scene.add(this.terrain);
     this.applyLighting();
     this.explored.fill(0);
+    this.viewerKey = "";
   }
 
-  /** Title-screen hero diorama matching upstream Nightfall's stageHero(). */
+  /** Title-screen hero diorama. */
   stageHero(mapIndex: number, skin: number, name: string, day = false) {
     this.clearProps();
     this.heroChar?.dispose();
@@ -729,6 +731,10 @@ export class ArenaScene implements PracticeSceneHandle {
 
   /** Recompute the cosmetic fog from my own position — the same rule the program uses. */
   setViewer(x: number, y: number, alive: boolean) {
+    // Visibility changes on tile/state transitions, not on animation frames.
+    const key = `${x},${y},${alive},${this.theme},${this.day},${this.viewR2},${this.fullReveal}`;
+    if (key === this.viewerKey) return;
+    this.viewerKey = key;
     for (let ty = 0; ty < MAP_H; ty++) {
       for (let tx = 0; tx < MAP_W; tx++) {
         const dx = tx - x;
@@ -761,6 +767,7 @@ export class ArenaScene implements PracticeSceneHandle {
   }
 
   clearFog() {
+    this.viewerKey = "";
     this.fullReveal = true;
     this.fogData.fill(0);
     this.fogTex.needsUpdate = true;
@@ -865,6 +872,7 @@ export class ArenaScene implements PracticeSceneHandle {
 
   resetMemory() {
     this.explored.fill(0);
+    this.viewerKey = "";
   }
 
   hitStop(ms = 70) {
@@ -973,7 +981,11 @@ export class ArenaScene implements PracticeSceneHandle {
     this.lurkers = [];
     this.props.clear();
     this.fireLight = null;
-    for (const e of this.embers) e.mesh.removeFromParent();
+    for (const e of this.embers) {
+      e.mesh.geometry.dispose();
+      (e.mesh.material as THREE.Material).dispose();
+      e.mesh.removeFromParent();
+    }
     this.embers = [];
   }
 
@@ -1055,6 +1067,8 @@ export class ArenaScene implements PracticeSceneHandle {
       f.vy *= 0.94;
       (f.sprite.material as THREE.SpriteMaterial).opacity = Math.min(1, f.life * 2);
       if (f.life <= 0) {
+        f.sprite.material.map?.dispose();
+        f.sprite.material.dispose();
         f.sprite.removeFromParent();
         this.floaters.splice(i, 1);
       }
@@ -1091,6 +1105,8 @@ export class ArenaScene implements PracticeSceneHandle {
       e.mesh.position.y += e.vy * raw;
       e.mesh.position.x += Math.sin(t * 3 + i) * 0.003;
       if (e.life <= 0) {
+        e.mesh.geometry.dispose();
+        (e.mesh.material as THREE.Material).dispose();
         e.mesh.removeFromParent();
         this.embers.splice(i, 1);
       }
@@ -1109,6 +1125,11 @@ export class ArenaScene implements PracticeSceneHandle {
       if (p.life <= 0) {
         p.mesh.removeFromParent();
         this.particles.splice(i, 1);
+        // Each burst shares resources until its final particle expires.
+        if (!this.particles.some(other => other.mesh.geometry === p.mesh.geometry)) {
+          p.mesh.geometry.dispose();
+          (p.mesh.material as THREE.Material).dispose();
+        }
       }
     }
     for (let i = this.arrows.length - 1; i >= 0; i--) {
@@ -1116,6 +1137,12 @@ export class ArenaScene implements PracticeSceneHandle {
       a.t += dt * 3.5;
       a.mesh.position.lerpVectors(a.from, a.to, Math.min(1, a.t));
       if (a.t >= 1.6) {
+        a.mesh.traverse(object => {
+          if (object instanceof THREE.Mesh) {
+            object.geometry.dispose();
+            (object.material as THREE.Material).dispose();
+          }
+        });
         a.mesh.removeFromParent();
         this.arrows.splice(i, 1);
       }

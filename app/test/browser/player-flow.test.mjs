@@ -48,7 +48,8 @@ for (const width of [1280, 390]) {
           assert.equal(await nextOutfit.evaluate((el) => el.matches(":focus-visible")), true);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 
-          await page.locator("#open-picker-btn").click();
+          await page.locator("#open-howto-btn").click();
+    await page.locator("#howto-play-btn").click();
           assert.equal(await page.locator("#practice-screen").isVisible(), true);
           assert.equal(await page.locator("#practice-stage").getAttribute("data-map-id"), mapId);
           assert.equal(await page.locator("#practice-stage").getAttribute("data-skin"), String(skin));
@@ -153,7 +154,8 @@ test("complete match end screen and post-match arena reveal work in browser", as
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   try {
     await page.goto(`${base}/?seed=777`);
-    await page.locator("#open-picker-btn").click();
+    await page.locator("#open-howto-btn").click();
+    await page.locator("#howto-play-btn").click();
     // Drive the live engine to a natural finish via border/bot steps, then trigger end reveal
     await page.evaluate(() => {
       const { engine } = window.__ephirumPractice;
@@ -193,7 +195,8 @@ test("rapid picks and reduced motion preserve the latest selection", async () =>
     await selectOutfit(page, 2);
     assert.equal(await page.locator("#hero-backdrop").getAttribute("data-mode"), "fallback");
     assert.match(await page.locator("#hero-fallback").getAttribute("src"), new RegExp(expectedMap));
-    await page.locator("#open-picker-btn").click();
+    await page.locator("#open-howto-btn").click();
+    await page.locator("#howto-play-btn").click();
     assert.equal(await page.locator("#practice-stage").getAttribute("data-map-id"), expectedMap);
     assert.equal(await page.locator("#practice-stage").getAttribute("data-skin"), "2");
   } finally {
@@ -213,7 +216,8 @@ test("WebGL unavailable retains posters and playable 24x24 Offline Practice fall
     await page.goto(`${base}/?seed=99`);
     assert.equal(await page.locator("#hero-backdrop").getAttribute("data-mode"), "fallback");
     await selectOutfit(page, 1);
-    await page.locator("#open-picker-btn").click();
+    await page.locator("#open-howto-btn").click();
+    await page.locator("#howto-play-btn").click();
     assert.equal(await page.locator("#practice-stage").getAttribute("data-renderer"), "2d-fallback");
     await page.keyboard.press("f");
     assert.equal(await page.locator("[data-arrows]").textContent(), "2");
@@ -272,7 +276,8 @@ test("custom and random names carry from the title into Offline Practice", async
     await page.goto(base);
     await page.locator("#player-name").fill("<Pixel & Fox>");
     assert.equal(await page.locator("#hero-stage canvas").getAttribute("data-name"), "<Pixel & Fox>");
-    await page.locator("#open-picker-btn").click();
+    await page.locator("#open-howto-btn").click();
+    await page.locator("#howto-play-btn").click();
     assert.equal(await page.locator("#practice-stage canvas").getAttribute("data-name"), "<Pixel & Fox>");
     await page.locator("#practice-back-btn").click();
     await page.locator("#random-name").click();
@@ -360,7 +365,8 @@ test("first-visit Christmas Village & Santa hat defaults, hat toggle, Moonlit Wo
     assert.equal(await page.locator("#look-cape").textContent(), "Crimson cape");
 
     // 4. Launch into Bot Mode and verify voxel Santa hat mesh is attached without altering engine skin IDs or rival looks
-    await page.locator("#open-picker-btn").click();
+    await page.locator("#open-howto-btn").click();
+    await page.locator("#howto-play-btn").click();
     const evidence = await page.evaluate(() => {
       const { engine, scene } = window.__ephirumPractice;
       const own = scene.characters.get(0);
@@ -382,13 +388,14 @@ test("first-visit Christmas Village & Santa hat defaults, hat toggle, Moonlit Wo
     assert.equal(evidence.renderSkin, 66); // base 0 + 6*5 (Santa Hat) + 36*1 (Crimson cape)
     assert.equal(evidence.hasSantaHat, true);
     assert.equal(evidence.rivalHasSantaHat, false);
-    assert.equal(evidence.slots, 4);
+    assert.equal(evidence.slots, 6);
     assert.ok(evidence.pixel[0] < 100 && evidence.pixel[1] < 70 && evidence.pixel[2] < 60);
 
     // 5. Retained Moonlit Woods ID still loads via ?map=moonlit-woods for existing links/replays
     await page.goto(`${base}/?map=moonlit-woods&seed=4242`);
     assert.equal(await page.locator("#hero-backdrop").getAttribute("data-map-id"), "moonlit-woods");
-    await page.locator("#open-picker-btn").click();
+    await page.locator("#open-howto-btn").click();
+    await page.locator("#howto-play-btn").click();
     assert.equal(await page.locator("#practice-stage").getAttribute("data-map-id"), "moonlit-woods");
     assert.equal(await page.evaluate(() => window.__ephirumPractice.engine.getArena().mapId), 0);
   } finally {

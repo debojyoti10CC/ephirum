@@ -2727,3 +2727,23 @@ body.ephirum-shell, body.ephirum-shell * { font-family:var(--pixel); }
 #landing-appearance .player-name-row { margin-bottom:8px; }
 #landing-appearance #player-name { margin-bottom:0; }
 @media(min-width:900px) { #landing-appearance { top:50%; transform:translateY(-50%); } }
+
+/* Six-seat token match lobby. */
+.match-dialog { width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; text-align: left; }
+.match-dialog p { line-height: 1.35; }
+.match-payouts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin: 18px 0; }
+.match-payouts > span { display: grid; gap: 4px; padding: 12px 2px; text-align: center; border: 1px solid var(--panel-edge); background: #111622; }
+.match-payouts strong { color: var(--gold); font-size: 28px; }
+.match-payouts small { font-size: 15px; color: var(--muted); }
+.match-note { color: var(--muted); font-size: 16px; }
+.match-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.match-buttons .ep-btn { flex: 1 1 170px; }
+.match-dialog label { display: block; margin: 12px 0; }
+.match-dialog input:not([type=checkbox]) { display: block; width: 100%; min-height: 44px; padding: 10px; margin-top: 6px; background: #0c101b; color: var(--text); border: 1px solid var(--panel-edge); font: inherit; user-select: text; }
+.match-check { display: flex !important; align-items: center; gap: 10px; }
+.match-check input { width: 22px; height: 22px; }
+.match-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-left: 28px; }
+.match-players li { padding: 6px; overflow-wrap: anywhere; }
+.match-dialog button:disabled { opacity: .5; cursor: default; }
+.match-dialog [data-status] { overflow-wrap: anywhere; }
+@media (max-width: 420px) { .match-dialog { padding: 18px; } .match-players { grid-template-columns: 1fr; } .match-payouts { gap: 3px; } }

@@ -1,5 +1,5 @@
 /**
- * Vision-isolated bot ported from codeswithroh/nightfall (197957e935a3d89bf1b1428987a1e725dfc73462),
+ * Vision-isolated bot adapted for Ephirum,
  * app/src/game/bot.ts — MIT License, Copyright (c) 2026 codeswithroh.
  *
  * Each bot reads ONLY its own sealed Vision (never World or other players' Views),
@@ -16,7 +16,7 @@ import {
   type ActResult,
   type MatchClock,
   type Vision,
-} from "./nightfall-rules.ts";
+} from "./practice-rules.ts";
 
 export const BOT_NAMES = ["Herobot", "Creepbot", "Endbot", "Blockbot", "Pixbot"] as const;
 

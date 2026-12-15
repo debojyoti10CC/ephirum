@@ -1,7 +1,5 @@
 /**
- * Pure Nightfall match state and rules ported 1:1 from:
- *   codeswithroh/nightfall (197957e935a3d89bf1b1428987a1e725dfc73462)
- *   programs/nightfall/src/{state,map,logic}.rs and app/src/lib/config.ts
+ * Ephirum practice match state and rules.
  * MIT License — Copyright (c) 2026 codeswithroh.
  *
  * Pure local TypeScript implementation for Ephirum Offline Practice (no Solana, MagicBlock,
@@ -143,6 +141,9 @@ export interface Arena {
   /** Bitmask of living players. */
   alive: number;
   kills: number[];
+  /** Authoritative action/tick sequence of elimination; -1 while alive. */
+  eliminatedAt: number[];
+  resolution: number;
   startTs: number;
   endTs: number;
   lastZoneTick: number;
@@ -228,6 +229,8 @@ export function createArena(playerCount = 4, mapId = 0, mode = MODE_NIGHT): Aren
     skins: Array.from({ length: MAX_PLAYERS }, (_, i) => i),
     alive: 0,
     kills: Array<number>(MAX_PLAYERS).fill(0),
+    eliminatedAt: Array<number>(MAX_PLAYERS).fill(-1),
+    resolution: 0,
     startTs: 0,
     endTs: 0,
     lastZoneTick: 0,
@@ -476,6 +479,7 @@ function damage(
   world.hitSeq[victim] = (world.hitSeq[victim] + 1) & 0xff;
   if (world.hp[victim] === 0) {
     arena.alive &= ~(1 << victim);
+    arena.eliminatedAt[victim] = arena.resolution;
     if (from !== NONE) {
       arena.kills[from] = Math.min(255, arena.kills[from] + 1);
     }
@@ -500,14 +504,6 @@ function checkWinner(arena: Arena, now: number): void {
     if (isAlive(arena, j)) {
       win = j;
       break;
-    }
-  }
-  if (win < 0 && arena.playerCount > 0) {
-    // Everyone died on the same border tick: most kills takes it, ties broken by slot index.
-    for (let j = 0; j < arena.playerCount; j++) {
-      if (win < 0 || arena.kills[j] > arena.kills[win] || (arena.kills[j] === arena.kills[win] && j > win)) {
-        win = j;
-      }
     }
   }
   arena.winner = win >= 0 ? win : NONE;
@@ -557,6 +553,7 @@ export function act(
   slot: number,
   now: number,
 ): ActResult {
+  arena.resolution++;
   const m = map(arena.mapId);
   const d = ((dir % 4) + 4) % 4;
   world.facing[me] = d;
@@ -684,6 +681,7 @@ export function act(
 /** Advance the world border and burn anyone caught outside it. Safe to call any number of times. */
 export function tick(arena: Arena, world: World, now: number): void {
   if (arena.status !== STATUS_LIVE) return;
+  arena.resolution++;
   arena.tick = (arena.tick + 1) >>> 0;
   arena.zone = zoneAt(arena.startTs, now);
   if (now - arena.lastZoneTick < ZONE_TICK_SECS) return;
@@ -870,6 +868,7 @@ function cloneArena(a: Arena): Arena {
     names: [...a.names],
     skins: [...a.skins],
     kills: [...a.kills],
+    eliminatedAt: [...a.eliminatedAt],
     feed: a.feed.map((f) => [...f] as [number, number, number]),
   };
 }
@@ -886,7 +885,7 @@ function cloneBroadcast(b: Broadcast): Broadcast {
 }
 
 /**
- * Local Offline Practice engine mirroring programs/nightfall/src/lib.rs instructions:
+ * Local Offline Practice engine instructions:
  * - World is private inside this closure; bots and human players only receive their own Vision.
  * - `revealWorld()` throws until `arena.status >= STATUS_ENDED`.
  */
@@ -898,6 +897,7 @@ export class OfflineArenaEngine {
   private readonly bcast: Broadcast;
   private readonly visions: Vision[];
   private readonly listeners = new Set<() => void>();
+  private readonly lastMoveAt = Array<number>(MAX_PLAYERS).fill(-Infinity);
 
   constructor(options: OfflineEngineOptions = {}) {
     this.clock = options.clock ?? SYSTEM_CLOCK;
@@ -973,6 +973,14 @@ export class OfflineArenaEngine {
   act(me: number, action: number, dir: number): ActResult {
     if (this.arena.status !== STATUS_LIVE || me < 0 || me >= this.arena.playerCount || !isAlive(this.arena, me)) {
       return { ok: false, error: "Cooldown" };
+    }
+    if (!Number.isInteger(action) || action < ACT_MOVE || action > ACT_POWER || !Number.isInteger(dir) || dir < 0 || dir > 3) {
+      return { ok: false, error: "Cooldown" };
+    }
+    if (action === ACT_MOVE) {
+      const now = this.nowMs();
+      if (now - this.lastMoveAt[me] < 125) return { ok: false, error: "Cooldown" };
+      this.lastMoveAt[me] = now;
     }
     const nowSecs = this.nowSecs();
     tick(this.arena, this.world, nowSecs);

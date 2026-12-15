@@ -1,4 +1,6 @@
 import "./ui/style.css";
+import { mountMatchLobby } from "./ui/match-lobby";
+import { RemoteMatchEngine, type MatchState } from "./lib/match/remote-engine";
 import { LandingPreview } from "./ui/landing-preview";
 import { mountAppearancePicker } from "./ui/appearance-picker";
 import { readAppearance } from "./game/appearance";
@@ -26,7 +28,7 @@ import {
   type PracticeMapSlug,
 } from "./lib/map";
 import { createPracticeScene, type PracticeSceneHandle } from "./game/scene";
-import { OfflineArenaEngine, createSeededRng } from "./game/nightfall-rules";
+import { OfflineArenaEngine, createSeededRng } from "./game/practice-rules";
 import { BOT_NAMES, PracticeBot } from "./game/bot";
 import { OfflineSession } from "./game/session";
 import { SKINS } from "./game/character";
@@ -134,16 +136,16 @@ root.innerHTML = `
         ${LOGO_SVG}
         <h1 class="ep-logo-text">EPHIRUM</h1>
       </div>
-      <p class="ep-tagline">Fog-of-war voxel arena combat — practice offline against blind-vision bots or join Sepolia FHE matches.</p>
+      <p class="ep-tagline">Six players. One survivor. Enter with Zama test tokens and earn rewards for your finishing position.</p>
       <div class="title-choices">
         <fieldset id="landing-appearance" aria-labelledby="appearance-title"></fieldset>
         <fieldset><legend>Map</legend><div id="inline-maps">${renderPracticeCards()}</div></fieldset>
       </div>
       <div class="ep-title-actions">
-        <button id="open-picker-btn" type="button" class="ep-btn ep-btn-primary ep-play-btn">Offline Practice</button>
+        <button id="open-picker-btn" type="button" class="ep-btn ep-btn-primary ep-play-btn">Play</button>
         <div class="ep-title-subactions">
           <button id="open-howto-btn" type="button" class="ep-link-btn">How to Play</button>
-          <button id="open-sepolia-btn" type="button" class="ep-link-btn">Sepolia FHE Match</button>
+          <button id="open-sepolia-btn" type="button" class="ep-btn ep-btn-secondary">Play with Friends</button>
         </div>
       </div>
     </div>
@@ -168,7 +170,7 @@ root.innerHTML = `
   <div id="howto-overlay" class="ep-overlay" role="dialog" aria-modal="true" aria-labelledby="howto-title" hidden>
     <div class="ep-dialog ep-howto-dialog">
       <div class="ep-dialog-head">
-        <h2 id="howto-title">How to Play · Offline Practice</h2>
+        <h2 id="howto-title">How to Play</h2>
         <button id="close-howto-btn" type="button" class="ep-icon-btn" aria-label="Close how to play">×</button>
       </div>
       <ol class="ep-howto-steps">
@@ -195,8 +197,8 @@ root.innerHTML = `
         </li>
       </ol>
       <div class="ep-picker-actions">
-        <button id="howto-play-btn" type="button" class="ep-btn ep-btn-primary">Start Offline Practice</button>
-        <button id="howto-sepolia-btn" type="button" class="ep-btn ep-btn-secondary">Sepolia FHE Match</button>
+        <button id="howto-play-btn" type="button" class="ep-btn ep-btn-primary">Try controls offline</button>
+        <button id="howto-sepolia-btn" type="button" class="ep-btn ep-btn-secondary">Play with Friends</button>
       </div>
     </div>
   </div>
@@ -464,12 +466,11 @@ function openHowto(): void {
 }
 
 root.querySelector<HTMLButtonElement>("#open-picker-btn")!.addEventListener("click", () => {
-  startPractice(selectedPracticeMapId);
+  matchLobby.open("play");
 });
 root.querySelector<HTMLButtonElement>("#open-howto-btn")!.addEventListener("click", openHowto);
 root.querySelector<HTMLButtonElement>("#open-sepolia-btn")!.addEventListener("click", () => {
-  showScreen("multiplayer");
-  setSelectedSepoliaMap(selectedSepoliaMapId);
+  matchLobby.open("friends");
 });
 root.querySelector<HTMLButtonElement>("#close-picker-btn")!.addEventListener("click", () => {
   pickerOverlay.hidden = true;
@@ -481,8 +482,8 @@ root.querySelector<HTMLButtonElement>("#howto-play-btn")!.addEventListener("clic
   startPractice(selectedPracticeMapId);
 });
 root.querySelector<HTMLButtonElement>("#howto-sepolia-btn")!.addEventListener("click", () => {
-  showScreen("multiplayer");
-  setSelectedSepoliaMap(selectedSepoliaMapId);
+  howtoOverlay.hidden = true;
+  matchLobby.open("friends");
 });
 
 pickerOverlay.addEventListener("click", (e) => {
@@ -524,6 +525,8 @@ document.addEventListener("keydown", (event) => {
 // ───────────── Offline Practice Mode Controller ─────────────
 let practiceScene: PracticeSceneHandle | null = null;
 let practiceSession: OfflineSession | null = null;
+let remoteEngine: RemoteMatchEngine | null = null;
+let remoteEntry: string | undefined;
 
 type DebugWindow = Window & {
   __ephirumPractice?: {
@@ -534,6 +537,9 @@ type DebugWindow = Window & {
 };
 
 function disposePractice(): void {
+  remoteEngine?.dispose();
+  remoteEngine = null;
+  remoteEntry = undefined;
   practiceSession?.dispose();
   practiceSession = null;
   practiceScene?.dispose();
@@ -543,6 +549,7 @@ function disposePractice(): void {
 }
 
 function startPractice(mapId: PracticeMapSlug): void {
+  practiceScreen.setAttribute("aria-label", "Offline Practice match");
   setSelectedPracticeMap(mapId);
   showScreen("practice");
   disposePractice();
@@ -567,14 +574,9 @@ function startPractice(mapId: PracticeMapSlug): void {
       : ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
   const botRng = createSeededRng(numericSeed ^ 0xa5a5a5a5);
 
-  const playerCount = 4; // 1 human + 3 vision-isolated bots (matching Nightfall quickPlay)
+  const playerCount = 6; // One human plus five vision-isolated bots.
   const names = [playerName, ...BOT_NAMES.slice(0, playerCount - 1)];
-  const skins = [
-    selectedSkin,
-    (selectedSkin + 1) % SKINS.length,
-    (selectedSkin + 2) % SKINS.length,
-    (selectedSkin + 4) % SKINS.length,
-  ];
+  const skins = Array.from({ length: playerCount }, (_, i) => (selectedSkin + i) % SKINS.length);
 
   const engine = new OfflineArenaEngine({
     mapId: map.index,
@@ -617,6 +619,67 @@ function startPractice(mapId: PracticeMapSlug): void {
 root.querySelector<HTMLButtonElement>("#start-practice-btn")!.addEventListener("click", () => {
   startPractice(selectedPracticeMapId);
 });
+
+
+function startPaidMatch(state: MatchState, send: (action: number, dir: number) => Promise<void>): void {
+  if (!state.arena || !state.vision || state.slot === undefined) return;
+  disposePractice();
+  showScreen("practice");
+  const map = PRACTICE_MAPS.find(m => m.index === state.arena!.mapId);
+  if (map) setSelectedPracticeMap(map.id);
+  practiceStage.dataset.mapId = map?.id ?? String(state.arena.mapId);
+  practiceStage.dataset.skin = String(state.arena.skins[state.slot]);
+  practiceStage.dataset.name = state.arena.names[state.slot];
+  practiceScene = createPracticeScene(practiceStage, state.arena.mapId);
+  practiceScene.setCanvasMeta(state.arena.skins[state.slot], state.arena.names[state.slot]);
+  practiceStage.dataset.renderer = practiceScene.isFallback ? "2d-fallback" : "webgl";
+  remoteEngine = new RemoteMatchEngine(state, send);
+  remoteEntry = state.entryId;
+  practiceSession = new OfflineSession({
+    scene: practiceScene, engine: remoteEngine, slot: state.slot, ui: practiceUi, bots: [], paid: true,
+    modeLabel: state.mode === "friends" ? "Play with Friends" : "Play",
+    onExit: () => { showScreen("title"); },
+    onPlayAgain: () => { showScreen("title"); matchLobby.open(state.mode ?? "play"); },
+    onSoundSync: syncSoundButtons,
+  });
+  practiceScreen.setAttribute("aria-label", state.mode === "friends" ? "Play with Friends match" : "Play match");
+  practiceSession.start();
+  updatePaidMatch(state);
+}
+
+function updatePaidMatch(state: MatchState): void {
+  if (state.entryId !== remoteEntry) return;
+  if (state.phase === "recovery" || (state.phase === "finished" && (!state.arena || !state.vision))) {
+    showScreen("title");
+    matchLobby.open(state.mode ?? "play");
+    return;
+  }
+  remoteEngine?.update(state);
+  const target = practiceUi.querySelector<HTMLElement>("[data-settlement]");
+  if (target && state.result) {
+    const result = state.result;
+    target.replaceChildren(document.createTextNode(result.settlement === "confirmed" ? "Token payout confirmed." : result.settlement === "failed" ? "Settlement will retry. Reconnect with this wallet to check progress." : "Confirming your token payout…"));
+    if (result.txHash && /^0x[0-9a-fA-F]{64}$/.test(result.txHash)) {
+      const link = document.createElement("a");
+      link.href = `https://sepolia.etherscan.io/tx/${result.txHash}`; link.textContent = " View transaction";
+      link.target = "_blank"; link.rel = "noopener noreferrer"; target.append(link);
+    }
+  }
+}
+
+const matchLobby = mountMatchLobby({
+  root,
+  selection: () => ({ mapId: getPracticeMap(selectedPracticeMapId).index, name: playerName, skin: selectedSkin }),
+  onMatch: startPaidMatch,
+  onState: updatePaidMatch,
+  onConnectionChange: connected => {
+    remoteEngine?.setConnected(connected);
+    const status = practiceUi.querySelector<HTMLElement>("[data-net]");
+    if (status && remoteEngine) status.textContent = connected ? "Zama test tokens · server match" : "Connection lost · match continues · reconnecting…";
+  },
+  onIdentityChange: () => { if (remoteEngine) showScreen("title"); },
+});
+if (new URLSearchParams(window.location.search).has("friends")) matchLobby.open("friends");
 
 // ───────────── Existing Sepolia Multiplayer Flow (Preserved Unchanged) ─────────────
 root.querySelector<HTMLButtonElement>("#enter-multiplayer-btn")!.addEventListener("click", () => {

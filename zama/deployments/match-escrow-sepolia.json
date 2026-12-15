@@ -1,0 +1,51 @@
+{
+  "chainId": 11155111,
+  "sourceCommit": "a08f94822bd3f320fbbab9d3ddda08434807c0be",
+  "signer": "0x9eED122F6BeCad0c9F8dA69a59Fd7a425b30cb48",
+  "token": "0xBf34AeADF055C84B823Fefd977f4Adb64a3fC64b",
+  "authority": "0xC73FDf88092f1fA622a73111B63C160457552dbE",
+  "status": "deployed",
+  "sourceVerification": "exact_match",
+  "liveLifecycle": "unverified",
+  "recordedAt": "2026-12-15T10:50:32.752Z",
+  "contracts": {
+    "EphirumMatchEscrow": {
+      "address": "0xf9e9082826d2b651B5DBEFe1701e7ca070C26288",
+      "nonce": 15,
+      "status": "deployed",
+      "transactionHash": "0x066ffad14cf21895cdc6d618bb120f5da260f2a3cb5b8eed16a2f91dbce00995",
+      "blockNumber": 12342345,
+      "runtimeCodeHash": "0x884caf9a6b2561f91b9ac752ca8af9d0165304e3d92d80509a69bdad16f2187b"
+    }
+  },
+  "sourceVerificationJob": "106bfaec-db76-4792-906e-8bf1032ae810",
+  "sourceVerificationUrl": "https://sourcify.dev/server/v2/contract/11155111/0xf9e9082826d2b651B5DBEFe1701e7ca070C26288",
+  "sourceVerifiedAt": "2026-12-15T10:51:45Z",
+  "treasury": {
+    "tokens": 300,
+    "baseUnits": "300000000",
+    "confirmedTopUpIds": [
+      "1",
+      "2",
+      "3"
+    ],
+    "confirmTransactions": [
+      "0xe39a6b5b5c2b697de75e2bc21c036b55ddfb37e501f58668e2f79fd7aba13f54",
+      "0x511dce550f8198e39cf3c888849c4756588b22db8f1e9c69018de1bb1bd46dc1",
+      "0x2b5fb90dd9210ae2646eb1985c220b70a71b06cdf4da405bb864598ee30e4d30"
+    ]
+  },
+  "authorityFunding": {
+    "amountSepoliaETH": "0.001",
+    "transactionHash": "0x359983f176fa1b7abaffada47e98eae137607585fab43340d67a971634a024f4"
+  },
+  "backend": {
+    "platform": "Appwrite",
+    "projectId": "ephirum-game",
+    "region": "sgp",
+    "apiFunctionId": "ephirum-api",
+    "workerFunctionId": "ephirum-worker",
+    "apiOrigin": "https://ephirum-game-api.sgp.appwrite.run",
+    "status": "awaiting-code-deployment"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "capturedAt": "2026-12-15T12:19:48.031Z",
+  "source": "local production build",
+  "viewport": "1440x1000; mobile title 390x1300, gameplay 390x844",
+  "captures": [
+    {
+      "file": "01-title.png",
+      "description": "Title, character customization and four map choices"
+    },
+    {
+      "file": "02-how-to-play.png",
+      "description": "How to Play dialog"
+    },
+    {
+      "file": "03-play-lobby.png",
+      "description": "Public Play lobby; actual build configuration, no wallet connected"
+    },
+    {
+      "file": "04-friends-lobby.png",
+      "description": "Play with Friends lobby; no wallet connected"
+    },
+    {
+      "file": "practice-christmas-village.png",
+      "description": "Offline Practice on christmas-village; one human and five bots"
+    },
+    {
+      "file": "05-in-game-help.png",
+      "description": "In-game controls and survival guide"
+    },
+    {
+      "file": "practice-winter-ridge.png",
+      "description": "Offline Practice on winter-ridge; one human and five bots"
+    },
+    {
+      "file": "practice-frostpeak-ruins.png",
+      "description": "Offline Practice on frostpeak-ruins; one human and five bots"
+    },
+    {
+      "file": "practice-ember-keep.png",
+      "description": "Offline Practice on ember-keep; one human and five bots"
+    },
+    {
+      "file": "06-results.png",
+      "description": "Offline results, reached through accelerated local simulation time"
+    },
+    {
+      "file": "07-arena-reveal.png",
+      "description": "Post-match full arena reveal"
+    },
+    {
+      "file": "12-elimination.png",
+      "description": "Offline elimination after natural border damage under accelerated local time"
+    },
+    {
+      "file": "13-spectator.png",
+      "description": "Delayed offline spectator view after elimination"
+    },
+    {
+      "file": "08-sepolia-arena.png",
+      "description": "Separate FHE arena interface; disconnected, no private snapshot"
+    },
+    {
+      "file": "09-sepolia-map-picker.png",
+      "description": "FHE arena map picker"
+    },
+    {
+      "file": "10-mobile-title.png",
+      "description": "Mobile title and customization at 390px, taller viewport to include all choices"
+    },
+    {
+      "file": "11-mobile-practice.png",
+      "description": "Mobile offline gameplay and touch controls at 390px"
+    }
+  ]
+}

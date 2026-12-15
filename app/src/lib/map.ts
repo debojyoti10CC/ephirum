@@ -1,5 +1,5 @@
 /**
- * Ported from codeswithroh/nightfall (197957e935a3d89bf1b1428987a1e725dfc73462), MIT License.
+ * Adapted for Ephirum. MIT License.
  * Copyright (c) 2026 codeswithroh. Adapted for Ephirum Offline Practice.
  */
 import mapJson from "../../../shared/map.json" with { type: "json" };
